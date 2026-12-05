@@ -4524,7 +4524,7 @@
     const trackMat = new THREE.MeshLambertMaterial({ color: 0xd21f3c, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }); disposables.push(trackMat);
     for (const lp of (h.loops || [])) {
       const R0 = lp.r + BALL_R, TW = 0.62, gy = terrainH(h, lp.x, lp.y), g = new THREE.Group();
-      g.position.set(lp.x, gy + R0, lp.y); g.rotation.y = Math.atan2(-lp.uy, lp.ux); holeGroup.add(g);
+      g.position.set(lp.x, gy + R0, lp.y); g.rotation.y = Math.atan2(-lp.uy, lp.ux) + 0.42; holeGroup.add(g);   // turned a little so you can see it's a loop from the tee
       // the track is a see-through ribbon with an opening at the bottom where the ball rolls in and out
       const GAP = 0.5, tube = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 0.02, R0 + 0.02, TW * 0.8, 44, 1, true, GAP, Math.PI * 2 - GAP * 2), trackMat); tube.rotation.x = Math.PI / 2; g.add(tube);
       for (const z of [-TW * 0.4, TW * 0.4]) { const rl = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.04, 0.04, 10, 44, Math.PI * 2 - GAP * 2), capMat); rl.position.z = z; rl.rotation.z = -Math.PI / 2 + GAP; g.add(rl); disposables.push(rl.geometry); }
