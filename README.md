@@ -25,6 +25,10 @@ Play it at https://chamigolf.github.io/ (or on the Netlify copy for Wi-Fi that b
 - Power Rankings (Stats tab): a 0–1000 Power Score from scoring vs par (35%), par-or-better, birdies and putts per hole (15% each), perfect strikes and driving (10% each), compared with the average of every ranked golfer (500 = average), with a tip for your weakest stat. Needs 27 holes. Stored in the `power` collection (see firestore.rules).
 - Flagged holes (Stats tab and course pages): your hardest and easiest holes, from each hole's design and then more and more from your own scores.
 - The flag stays in unless you tap TAKE PIN OUT. Driving Range targets pay at most $300 each a day. REPORT BUG under the club button sends a bug report (with the course, hole and club) to the feedback sheet.
+- Gold Star Deluxe (second mini golf course, 9 holes, par 25): loops (enough pace rides all the way round), castles with a portcullis that opens and shuts, plinko peg boards on ramps, and a par 5 finale.
+- Spin pad (Pro Ball level 7): pick the strike point on the ball for backspin/topspin and side spin on any full-swing club. Shot shaping (draw/fade and side spin) gets more accurate with level (full control at level 40).
+- Club distances: every club starts at 90% of its listed carry (amateur) and Power upgrades take it to its fully upgraded carry; the longest model per slot reaches tour-pro numbers (driver ~295 carry).
+- Power Rankings v2: skill-only (scoring vs par 40%, birdie-or-better 20%, par-or-better 15%, putts per hole 15%, perfect strikes 10%) vs the weekly average of golfers with 5+ rounds (meta/powerAvg), through an S-curve (500 = average). Top 10 on demand.
 - Updates: the What's New pop-up shows the update number, and "📜 Previous updates" (also under Stats) lists every update.
 
 ## Courses
@@ -117,7 +121,7 @@ Meribah, Brothers Hollow, Hearst Executive and Flyers Presidential use original,
 
 ## Clubs and upgrades
 
-- Each club has three upgrades, up to level 5 each: Power (+3% distance), Accuracy (+1.6% gold zone, and misses 8% straighter) and Control (needle 12% slower). Levels cost $400 / $900 / $1,800 / $3,500 / $6,000 (Power 20% more). A stat can only go one level past the club's lowest stat.
+- Each club has three upgrades, up to level 5 each: Power (more distance, up to tour-pro numbers on the longest clubs), Accuracy (+1.6% gold zone, and misses 8% straighter) and Control (needle 12% slower). Levels cost $400 / $900 / $1,800 / $3,500 / $6,000 (Power 20% more). A stat can only go one level past the club's lowest stat.
 - Lots of club models to buy in every slot (more added Oct 28 2026: Blaze, Glacier and Phantom drivers, 7 Wood, 4 Hybrid, Wide Sole 6 Iron, Tour 9 Iron, 48° and 58° wedges, Tour Blade putter). Every driver has its own head colour. Club colours (buy a colour once, paint any club; Stock = the club's own colour).
 - Shop prices are rounded to flat numbers (`flatPrice()` in index.html): $1,050 → $1,000 and so on.
 - Customization is 30% off (Oct 20 2026): outfit colours, outfits, club colours, ball lines and the custom bag logo ($5,000, not part of the sale). `LOOK_SALE` in index.html sets the discount.

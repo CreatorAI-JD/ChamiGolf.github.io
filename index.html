@@ -82,6 +82,14 @@
   #viewBtn{right:10px} #exitBtn{left:10px}
   #spinBtn{left:10px;top:calc(env(safe-area-inset-top) + 183px);z-index:4}
   #spinBtn.on{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:var(--red-dd)}
+  #spinPad{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 230px);z-index:6;width:190px;padding:10px;border-radius:16px;background:rgba(45,4,10,.94);border:2px solid var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.5);color:#fff;text-align:center;touch-action:none}
+  #spinPad .spH{font:800 10px Inter;letter-spacing:.16em;color:var(--gold-l);margin-bottom:6px}
+  #spBall{position:relative;width:150px;height:150px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffffff,#e9e9e2 55%,#b9b9b0);box-shadow:inset 0 -6px 14px rgba(0,0,0,.25);cursor:crosshair;touch-action:none}
+  #spBall .spX,#spBall .spY{position:absolute;background:rgba(0,0,0,.15)}#spBall .spX{left:10%;right:10%;top:50%;height:1px}#spBall .spY{top:10%;bottom:10%;left:50%;width:1px}
+  #spDot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#d81f3a;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;left:50%;top:50%}
+  #spTxt{font:700 12px Inter;margin:7px 0 4px;min-height:16px;color:#FFE08A}#spSkill{font-size:10px;opacity:.75;margin-bottom:4px}
+  #spinPad .spL{display:flex;justify-content:space-between;font-size:9.5px;opacity:.75}
+  #spinPad .spB{display:flex;gap:6px;margin-top:8px}#spinPad .spB button{flex:1;padding:7px 0;border-radius:999px;border:1.5px solid var(--gold);background:var(--red-dd);color:var(--gold-l);font:800 11px Inter;cursor:pointer}
   #aerBtn{left:10px;top:calc(env(safe-area-inset-top) + 141px);z-index:4}   /* left side, under QUIT (the map panel covers the right) */
   #pinBox{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 99px);background:rgba(69,6,15,.85);border:1px solid var(--gold);
           border-radius:999px;padding:6px 14px;font:700 15px Oswald,sans-serif;letter-spacing:.04em;pointer-events:none;white-space:nowrap}
@@ -150,6 +158,7 @@
   #sheet h3{margin:0 0 4px;text-align:center;font:700 20px Oswald,sans-serif;color:var(--gold-l);letter-spacing:.06em}
   #sheet .hint{text-align:center;font-size:12px;color:#f3d7a8;margin-bottom:12px}
   .bag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
+  .miniSw{display:flex;gap:8px;margin:0 0 8px}.miniSw button{flex:1}
   .bugBtn{display:block;margin:12px auto 0;padding:7px 16px;border-radius:999px;border:1.5px solid rgba(242,193,78,.6);background:rgba(0,0,0,.25);color:#f3d7a8;font:800 12px Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
   .bag button{background:var(--red-dd);border:2px solid rgba(242,193,78,.45);border-radius:14px;color:#fff;padding:10px 4px;cursor:pointer}
   .bag button.on{border-color:var(--gold-l);background:#6d0a1a;box-shadow:0 0 0 2px rgba(255,224,138,.25)}
@@ -282,6 +291,7 @@
   .powT{flex:1;min-width:0}.powT b{display:block;font:700 20px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#fff}.powT span{font-size:12px;color:#f3d7a8}
   .powTip{margin:8px 0;padding:9px 11px;border-radius:12px;background:linear-gradient(90deg,rgba(242,193,78,.25),rgba(242,193,78,.06));font-size:12.5px;line-height:1.4;color:#fff}.powTip b{color:var(--gold-l)}
   .powCmp{background:rgba(0,0,0,.22);border-radius:12px;padding:4px 10px;margin-bottom:10px}
+  .powYou td{border-top:2px dashed rgba(242,193,78,.5)}
   .powRow{display:grid;grid-template-columns:1fr 70px 80px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(242,193,78,.12);font-size:12.5px}.powRow:last-child{border-bottom:0}
   .powRow span small{margin-left:6px;font-size:10px;opacity:.6}.powRow b{text-align:right;font:700 14px Oswald,sans-serif}.powRow em{text-align:right;font-style:normal;opacity:.75}
   .powRow b.up{color:#8ee6a0}.powRow b.dn{color:#ff9aa8}.powRow.powHd{font:800 9.5px Inter;letter-spacing:.12em;color:var(--gold-l)}.powRow.powHd b{font:800 9.5px Inter;color:var(--gold-l)}
@@ -495,8 +505,21 @@
   /* golfer page: preview on the left (top on phones), Outfit / Golf Bag panels on the right */
   .wrap.wide{max-width:980px}
   .gwrap{display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px}
+  /* (Dec 5 2026) the golfer preview stays on screen while you scroll the outfit, bag and ball options, so you can see what you try on */
+  .gleft{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#45060F 85%,rgba(69,6,15,0));padding-bottom:6px}
+  .gwrap .gstage{height:230px}
   @media (min-width:760px){.gwrap{grid-template-columns:minmax(300px,5fr) 6fr;align-items:start}
-    .gleft{position:sticky;top:0}.gwrap .gstage{height:400px}}
+    .gleft{background:none}.gwrap .gstage{height:420px}}
+  .gidRow{display:flex;gap:10px;align-items:flex-end;margin-top:8px}.gidRow .nameRow{flex:1;margin:0}.gidRow #handBox{flex:none}
+  .gidRow #gName{margin-top:4px}
+  .trsw{display:block;width:100%;height:5px;border-radius:3px;margin-bottom:4px}
+  .handSeg{display:flex;border:2px solid var(--gold);border-radius:999px;overflow:hidden}.handSeg button{border:0;background:var(--red-dd);color:#f3d7a8;font:800 12px Inter;letter-spacing:.06em;padding:9px 14px;cursor:pointer}
+  .handSeg button.on{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:var(--red-dd)}
+  details.gfold{margin-top:12px;background:rgba(79,7,18,.88);border:1px solid rgba(242,193,78,.4);border-radius:16px;padding:0 12px}
+  details.gfold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font:700 13px Inter,sans-serif;letter-spacing:.16em;color:var(--gold)}
+  details.gfold>summary::-webkit-details-marker{display:none}details.gfold>summary::after{content:'▾';font-size:14px}details.gfold[open]>summary::after{content:'▴'}
+  details.gfold>summary span{letter-spacing:.04em;color:#fff;font-size:12px;margin-left:auto;margin-right:8px}
+  details.gfold .gcard{background:none;border:0;padding:0 0 12px;margin:0!important;box-shadow:none}
   .gcard{background:rgba(79,7,18,.88);border:1px solid rgba(242,193,78,.4);border-radius:18px;padding:12px 14px 14px}
   .gcard .sect{margin:2px 2px 10px}
   .gcard + .gcard{margin-top:12px}
@@ -702,10 +725,13 @@
   .cg td,.cg th{padding:6px 4px;border-bottom:1px solid rgba(242,193,78,.2);text-align:left}
   .cg th{font-size:10px}
   .tabs button{font-size:10px}
-  .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  .tile{background:rgba(79,7,18,.85);border:1px solid rgba(242,193,78,.35);border-radius:14px;padding:12px}
-  .tile .v{font:700 28px/1 Oswald,sans-serif;color:var(--gold-l)}
-  .tile .l{font:800 10px Inter;letter-spacing:.14em;color:#f3d7a8;margin-top:6px;text-transform:uppercase}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+  @media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+  .tile{background:rgba(79,7,18,.85);border:1px solid rgba(242,193,78,.35);border-radius:12px;padding:8px 10px}
+  .tile .v{font:700 21px/1 Oswald,sans-serif;color:var(--gold-l)}
+  .tile .l{font:800 9px Inter;letter-spacing:.1em;color:#f3d7a8;margin-top:4px;text-transform:uppercase}
+  .stSeg{position:sticky;top:0;z-index:2;padding:6px 0;background:linear-gradient(180deg,#45060F 80%,rgba(69,6,15,0))}.stSeg button{padding:8px 4px;font-size:11px}
+  .bestGrid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.bestGrid div{font-size:12.5px;padding:6px 0}
   .rows{background:rgba(79,7,18,.85);border:1px solid rgba(242,193,78,.35);border-radius:14px;padding:4px 12px}
   .rows div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(242,193,78,.18);font-size:14px}
   .rows div:last-child{border-bottom:0}
@@ -1232,6 +1258,9 @@
 <button class="pill" id="viewBtn">MAP</button>
 <button class="pill" id="aerBtn">AERIAL</button>
 <button class="pill" id="spinBtn" style="display:none">SPIN · OFF</button>
+<div id="spinPad" class="hidden"><div class="spH">STRIKE POINT</div><div id="spBall"><i class="spX"></i><i class="spY"></i><b id="spDot"></b></div>
+  <div id="spTxt">No spin (centre strike)</div><div id="spSkill"></div><div class="spL"><span>▲ top = runs out</span><span>▼ bottom = backspin</span></div>
+  <div class="spB"><button id="spReset">Centre</button><button id="spDone">Done</button></div></div>
 <div id="side" style="display:none">
   <button class="shead" id="sideToggle"><span>GREEN &amp; HOLE MAP</span><b>▾</b></button>
   <div class="sbody">
@@ -1308,16 +1337,17 @@
         <div class="gwrap">
           <div class="gleft">
             <div class="gstage"><canvas id="gPrev"></canvas><div class="spinHint">DRAG TO SPIN</div><div class="gbadges" id="gBadge"></div></div>
-            <label class="nameRow">Name on the leaderboard<input id="gName" maxlength="14" autocomplete="off" spellcheck="false"></label>
+            <!-- (Dec 5 2026) right under the golfer: your name, then right / left handed -->
+            <div class="gidRow"><label class="nameRow">Name<input id="gName" maxlength="14" autocomplete="off" spellcheck="false"></label><div id="handBox"></div></div>
             <div id="gNameWarn" class="nameWarn hidden"></div>
-            <div id="hrBox"></div>
-            <div id="handBox"></div>
-            <div id="badgeBox"></div>
-            <div id="acctBox"></div>
           </div>
           <div class="gright">
             <div class="gtabs" id="gTabs"><button data-gtab="outfit" class="on"><i data-ic="shirt"></i> Outfit</button><button data-gtab="bag"><i data-ic="bag"></i> Golf Bag</button><button data-gtab="ball"><i data-ic="ball"></i> Ball</button></div>
             <div id="gPanel"></div>
+            <div id="hrBox"></div>
+            <div id="badgeBox"></div>
+            <div id="acctBox"></div>
+            <div id="setBox"></div>
           </div>
         </div>
       </section>
@@ -1327,15 +1357,18 @@
       </section>
       <section id="tab-awards" class="hidden"><div id="awardsBody"></div></section>
       <section id="tab-stats" class="hidden">
-        <div class="sect">CAREER</div>
-        <div class="tiles" id="statTiles"></div>
-        <div class="sect">BEST ROUNDS</div>
-        <div class="rows" id="bestRows"></div>
-        <div id="flagHoles"></div>
-        <div id="powerBox"></div>
-        <div id="howBody"></div>
-        <button class="ghost" data-updates="1" style="display:block;margin:16px auto 0">Update history</button>
-        <button class="reset" id="resetBtn">Reset all progress</button>
+        <!-- (Dec 5 2026) Stats is split into four views so nothing needs a long scroll -->
+        <div class="seg stSeg" id="stSeg"><button data-stv="me" class="on">MY STATS</button><button data-stv="power">⚡ POWER</button><button data-stv="holes">🚩 HOLES</button><button data-stv="how">HOW TO PLAY</button></div>
+        <div data-stp="me">
+          <div class="tiles" id="statTiles"></div>
+          <div class="sect">BEST ROUNDS</div>
+          <div class="rows bestGrid" id="bestRows"></div>
+          <button class="ghost" data-updates="1" style="display:block;margin:16px auto 0">Update history</button>
+          <button class="reset" id="resetBtn">Reset all progress</button>
+        </div>
+        <div data-stp="power" class="hidden"><div id="powerBox"></div></div>
+        <div data-stp="holes" class="hidden"><div id="flagHoles"></div></div>
+        <div data-stp="how" class="hidden"><div id="howBody"></div></div>
       </section>
     </div>
   </main>
@@ -1906,12 +1939,19 @@
     // Stryke Level Pass bags (claim them in the Awards tab)
     { name: 'Stryke Tour Staff', pass: 40, bag: { body: '#eeeeea', trim: '#111113', covers: '#B3122B', logo: 'chami', panel: '#B3122B', style: 'tour' } },
     { name: 'Platinum Tour', pass: 70, bag: { body: '#c4cad3', trim: '#111113', covers: '#111113', logo: 'chami', style: 'tour' } },
+    // (Dec 5 2026) shop bags (bought once) and the Christmas Pass bag
+    { name: 'Sky Carry', price: 1500, bag: { body: '#6fb3e0', trim: '#eeeeea', covers: '#eeeeea', logo: 'chami', panel: '' } },
+    { name: 'Coral Reef', price: 1500, bag: { body: '#ef7a63', trim: '#eeeeea', covers: '#1f2c4d', logo: 'chami', panel: '' } },
+    { name: 'Teal Tour', price: 3500, bag: { body: '#1f8a8a', trim: '#F2C14E', covers: '#111113', logo: 'chami', panel: '', style: 'tour' } },
+    { name: 'Midnight Staff', price: 6000, bag: { body: '#0e1326', trim: '#b8bcc4', covers: '#b8bcc4', logo: 'chami', panel: '#2747a8', style: 'tour' } },
+    { name: 'Candy Cane', lock: 'xmasBag', bag: { body: '#eeeeea', trim: '#d81f3a', covers: '#1f8a3e', logo: 'chami', panel: '#d81f3a' } },
   ];
   const BAG_SWATCHES = {
     body: [['Red', '#B3122B'], ['Maroon', '#6b0f1e'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Royal', '#2747a8'], ['Green', '#1f5a34'],
-           ['Gray', '#7d8088'], ['Tan', '#b9a47c'], ['Gold', '#C9962B'], ['Bright gold', '#F2C14E'], ['White', '#eeeeea']],
-    trim: [['Gold', '#F2C14E'], ['Red', '#B3122B'], ['White', '#eeeeea'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Silver', '#b8bcc4']],
-    covers: [['Gold', '#F2C14E'], ['Red', '#B3122B'], ['Black', '#111113'], ['White', '#eeeeea'], ['Navy', '#1f2c4d'], ['Green', '#1f5a34']],
+           ['Gray', '#7d8088'], ['Tan', '#b9a47c'], ['Gold', '#C9962B'], ['Bright gold', '#F2C14E'], ['White', '#eeeeea'],
+           ['Sky', '#6fb3e0'], ['Coral', '#ef7a63'], ['Teal', '#1f8a8a'], ['Midnight', '#0e1326'], ['Platinum', '#c4cad3']],
+    trim: [['Gold', '#F2C14E'], ['Red', '#B3122B'], ['White', '#eeeeea'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Silver', '#b8bcc4'], ['Candy red', '#d81f3a'], ['Brown', '#5a3b24']],
+    covers: [['Gold', '#F2C14E'], ['Red', '#B3122B'], ['Black', '#111113'], ['White', '#eeeeea'], ['Navy', '#1f2c4d'], ['Green', '#1f5a34'], ['Silver', '#b8bcc4'], ['Holly', '#1f8a3e'], ['Brown', '#5a3b24']],
   };
   const BAG_LOGOS = [['chami', 'Stryke Golf'], ['none', 'No logo'], ['custom', 'Custom logo']];
   const CUSTOM_LOGO_PRICE = 5000;   // (Oct 27 2026) flat $5,000
@@ -2063,6 +2103,9 @@
     ['chip25', '🪶', 'Soft Hands', 'Hole out from off the green 25 times', s => [s.chipIns, 25], 3500],
     ['underpar25', '📉', 'Under the Number', 'Finish 25 rounds under par', s => [s.underPar, 25], 6000],
     ['mini10', '🎡', 'Regular at the Mini', 'Finish Gold Star Mini Golf 10 times', s => [s.roundsBy.mini || 0, 10], 800],
+    // (Dec 5 2026) Gold Star Deluxe
+    ['deluxe1', '✨', 'Deluxe Debut', 'Finish Gold Star Deluxe', s => [s.roundsBy.mini2 || 0, 1], 300],
+    ['deluxeunder', '🏰', 'King of the Castle', 'Finish Gold Star Deluxe under par', s => [s.bestBy.mini2 != null && s.bestBy.mini2 < 0 ? 1 : 0, 1], 2000],
     ['bucket10', '🪣', 'Bucket Pro', 'Drop 10 balls in a bucket at the Driving Range', s => [(save.range && save.range.holed) | 0, 10], 700],
     ['bucket50', '🧺', 'Range Rat', 'Drop 50 balls in a bucket at the Driving Range', s => [(save.range && save.range.holed) | 0, 50], 2500],
     ['homeroom', '🏫', 'School Spirit', 'Pick your club house', s => [save.hr ? 1 : 0, 1], 100],
@@ -2102,7 +2145,7 @@
     ['frontpin', '🔴', 'Front Row', 'Make a birdie or better on a red (front) pin', s => [s.frontPinBirdies | 0, 1], 400],
     ['pins25', '🎌', 'Flag Collector', 'Make 25 birdies on back pins', s => [s.backPinBirdies | 0, 25], 4000],
     ['pinout', '🚩', 'Pin Puller', 'Hole a chip after taking the pin out', s => [s.pinOutChips | 0, 1], 600],
-    ['spin1', '🌀', 'Spin Doctor', 'Unlock spin control (Pro Ball level 7)', s => [(save.ball | 0) >= 7 ? 1 : 0, 1], 1000],
+    ['spin1', '🌀', 'Spin Doctor', 'Unlock spin control (Pro Ball level 7): pick your strike point on any club', s => [(save.ball | 0) >= 7 ? 1 : 0, 1], 1000],
     ['spin25', '↩️', 'Zip Zip', 'Hit 25 shots with backspin', s => [s.spinShots | 0, 25], 2500],
     // (Nov 23 2026) more achievements: levels, money, mastery, milestones, Ott Fields and Thanksgiving
     // (mastery thresholds are written out here because these can be checked before the mastery section has run)
@@ -2138,9 +2181,16 @@
     ['ott', '🌾', 'Field Day', 'Finish Ott Fields under par', s => [s.bestBy.ott != null && s.bestBy.ott < 0 ? 1 : 0, 1], 1000],
     ['tgiv', '🦃', 'Thanksgiving Tee Time', 'Finish a round on Thanksgiving Day', s => [s.tgivRounds | 0, 1], 1500],
   ].map(([id, icon, name, how, prog, pay]) => ({ id, icon, name, how, prog, pay }));
+  // (Dec 5 2026) the easy achievements paid too much: these pay less now (the hard ones are unchanged)
+  const PAY_FIX = { round1: 50, rounds25: 300, holes500: 500, par100: 300, birdie1: 50, birdie25: 250, eagle1: 200, chip1: 150, putt10: 150, drive250: 100,
+    perfect100: 200, underpar1: 300, mini1: 100, miniace: 75, miniunder: 300, homeroom: 50, cup1: 150, club1: 100, backpin: 200, frontpin: 200, pinout: 300,
+    lv2: 50, lv5: 250, lv10: 750, lv15: 1500, lv20: 2000, earn1k: 50, earn25k: 500, earn50k: 1000, bank10k: 250, bank50k: 1500, bank100k: 3000, rk1: 150,
+    bucket10: 350, mastB4: 500, explorer: 1000, blackTees: 1000, playall: 1500, spin1: 500, ott: 750, momo9: 1000, sand1: 500, champ1: 400 };
+  AWARDS.forEach(a => { if (PAY_FIX[a.id] != null) a.pay = PAY_FIX[a.id]; });
   const awardDone = a => { const [h, n] = a.prog(st$()); return h >= n; };
   const hasAward = id => !!save.awards[id];
-  const bagOpen = p => (!p.award && !p.pass) || (!!p.award && hasAward(p.award)) || (!!p.pass && !!(save.lvClaimed && save.lvClaimed[p.pass]));
+  const bagOpen = p => (!p.award && !p.pass && !p.price && !p.lock) || (!!p.award && hasAward(p.award)) || (!!p.pass && !!(save.lvClaimed && save.lvClaimed[p.pass]))
+    || (!!p.price && (TEST || !!(save.ownedLook && save.ownedLook['bagp:' + p.name]))) || (!!p.lock && unlocked(p.lock));
   if (TEST) {   // everything unlocked, every time the test account opens; no name; stats start empty
     save.coins = 99999999; save.name = 'Member'; save.stats = freshStats(); save.hcp = { d: [] };
     save.owned = MODELS.map(m => m.id);
@@ -2173,9 +2223,6 @@
   const TRACKS = [['p', 'Power'], ['a', 'Accuracy'], ['c', 'Control']];
   const upOf = c => { const u = save.up[c.id] || {}; return { p: u.p | 0, a: u.a | 0, c: u.c | 0 }; };
   const upCost = (c, k, lv) => flatPrice(UP_COSTS[lv] * (k === 'p' ? 1.2 : 1));
-  // (Dec 5 2026) real-life balance: the free clubs already hit average-golfer distances (driver ~216 carry, 6 iron ~153, PW ~108),
-  // so Power upgrades are +3% a level now (was +4%) and carry past 235 yds only counts 35% (was past 255 at 45%):
-  // a fully maxed bag tops out like a strong amateur (best drivers ~245-250 carry), not a tour pro.
   const PWR_STEP = 0.03, ACC_STEP = 0.016, CTL_STEP = 0.88, ACC_TRIM = 0.08;
   const tracksOf = c => c.putter ? TRACKS.filter(t => t[0] !== 'p') : TRACKS;
   const lvOf = c => { const u = upOf(c), ts = tracksOf(c); return Math.min(...ts.map(t => u[t[0]])); };   // the club's "level" = its lowest track
@@ -2188,9 +2235,14 @@
     return { p: c.carry > st.carry ? Math.pow(st.carry / c.carry, 3) : 1, a: c.zone > st.zone ? Math.pow(st.zone / c.zone, 2) : 1, c: c.speed < st.speed ? Math.pow(c.speed / st.speed, 2) : 1 }; };
   // (Nov 19 2026) no more driving greens with maxed-out clubs: every yard of full-swing carry past 255 only counts 45%
   // (a maxed Thunder Driver carries about 267 instead of 281), so short par 4s still need a second shot.
-  const CARRY_SOFT = 235, CARRY_KEEP = 0.35;
-  const softCarry = (c, m) => { const x = c.carry * m; return x <= CARRY_SOFT ? m : (CARRY_SOFT + (x - CARRY_SOFT) * CARRY_KEEP) / c.carry; };
-  const distMultU = (c, u) => c.putter ? 1 : softCarry(c, 0.9 + PWR_STEP * u.p * upK(c).p);
+  // (Dec 5 2026, later) AMATEUR TO TOUR PRO: every club starts at average-amateur distance (90% of its listed carry: the free
+  // driver carries ~216) and Power upgrades take it up to its own fully-upgraded carry. The longest model in each slot,
+  // fully upgraded, hits tour-pro numbers (a Scottie Scheffler-style bag: driver ~295 carry, 3 wood ~265, 4 iron ~220,
+  // 6 iron ~192, 8 iron ~165, PW ~145, SW ~118). Other models top out below that, by how long they are.
+  const TOUR_MAX = [295, 265, 220, 192, 165, 145, 118];
+  const slotTop = {}; MODELS.forEach(m => { if (!m.putter) slotTop[m.slot] = Math.max(slotTop[m.slot] || 0, m.carry); });
+  const maxCarryOf = c => c.putter ? c.carry : Math.max(c.carry * 0.95, TOUR_MAX[c.slot] * Math.pow(c.carry / slotTop[c.slot], 1.5));
+  const distMultU = (c, u) => c.putter ? 1 : (c.carry * 0.9 + (maxCarryOf(c) - c.carry * 0.9) * Math.min(1, Math.max(0, (u.p || 0) / MAX_LV))) / c.carry;
   const zoneU = (c, u) => c.zone + ACC_STEP * u.a * upK(c).a;
   const speedU = (c, u) => c.speed * Math.pow(CTL_STEP, u.c * upK(c).c);
   const distMult = c => distMultU(c, upOf(c));
@@ -2202,9 +2254,14 @@
   // (Nov 19 2026) spin control is late-game: it only unlocks with a level 7 Pro Ball, and only on wedges
   // (the lob / sand / tour wedges spin the most, plus whatever extra grip the wedge's grooves have)
   const SPIN_LV = 7, spinUnlocked = () => (save.ball | 0) >= SPIN_LV;
-  const spinOK = c => !!c && !c.putter && (c.slot === 5 || c.slot === 6) && spinUnlocked();
-  const spinPow = c => (c.slot === 6 ? 1 : 0.8) + (c.spin || 0);
-  let spinMode = 0, shotSpin = 0;   // 1 = backspin, -1 = topspin
+  // (Dec 5 2026) MANUAL SPIN, like a cue ball in pool: tap SPIN and pick where the club strikes the ball. Below centre = backspin,
+  // above = topspin, left / right = side spin that curves it that way. Every full-swing club can spin now; wedges spin the most.
+  const spinOK = c => !!c && !c.putter && spinUnlocked();
+  const spinPow = c => (c.slot === 6 ? 1 : c.slot === 5 ? 0.8 : c.slot >= 2 ? 0.5 : 0.28) + (c.spin || 0);
+  let spinV = { x: 0, y: 0 }, shotSpin = null;   // x: -1 left .. 1 right, y: -1 bottom (backspin) .. 1 top (topspin)
+  const spinOn = () => Math.hypot(spinV.x, spinV.y) > 0.08;
+  // how well you can shape shots (0.3 for a brand-new golfer, 1 at level 40+); guarded because levels are defined further down
+  const shapeSkill = () => { try { return Math.min(1, 0.3 + 0.7 * Math.max(0, levelOf(save.xp).L - 1) / 39); } catch (e) { return 0.3; } };
   const BALL_MAX = 7, ballWind = lv => lv <= 0 ? 1 : Math.max(0.6, 0.9 - 0.05 * (lv - 1));
   const windMult = () => ballWind(save.ball);
   const PAY = { '-4': 1000, '-3': 1000, '-2': 250, '-1': 100, '0': 25 };   // bogey or worse pays nothing
@@ -2654,32 +2711,99 @@
     }
     return c;
   }
-  function miniHole(sp, n) {
+  function miniHole(sp, n, tot = 18) {
     const M = 2.5, xs = sp.pts.map(q => q[0]), ys = sp.pts.map(q => q[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const P = ([x, y]) => ({ x: x - x0 + M, y: y1 - y + M });
     const area = sp.pts.map(P), tee = P(sp.tee), pin = P(sp.cup);
     const walls = area.map((a, i) => ({ a, b: area[(i + 1) % area.length], th: 0 }))
       .concat((sp.walls || []).map(([ax, ay, bx, by]) => ({ a: P([ax, ay]), b: P([bx, by]), th: 0.18 })));
+    // castles: [x0, x1, y, gate centre x, gate width]: stone walls either side of a gate whose portcullis drops shut now and then
+    const castles = (sp.castles || []).map(([xa, xb, y, gx, gw], i) => {
+      const l = { a: P([xa, y]), b: P([gx - gw / 2, y]), th: 0.3, castle: true }, r = { a: P([gx + gw / 2, y]), b: P([xb, y]), th: 0.3, castle: true };
+      walls.push(l, r);
+      return { l, r, gate: { a: P([gx - gw / 2, y]), b: P([gx + gw / 2, y]), th: 0.12, ph: i * 1.3 + 0.4, open: 2.4, shut: 1.2 } };
+    });
     const aim = sp.aim ? P(sp.aim) : null;
     // the course gets harder as you go: steeper hills and slopes, faster windmills and slicker carpet on later holes
-    const f = (n - 1) / 17, hillK = 1 + 0.9 * f, spinK = 1 + 1.0 * f;
+    const f = (n - 1) / (tot - 1), hillK = 1 + 0.9 * f, spinK = 1 + 1.0 * f;
     const yds = Math.round(aim ? Math.hypot(aim.x - tee.x, aim.y - tee.y) + Math.hypot(pin.x - aim.x, pin.y - aim.y) : Math.hypot(pin.x - tee.x, pin.y - tee.y));
     return { mini: true, n, name: sp.name, par: sp.par, yds, after: null, path: null, slick: 1 - 0.35 * f,
       bounds: { x: 0, y: 0, w: x1 - x0 + 2 * M, h: y1 - y0 + 2 * M }, tee, pin, aim, area, walls,
       fairways: [], bunkers: [], trees: [], green: { x: pin.x, y: pin.y, rx: 0.4, ry: 0.4 },
       water: (sp.water || []).map(([x, y, rx, ry]) => Object.assign(P([x, y]), { rx, ry })),
-      posts: (sp.posts || []).map(([x, y, r]) => Object.assign(P([x, y]), { r })),
+      posts: (sp.posts || []).map(([x, y, r]) => Object.assign(P([x, y]), { r })).concat((sp.pegs || []).map(([x, y, r]) => Object.assign(P([x, y]), { r, peg: true }))),
       mounds: (sp.mounds || []).map(([x, y, r, hh]) => Object.assign(P([x, y]), { r, h: hh * hillK })),
       tilt: sp.tilt ? { x: sp.tilt[0] * hillK, y: -sp.tilt[1] * hillK } : null,
-      spinners: (sp.spin || []).map(([x, y, len, w], i) => Object.assign(P([x, y]), { len, w: w * spinK, ph: i * 0.9 })) };
+      spinners: (sp.spin || []).map(([x, y, len, w], i) => Object.assign(P([x, y]), { len, w: w * spinK, ph: i * 0.9 })),
+      // (Dec 5 2026) Gold Star Deluxe toys: ramps across the whole hole, vertical loops, castles with a moving portcullis
+      ramps: (sp.ramps || []).map(([ya, yb, rise]) => ({ ya: P([0, ya]).y, yb: P([0, yb]).y, rise })),
+      loops: (sp.loops || []).map(([x, y, r, dx, dy]) => { const d = [dx == null ? 0 : dx, dy == null ? 1 : dy], l = Math.hypot(d[0], d[1]) || 1;
+        return Object.assign(P([x, y]), { r: r || 0.55, ux: d[0] / l, uy: -d[1] / l }); }),
+      gates: castles.map(c => c.gate), castles, carpet: sp.carpet || null };
   }
   const MINI = { id: 'mini', mini: true, name: 'Gold Star Mini Golf', wind: 0,
     desc: '18 holes of putt-putt fun: bumpers, windmills, ponds, hills, a volcano and the Grand Gold Star finale. Thirteen par 2s and five tough par 3s (par 41), and it gets harder every hole: steeper hills, faster windmills and slicker carpet. Putter only!',
     pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI_SPECS.map((sp, i) => miniHole(sp, i + 1)) };
   MINI.par = MINI.holes.reduce((a, h) => a + h.par, 0); MINI.yds = MINI.holes.reduce((a, h) => a + h.yds, 0);
+  // ================= (Dec 5 2026) Gold Star Deluxe: the second mini golf course =================
+  // Nine holes on royal blue carpet with loops, castles (the portcullis drops shut every few seconds), plinko boards and ramps,
+  // finishing with a long par 5 that has a little of everything. Par 25.
+  const pegRows = (ys, xs, r = 0.09) => ys.flatMap((y, j) => xs.map(x => [x + (j % 2 ? 0.45 : 0), y, r]));
+  const MINI2_SPECS = [
+    { name: 'Loop-de-Loop', par: 2, pts: rect(-1.4, 0, 1.4, 14), tee: [0, 1.2], cup: [0, 12.4], loops: [[0, 6.5, 0.55]] },
+    { name: 'The Castle Gate', par: 2, pts: rect(-2, 0, 2, 13), tee: [0, 1.2], cup: [0, 11.2], castles: [[-2, 2, 6.6, 0, 0.85]] },
+    { name: 'Plinko', par: 3, pts: rect(-2.4, 0, 2.4, 16), tee: [0, 1.2], cup: [0, 14.6], ramps: [[0, 12, -1.3]],
+      pegs: pegRows([5.4, 6.9, 8.4, 9.9], [-1.8, -0.9, 0, 0.9, 1.8].map(x => x - 0.22)), walls: [[-1.2, 12.3, -1.2, 13.3], [1.2, 12.3, 1.2, 13.3]] },
+    { name: 'Castle Keep', par: 3, pts: [[-1.5, 0], [1.5, 0], [1.5, 8.5], [6.4, 8.5], [6.4, 12.4], [-1.5, 12.4]], tee: [0, 1.2], cup: [5.2, 10.4], aim: [0, 10.4],
+      castles: [[-1.5, 1.5, 5, 0, 0.75]], posts: [[3.2, 10.4, 0.24]] },
+    { name: 'Double Loop', par: 3, pts: rect(-1.4, 0, 1.4, 20), tee: [0, 1.2], cup: [0, 18.6], loops: [[0, 6, 0.5], [0, 12.8, 0.5]] },
+    { name: 'Plinko Palace', par: 3, pts: rect(-3, 0, 3, 17), tee: [0, 1.2], cup: [1.2, 15.6], ramps: [[0, 12.6, -1.45]],
+      pegs: pegRows([5, 6.4, 7.8, 9.2, 10.6], [-2.4, -1.5, -0.6, 0.3, 1.2, 2.1].map(x => x - 0.1)), water: [[-1.9, 15.2, 0.8, 0.8]] },
+    { name: 'Drawbridge', par: 2, pts: rect(-3.4, 0, 3.4, 14), tee: [0, 1.2], cup: [0, 12.6], water: [[-2.1, 8, 1.4, 1.2], [2.1, 8, 1.4, 1.2]],
+      castles: [[-3.4, 3.4, 10, 0, 0.8]] },
+    { name: 'Uphill Loop', par: 3, pts: rect(-1.4, 0, 1.4, 16), tee: [0, 1.2], cup: [0, 14.6], ramps: [[3, 7, 0.3]], loops: [[0, 10, 0.5]] },
+    { name: 'The Deluxe Finale', par: 5, pts: [[-1.5, 0], [1.5, 0], [1.5, 12], [6, 12], [6, 1], [9.4, 1], [9.4, 15.4], [-1.5, 15.4]], tee: [0, 1.2], cup: [7.7, 2.4], aim: [0, 13.7],
+      loops: [[0, 5.5, 0.5]], castles: [[6, 9.4, 9, 7.7, 0.8]], pegs: pegRows([7.2, 5.9, 4.6], [6.6, 7.5, 8.4]), posts: [[3.8, 13.7, 0.26]], water: [[6.8, 2.5, 0.45, 0.55]] },
+  ];
+  const MINI2 = { id: 'mini2', mini: true, name: 'Gold Star Deluxe', wind: 0,
+    desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, and a tough par 5 finale with a bit of everything. Par 25. Putter only!',
+    pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI2_SPECS.map((sp, i) => miniHole(Object.assign({ carpet: '#2f4fb5' }, sp), i + 1, MINI2_SPECS.length)) };
+  MINI2.par = MINI2.holes.reduce((a, h) => a + h.par, 0); MINI2.yds = MINI2.holes.reduce((a, h) => a + h.yds, 0);
+  const MINIS = [MINI, MINI2], isMiniId = id => id === 'mini' || id === 'mini2';
   const MINI_PAY = { '-2': 60, '-1': 30, '0': 10 };
   let miniT = 0;   // clock for the spinning obstacles
+  const gateOpen = g => ((miniT + g.ph) % (g.open + g.shut)) < g.open;
+  // (Dec 5 2026) LOOPS: roll into one fast enough and the ball rides all the way round and carries on (losing some speed);
+  // too slow and it climbs part way, then rolls back out. Needs about 4.6 yd/s at the bottom of a normal loop.
+  const loopNeed = lp => 6.2 * Math.sqrt(lp.r);
+  function loopCheck(dt) {
+    if (!hole || !hole.mini || !hole.loops || !hole.loops.length) return false;
+    if (ball.loopCd > 0) ball.loopCd -= dt;
+    if (ball.loop) {
+      const L = ball.loop; L.t += dt;
+      const th = Math.min(L.full ? Math.PI * 2 : L.top, L.t * L.w), lp = L.lp;
+      ball.x = lp.x + lp.ux * L.dir * lp.r * Math.sin(th) * 0.35; ball.y = lp.y + lp.uy * L.dir * lp.r * Math.sin(th) * 0.35;
+      ball.loopZ = lp.r * (1 - Math.cos(th)) * (L.full ? 1 : 1);
+      if (L.full && th >= Math.PI * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x + lp.ux * L.dir * 0.12; ball.y = lp.y + lp.uy * L.dir * 0.12;
+        ball.vx = lp.ux * L.dir * L.sp * 0.8; ball.vy = lp.uy * L.dir * L.sp * 0.8; ball.loopCd = 0.5; sfx.click && sfx.click(); showRating('LOOP-DE-LOOP!', '#FFE08A'); }
+      else if (!L.full && L.t * L.w >= L.top * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x - lp.ux * L.dir * 0.1; ball.y = lp.y - lp.uy * L.dir * 0.1;
+        ball.vx = -lp.ux * L.dir * L.sp * 0.55; ball.vy = -lp.uy * L.dir * L.sp * 0.55; ball.loopCd = 0.5; showRating('NOT ENOUGH SPEED', '#ffffff'); }
+      else if (!L.full && L.t * L.w >= L.top) ball.loopZ = lp.r * (1 - Math.cos(L.top * 2 - L.t * L.w));
+      return true;
+    }
+    if (ball.loopCd > 0 || (ball.z || 0) > 0) return false;
+    const sp = Math.hypot(ball.vx, ball.vy); if (sp < 0.3) return false;
+    for (const lp of hole.loops) {
+      const dx = ball.x - lp.x, dy = ball.y - lp.y, along = dx * lp.ux + dy * lp.uy, side = -dx * lp.uy + dy * lp.ux;
+      if (Math.abs(along) > 0.09 || Math.abs(side) > 0.5) continue;
+      const va = (ball.vx * lp.ux + ball.vy * lp.uy) / sp; if (Math.abs(va) < 0.6) continue;
+      const dir = Math.sign(va), need = loopNeed(lp), full = sp >= need;
+      ball.loop = { lp, dir, sp, t: 0, full, w: Math.max(4, sp / lp.r * 0.7), top: full ? Math.PI * 2 : Math.PI * Math.min(0.9, (sp / need) ** 2) };
+      ball.x = lp.x; ball.y = lp.y; return true;
+    }
+    return false;
+  }
   const spinAng = sp => sp.ph + sp.w * miniT;
 
   // ================= Daily Closest to the Pin =================
@@ -2829,7 +2953,7 @@
   // Farbor Lake was renamed Faerber Lake (Oct 27 2026). Its internal id stays 'farbor' so every leaderboard (courses/farbor/...),
   // daily tournament, cloud save and stat keeps working; older records that saved the name as text are shown with the new spelling.
   const fixName = t => String(t == null ? '' : t).replace(/\bFarb(o|e)r\b/g, 'Faerber');
-  const courseById = id => id === 'mini' ? MINI : (COURSES.find(c => c.id === id) || COURSES[0]);
+  const courseById = id => MINIS.find(m => m.id === id) || COURSES.find(c => c.id === id) || COURSES[0];
   // (a course you've already finished a round on always stays open, even if the unlock order changes)
   // (Nov 3 2026) the 18-hole courses need a real score, not just a finished round, at the course before them (no speed-running).
   // Strokes over par you need to shoot (or better) at the unlocking course. Courses you've already played stay open.
@@ -3110,7 +3234,13 @@
   const ballColOf = look => BALL_COLORS.find(x => x[1].toLowerCase() === String(look.color).toLowerCase()) || (okHex(look.color) ? ['Custom', look.color, 0, 'gloss'] : BALL_COLORS[0]);
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const rgbHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('');
-  const BALL_LINES = [['none', 'No line', 0], ['black', 'Black line', 200], ['red', 'Red line', 400], ['triple', 'Triple track', 1200], ['gold', 'Gold stripe', 1800], ['candy', 'Candy cane', 0]].map(([i, n, p]) => [i, n, salePrice(p)]);   // candy cane: Christmas Pass only
+  const BALL_LINES = [['none', 'No line', 0], ['black', 'Black line', 200], ['red', 'Red line', 400], ['triple', 'Triple track', 1200], ['gold', 'Gold stripe', 1800], ['candy', 'Candy cane', 0],
+    // (Dec 5 2026) full ball designs
+    ['smile', 'Smiley', 800], ['dots', 'Polka dots', 900], ['half', 'Two-tone', 1200], ['stars', 'Stars', 1500], ['checker', 'Checkered', 2000],
+    ['flame', 'Flames', 2500], ['galaxy', 'Galaxy', 5000]].map(([i, n, p]) => [i, n, salePrice(p)]);   // candy cane: Christmas Pass only
+  // (Dec 5 2026) ball trails: the line your ball leaves in the air. Rainbow and fire change colour as it flies.
+  const TRAILS = [['gold', 'Gold', 0, '#FFE08A'], ['white', 'White', 300, '#ffffff'], ['red', 'Red', 600, '#ff4a5e'], ['sky', 'Sky', 600, '#7cc7ff'],
+    ['lime', 'Lime', 600, '#8ef07a'], ['purple', 'Purple', 900, '#c49bff'], ['fire', 'Fire', 2500, 'fire'], ['rainbow', 'Rainbow', 4000, 'rainbow']].map(([i, n, p, c]) => [i, n, salePrice(p), c]);
   save.ballLook = Object.assign({ color: '#f7f7f2', line: 'none' }, save.ballLook || {});
   function paintBall(g, W, H, look) {
     const c = ballColOf(look);
@@ -3124,10 +3254,23 @@
     if (look.line === 'black') band(H / 2 - 3, 6, '#111');
     if (look.line === 'red') band(H / 2 - 3, 6, '#d81f3a');
     if (look.line === 'gold') { band(H / 2 - 5, 10, '#d9a520'); band(H / 2 - 1, 2, '#fff3b0'); }
+    const star = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    if (look.line === 'half') band(H / 2, H / 2, '#d81f3a');
+    if (look.line === 'dots') { g.fillStyle = '#d81f3a'; for (let y = 10; y < H; y += 26) for (let x = (y / 26 % 2) * 16 + 8; x < W; x += 32) { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); } }
+    if (look.line === 'stars') { for (let y = 14; y < H; y += 32) for (let x = (y / 32 % 2) * 20 + 10; x < W; x += 40) star(x, y, 9, '#e5b740'); }
+    if (look.line === 'checker') { for (let x = 0; x < W; x += 16) for (let y = H / 2 - 16; y < H / 2 + 16; y += 16) if (((x + y) / 16 | 0) % 2 === 0) { g.fillStyle = '#111'; g.fillRect(x, y, 16, 16); } }
+    if (look.line === 'flame') { const gr = g.createLinearGradient(0, H * 0.35, 0, H); gr.addColorStop(0, '#ffe066'); gr.addColorStop(0.5, '#ff7a1a'); gr.addColorStop(1, '#d81f1f');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 16) g.lineTo(x, H * (0.42 + 0.14 * Math.sin(x * 0.11) + (x / 16 % 2 ? 0.1 : 0))); g.lineTo(W, H); g.closePath(); g.fill(); }
+    if (look.line === 'galaxy') { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1b0b3a'); gr.addColorStop(0.5, '#3a1670'); gr.addColorStop(1, '#0d2a5c');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H); for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.4 + (i * 37 % 60) / 100})`; g.beginPath(); g.arc((i * 73) % W, (i * 41) % H, i % 7 ? 1 : 2.2, 0, Math.PI * 2); g.fill(); }
+      star(W * 0.3, H * 0.4, 6, '#fff8c0'); star(W * 0.72, H * 0.62, 5, '#c9e6ff'); }
+    if (look.line === 'smile') { const cx = W * 0.75, cy = H / 2; g.fillStyle = '#ffd21f'; g.beginPath(); g.arc(cx, cy, 30, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#222'; g.beginPath(); g.arc(cx - 10, cy - 8, 4, 0, Math.PI * 2); g.arc(cx + 10, cy - 8, 4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#222'; g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy + 2, 15, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
     if (look.line === 'candy') { for (let k = -2; k <= 2; k++) band(H / 2 + k * 9 - 2, 5, k % 2 ? '#1f8a3e' : '#d81f3a'); }
     if (look.line === 'triple') { band(H / 2 - 11, 5, '#d81f3a'); band(H / 2 - 3, 6, '#2747a8'); band(H / 2 + 6, 5, '#d81f3a'); }
     // little brand mark
-    g.save(); g.translate(W * 0.25, H / 2 + (look.line === 'none' ? 0 : 18)); const [lr, lg, lb] = hexRgb(c[1]); g.fillStyle = c[3] === 'matte' || lr * 0.3 + lg * 0.59 + lb * 0.11 < 95 ? '#e8e8e8' : '#1c1c22';
+    g.save(); g.translate(W * 0.25, H / 2 + (['none', 'smile', 'dots', 'stars', 'galaxy'].includes(look.line) ? 0 : look.line === 'half' ? -14 : 18)); const [lr, lg, lb] = hexRgb(c[1]); g.fillStyle = c[3] === 'matte' || lr * 0.3 + lg * 0.59 + lb * 0.11 < 95 ? '#e8e8e8' : '#1c1c22';
     g.font = '800 14px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STRYKE', 0, 0); g.restore();
     return c;
   }
@@ -3983,8 +4126,12 @@
     const poly = () => { g.beginPath(); h.area.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); };
     // wall shadow, then the carpet
     g.save(); g.translate(0.12, 0.12); poly(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fill(); g.restore();
-    poly(); g.fillStyle = '#23a043'; g.fill();
+    poly(); g.fillStyle = h.carpet || '#23a043'; g.fill();
     g.save(); poly(); g.clip();
+    for (const rp of (h.ramps || [])) {   // ramps: a darker band with chevrons pointing downhill
+      const y0 = Math.min(rp.ya, rp.yb), y1 = Math.max(rp.ya, rp.yb); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(b.x, y0, b.w, y1 - y0);
+      g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 0.07; const down = rp.rise < 0 ? -1 : 1;   // forward is -y on the canvas
+      for (let yy = y0 + 0.5; yy < y1; yy += 1) for (let xx = b.x + 0.6; xx < b.x + b.w; xx += 1.4) { g.beginPath(); g.moveTo(xx - 0.3, yy + 0.2 * down); g.lineTo(xx, yy - 0.2 * down); g.lineTo(xx + 0.3, yy + 0.2 * down); g.stroke(); } }
     for (let y = b.y, k = 0; y < b.y + b.h; y += 1, k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,40,0,.05)'; g.fillRect(b.x, y, b.w, 1); }
     for (let i = 0; i < Math.min(9000, W * Hh * 6); i++) { g.fillStyle = rng() < 0.5 ? 'rgba(0,50,10,.16)' : 'rgba(170,255,170,.12)'; g.fillRect(b.x + rng() * b.w, b.y + rng() * b.h, 0.06, 0.06); }
     // gold stars sprinkled in the carpet
@@ -4209,6 +4356,7 @@
   // mini golf: flat carpet with the hole's tilt, hills and dips; outside the course it blends into the countryside
   function miniFlat(h, x, y) {
     let z = h.tilt ? h.tilt.x * (x - h.tee.x) + h.tilt.y * (y - h.tee.y) : 0;
+    for (const rp of (h.ramps || [])) z += rp.rise * clamp((rp.ya - y) / (rp.ya - rp.yb), 0, 1);   // ramps rise (or drop) going forward
     for (const m of h.mounds) z += m.h * Math.exp(-((x - m.x) ** 2 + (y - m.y) ** 2) / (m.r * m.r));
     return z;
   }
@@ -4272,6 +4420,7 @@
     disposables.push(wallMat, capMat, box);
     const WH = 0.24;
     for (const w of h.walls) {
+      if (w.castle) continue;   // castle walls are built below, in stone
       const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
       const ux = dx / L, uy = dy / L, th = w.th || 0.16;
       // outline walls sit just outside the carpet
@@ -4305,6 +4454,45 @@
       disposables.push(hub.geometry, tip.geometry);
       g.add(hub, bar, tip); holeGroup.add(g); sp.mesh = g;
     }
+    // (Dec 5 2026) castles: stone walls with battlements, a tower each side of the gate and a portcullis that drops shut
+    if (h.castles && h.castles.length) {
+      const stone = new THREE.MeshLambertMaterial({ color: 0xb9b2a6 }), dark = new THREE.MeshLambertMaterial({ color: 0x8d867a }), roof = new THREE.MeshLambertMaterial({ color: 0xB3122B });
+      const iron = new THREE.MeshPhongMaterial({ color: 0x2a2a2e, specular: 0x666666, shininess: 40 }), flag = new THREE.MeshLambertMaterial({ color: 0xF2C14E, side: THREE.DoubleSide });
+      disposables.push(stone, dark, roof, iron, flag);
+      const CH = 0.62;
+      for (const c of h.castles) {
+        for (const w of [c.l, c.r]) {
+          const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
+          const cx = (w.a.x + w.b.x) / 2, cy = (w.a.y + w.b.y) / 2, gy = terrainH(h, cx, cy), ang = -Math.atan2(dy, dx);
+          const m = new THREE.Mesh(box, stone); m.scale.set(L, CH, w.th); m.position.set(cx, gy + CH / 2, cy); m.rotation.y = ang; m.castShadow = true; m.receiveShadow = true; holeGroup.add(m);
+          const n = Math.max(2, Math.floor(L / 0.32));
+          for (let i = 0; i < n; i += 2) { const t = (i + 0.5) / n, b2 = new THREE.Mesh(box, dark); b2.scale.set(L / n, 0.14, w.th + 0.02);
+            b2.position.set(w.a.x + dx * t, gy + CH + 0.07, w.a.y + dy * t); b2.rotation.y = ang; holeGroup.add(b2); }
+        }
+        const g = c.gate;
+        for (const q of [g.a, g.b]) {
+          const gy = terrainH(h, q.x, q.y), tw = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.0, 14), stone); tw.position.set(q.x, gy + 0.5, q.y); tw.castShadow = true;
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 14), roof); cone.position.set(q.x, gy + 1.25, q.y); cone.castShadow = true;
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), iron); pole.position.set(q.x, gy + 1.65, q.y);
+          const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.16), flag); fl.position.set(q.x + 0.14, gy + 1.76, q.y);
+          disposables.push(tw.geometry, cone.geometry, pole.geometry, fl.geometry); holeGroup.add(tw, cone, pole, fl);
+        }
+        // the arch over the gate and the portcullis (an iron grid that slides up when the gate opens)
+        const gx = (g.a.x + g.b.x) / 2, gz = (g.a.y + g.b.y) / 2, gy = terrainH(h, gx, gz), gl = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y), ang = -Math.atan2(g.b.y - g.a.y, g.b.x - g.a.x);
+        const arch = new THREE.Mesh(box, stone); arch.scale.set(gl + 0.1, 0.22, 0.3); arch.position.set(gx, gy + CH + 0.05, gz); arch.rotation.y = ang; holeGroup.add(arch);
+        const pc = new THREE.Group(); pc.position.set(gx, 0, gz); pc.rotation.y = ang;
+        for (let i = 0; i < 5; i++) { const bar = new THREE.Mesh(box, iron); bar.scale.set(0.03, 0.5, 0.03); bar.position.set(-gl / 2 + gl * (i + 0.5) / 5, gy + 0.25, 0); pc.add(bar); }
+        for (const yy of [0.1, 0.3, 0.48]) { const bar = new THREE.Mesh(box, iron); bar.scale.set(gl, 0.03, 0.03); bar.position.set(0, gy + yy, 0); pc.add(bar); }
+        const holder = new THREE.Group(); holder.add(pc); holeGroup.add(holder); g.mesh = holder;
+      }
+    }
+    // (Dec 5 2026) loops: a gold ring standing over the lane
+    for (const lp of (h.loops || [])) {
+      const geo = new THREE.TorusGeometry(lp.r + BALL_R, 0.045, 10, 40), m = new THREE.Mesh(geo, capMat); disposables.push(geo);
+      m.position.set(lp.x, terrainH(h, lp.x, lp.y) + lp.r + BALL_R, lp.y); m.rotation.y = Math.atan2(-lp.uy, lp.ux); m.castShadow = true; holeGroup.add(m);
+      const rail = new THREE.TorusGeometry(lp.r + BALL_R + 0.07, 0.02, 6, 40), m2 = new THREE.Mesh(rail, wallMat); disposables.push(rail);
+      m2.position.copy(m.position); m2.rotation.copy(m.rotation); holeGroup.add(m2);
+    }
     // gold star sign beside the tee
     const shape = new THREE.Shape(); starPts(0, 0, 0.55, 0.24).forEach(([x, y], i) => i ? shape.lineTo(x, -y) : shape.moveTo(x, -y)); shape.closePath();
     const sGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
@@ -4329,7 +4517,8 @@
     };
     const near = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, t = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) / l2, 0, 1); return [a.x + dx * t, a.y + dy * t]; };
     for (const w of hole.walls) { const [qx, qy] = near(w.a, w.b); bounce(qx, qy, R + w.th / 2, 0.72); }
-    for (const p of hole.posts) bounce(p.x, p.y, R + p.r, 0.88);
+    for (const p of hole.posts) bounce(p.x, p.y, R + p.r, p.peg ? 0.6 : 0.88);
+    for (const g of (hole.gates || [])) if (!gateOpen(g)) { const [qx, qy] = near(g.a, g.b); bounce(qx, qy, R + g.th / 2, 0.45); }
     for (const sp of hole.spinners) {
       const a = spinAng(sp), ux = Math.cos(a) * sp.len, uy = Math.sin(a) * sp.len;
       const [qx, qy] = near({ x: sp.x - ux, y: sp.y - uy }, { x: sp.x + ux, y: sp.y + uy });
@@ -4868,7 +5057,25 @@
   });
   if (save.ui.wheelMin) { $('bar').classList.add('min'); $('cMin').textContent = '+'; }
   $('viewBtn').addEventListener('click', () => { if (state !== 'ready') return; viewMode = viewMode === 'overview' ? 'normal' : 'overview'; sfx.click(); });
-  $('spinBtn').addEventListener('click', e => { e.stopPropagation(); if (state !== 'ready' || !spinOK(CLUBS[clubIdx])) return; spinMode = spinMode === 0 ? 1 : spinMode > 0 ? -1 : 0; sfx.click(); });
+  // the spin pad: drag the red dot on the ball (or tap a spot); the middle is no spin
+  $('spinBtn').addEventListener('click', e => { e.stopPropagation(); if (state !== 'ready' || !spinOK(CLUBS[clubIdx])) return; $('spinPad').classList.toggle('hidden'); drawSpinPad(); sfx.click(); });
+  function drawSpinPad() {
+    const d = $('spDot'); if (!d) return; d.style.left = (50 + spinV.x * 40) + '%'; d.style.top = (50 - spinV.y * 40) + '%';
+    const b = -spinV.y, sd = spinV.x, t = [];
+    if (b > 0.08) t.push(`Backspin ${Math.round(b * 100)}%`); else if (b < -0.08) t.push(`Topspin ${Math.round(-b * 100)}%`);
+    if (Math.abs(sd) > 0.08) t.push(`curve ${sd > 0 ? 'right' : 'left'} ${Math.round(Math.abs(sd) * 100)}%`);
+    $('spTxt').textContent = t.length ? t.join(' · ') : 'No spin (centre strike)';
+    $('spSkill').textContent = `Shot-shaping control ${Math.round(shapeSkill() * 100)}% (grows as you level up)`;
+  }
+  { const pad = $('spBall'); let dn = false;
+    const set = e => { const r = pad.getBoundingClientRect(); let x = ((e.clientX - r.left) / r.width - 0.5) / 0.4, y = -((e.clientY - r.top) / r.height - 0.5) / 0.4;
+      const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (l < 0.12) { x = 0; y = 0; } spinV = { x: Math.round(x * 20) / 20, y: Math.round(y * 20) / 20 }; drawSpinPad(); };
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { pad.setPointerCapture(e.pointerId); } catch (er) {} set(e); });
+    pad.addEventListener('pointermove', e => { if (dn) { e.stopPropagation(); set(e); } });
+    ['pointerup', 'pointercancel'].forEach(ev => pad.addEventListener(ev, e => { dn = false; e.stopPropagation(); }));
+    $('spinPad').addEventListener('pointerdown', e => e.stopPropagation());
+    $('spReset').addEventListener('click', e => { e.stopPropagation(); spinV = { x: 0, y: 0 }; drawSpinPad(); sfx.click(); });
+    $('spDone').addEventListener('click', e => { e.stopPropagation(); $('spinPad').classList.add('hidden'); sfx.click(); }); }
   $('aerBtn').addEventListener('click', () => { if (state !== 'ready' || introT > 0) return; viewMode = viewMode === 'aerial' ? 'normal' : 'aerial'; sfx.click(); });
   $('exitBtn').addEventListener('click', () => {
     if (course.range) { if (confirm('Leave the range? You keep everything you earned.')) rangeEnd(true); return; }
@@ -4949,8 +5156,8 @@
     if (c.putter && !hole.mini && !course.ctp && !course.range) {
       const st = save.stats; st.putts = (st.putts | 0) + 1; st.puttFt = (st.puttFt || 0) + Math.round(lastShot.dist * 3); rStat.putts++; }
     strokes++; firstShot = false; trailReset(); swing = null; lastClub = clubIdx;
-    shotSpin = spinOK(c) ? spinMode : 0; spinMode = 0;
-    if (shotSpin > 0) save.stats.spinShots = (save.stats.spinShots | 0) + 1;
+    shotSpin = spinOK(c) && spinOn() ? { x: spinV.x, y: spinV.y } : null; spinV = { x: 0, y: 0 }; $('spinPad').classList.add('hidden');
+    if (shotSpin && shotSpin.y < -0.2) save.stats.spinShots = (save.stats.spinShots | 0) + 1;
     saveCur(true);
     ball.z = 0; ball.vz = 0; ball.spin = 0; ball.full = false; ball.rollCap = 0; ball.pathKick = false;
     const lieErr = lie === 'rough' ? 1.4 : lie === 'sand' ? 1.6 : 1;
@@ -4989,7 +5196,13 @@
     // Sideways curve from the needle (slice right / hook left, hooks bend harder) plus crosswind drift.
     const bend = (ks > 0 ? ks * 0.2 : ks * 0.3) * hs * c.curve * mm;
     // plus the planned draw / fade from pulling back to the left / right
-    const side = bend * carry * lieErr + across * carry * 0.0065 * hf + curveOf(lat, carry);
+    // (Dec 5 2026) side spin from the spin pad curves it that way (dot right = curves right), a bit less from the rough
+    const sideSpin = shotSpin ? shotSpin.x * carry * 0.055 * (lie === 'rough' ? 0.6 : lie === 'sand' ? 0.3 : 1) : 0;
+    // (Dec 5 2026) shaping takes experience: a planned draw/fade (and side spin) comes off as planned more and more as you level up.
+    // New golfers get less of the bend they asked for and it wanders; by level 40 it's tour-level control.
+    const sk = shapeSkill(), plan = curveOf(lat, carry) + sideSpin;
+    const shaped = plan ? plan * (0.55 + 0.45 * sk) * (1 + gauss() * 0.45 * (1 - sk)) : 0;
+    const side = bend * carry * lieErr + across * carry * 0.0065 * hf + shaped;
     const D = { x: dir.x * carryW, y: dir.y * carryW }, Q = { x: right.x * side, y: right.y * side };
     const ex = ball.x + D.x + Q.x, ey = ball.y + D.y + Q.y;
     const tx = D.x + 2 * Q.x, ty = D.y + 2 * Q.y, tl = Math.hypot(tx, ty) || 1;
@@ -5135,13 +5348,14 @@
     const vh = vin * Math.cos(theta) * f.rollMul;
     ball.spin = (steep * 0.35 + (c.spin || 0)) * f.q * clamp(f.power || 1, 0.3, 1);
     // (Nov 19 2026) spin control (Pro Ball level 7, wedges only): backspin bites and pulls it back, topspin lands and runs
-    const sMode = shotSpin; shotSpin = 0;
-    if (sMode > 0) ball.spin += 0.55 * spinPow(c) * f.q;
-    else if (sMode < 0) ball.spin = -0.22 * spinPow(c);
+    const sv = shotSpin; shotSpin = null;
+    const bk = sv ? -sv.y : 0, sMode = bk > 0.08 ? 1 : bk < -0.08 ? -1 : 0;   // how low (backspin) or high (topspin) you struck it
+    if (sMode > 0) ball.spin += 0.55 * spinPow(c) * f.q * bk;
+    else if (sMode < 0) ball.spin = -0.22 * spinPow(c) * -bk;
     ball.vx = f.dirEnd.x * vh; ball.vy = f.dirEnd.y * vh;
     ball.z = 0; ball.vz = -vin * Math.sin(theta); ball.rollT = 0; ball.full = true;
     // how far this shot is allowed to run out after it lands (a backstop so a lucky bounce can never roll forever)
-    ball.rollD = 0; ball.rollCap = (f.carry * (0.06 + (c.roll != null ? c.roll : 0.04)) + 6) * (sMode < 0 ? 2.4 : 1);
+    ball.rollD = 0; ball.rollCap = (f.carry * (0.06 + (c.roll != null ? c.roll : 0.04)) + 6) * (sMode < 0 ? 1 + 1.4 * -bk : 1);
     state = 'rolling';
     if (!hole.range && Math.hypot(hole.pin.x - ball.x, hole.pin.y - ball.y) < CUP_R) { enterCup(ball.vz); ball.vz = 0; return; }   // dunked it
     touchdown(t);
@@ -5259,6 +5473,7 @@
   // (Nov 13 2026) how hard the slope under the ball pulls it downhill (yd/s²), and whether that beats the grass:
   // on a steep enough slope a ball never just stops halfway, it keeps rolling to the bottom
   function slopePullAt(t) {
+    if (hole && hole.mini && hole.ramps && hole.ramps.length && t === 'green') { const g = slopeGrad(hole, ball.x, ball.y); return SLOPE_G * Math.hypot(g.x, g.y); }   // (Dec 5 2026) a ball can't park on a mini golf ramp
     if (!hole || hole.mini || t === 'sand' || t === 'water' || t === 'oob') return 0;
     if (slopeLie(hole, t)) { const g = groundGrad(ball.x, ball.y); return SLOPE_G * Math.hypot(g.x, g.y); }
     const g = groundGrad(ball.x, ball.y); return SLOPE_G * 0.6 * Math.hypot(g.x, g.y);
@@ -5269,7 +5484,7 @@
   function roll(dt) {
     let sp = Math.hypot(ball.vx, ball.vy);
     const air = () => (ball.z || 0) > 0;
-    if (!air() && !ball.overCup && sp < 0.12) {
+    if (!air() && !ball.overCup && sp < 0.12 && !ball.loop) {
       const t0 = terrainAt(ball);
       if (!steepFor(t0, slopePullAt(t0))) { ball.vx = ball.vy = 0; return stopped(); }
     }
@@ -5286,6 +5501,7 @@
         if (r !== 'cont') cupExit(r);
         continue;
       }
+      if (hole.mini && loopCheck(h)) continue;
       ball.x += ball.vx * h; ball.y += ball.vy * h;
       if (ball.full && ball.rollCap) ball.rollD += Math.hypot(ball.vx, ball.vy) * h;   // every yard after landing counts toward the run-out
       if (hole.mini) miniCollide();
@@ -5348,7 +5564,7 @@
         const over = ball.rollD - ball.rollCap * (t === 'path' ? 1.3 : 1);
         if (over > 0) dec += over * (t === 'green' || t === 'fringe' ? 1.6 : 3.5) + over * over * 0.25;
       }
-      const steep = !hole.mini && steepFor(t, pull);
+      const steep = (!hole.mini || !!(hole.ramps && hole.ramps.length)) && steepFor(t, pull);   // (Dec 5 2026) mini golf ramps keep a ball rolling too
       if (steep) dec = Math.min(dec, pull * 0.6);   // on a steep bank gravity wins: it keeps rolling until the ground flattens out
       const ns = Math.max(0, sp - dec * h);
       if (ns < 0.12 && !steep && pull < DECEL[t] * dK(t) * 0.9) { ball.vx = ball.vy = 0; return stopped(); }
@@ -5601,7 +5817,7 @@
     ['shirt', 'Christmas Sweater', 'Outfit · Golfer › Outfit', lvOutfit('xmas26'), 1],
     ['cash', '$900', 'Cash', lvCash(900)],
     ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
-    ['cash', '$1,200', 'Cash', lvCash(1200)],
+    ['bag', 'Candy Cane bag', 'Golf bag · Golfer › Golf Bag', () => { save.unlocks.xmasBag = true; }, 1],
     ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
     ['gift', '$2,500 + badge', 'Cash and the Candy Cane Collector badge', lvCash(2500), 1],
@@ -5706,7 +5922,7 @@
   // permanent badge, and Master also gives a free club upgrade.
   const SKILLS = [
     // (Nov 23 2026) mastery is earned by doing the hard things well, not just by hitting a green or putting out (see mastShot)
-    { id: 'drive', name: 'Driving', ic: 'club', how: 'Long drives that find the fairway on par 4s and 5s: 220+ yds counts, 250+ and 275+ count much more.' },
+    { id: 'drive', name: 'Driving', ic: 'club', how: 'Long drives that find the fairway on par 4s and 5s: 235+ yds counts, 270+ and 300+ count much more.' },
     { id: 'appr', name: 'Approach', ic: 'target', how: 'Full shots from 45+ yds stuck close: inside 5 yds, 3 yds or 1.5 yds. Holing out counts big. Longer shots and shots from the rough or sand count more.' },
     { id: 'short', name: 'Short Game', ic: 'flag', how: 'Chips, pitches and bunker shots inside 45 yds left within 2 yds, or holed. Bunker shots count double.' },
     { id: 'putt', name: 'Putting', ic: 'ball', how: 'Putts holed from 2+ yds (tap-ins don\'t count; long ones count much more) and long lag putts left within a yard.' }];
@@ -5737,7 +5953,7 @@
     }
     const gain = S.dist - endD;   // yards the shot moved you toward the hole
     if (S.tee && hole.par >= 4) {
-      if (endLie === 'fairway') addMastery('drive', gain >= 275 ? 5 : gain >= 250 ? 3 : gain >= 220 ? 1 : 0);   // (Dec 5 2026) matches the real-life club distances
+      if (endLie === 'fairway') addMastery('drive', gain >= 300 ? 5 : gain >= 270 ? 3 : gain >= 235 ? 1 : 0);
       return;
     }
     if (S.lie === 'green' || S.lie === 'fringe' && S.dist < 15) return;
@@ -5913,7 +6129,7 @@
   }
   function clearLive() { if (save.live) { delete save.live; persist(); } }
   function liveCourse(L = save.live) {
-    const c = L && (L.cid === 'mini' ? MINI : courseById(L.cid));
+    const c = L && courseById(L.cid);
     if (!c || !c.holes || !Array.isArray(L.scores) || (!L.scores.length && !L.cur) || L.next >= c.holes.length || L.scores.length !== L.next || !isUnlocked(c) && !c.mini && !(L.cup && L.cup === cupWeek().id)) return null;
     return c;
   }
@@ -6126,7 +6342,7 @@
     placeCamera(dt);
     scene.fog.near = 320 + camera.position.y * 1.6; scene.fog.far = scene.fog.near + 950;
 
-    const h = flight ? flight.hgt : (ball.z || 0);
+    const h = flight ? flight.hgt : (ball.z || 0) + (ball.loopZ || 0);
     const by = h - (ball.overCup ? ball.dip || 0 : 0);
     const r = BALL_R;   // the ball is always its real size (same as when putting), never blown up with distance
     const sy = ballGround();
@@ -6141,6 +6357,12 @@
     // (Nov 5 2026) the last shot's yellow trace is hidden while you line up a putt, so it can't be mistaken for the putting line
     // (Nov 9 2026) ...and now for every shot, so old tracers don't clutter chips either
     trailLine.visible = !(state === 'ready' || state === 'swinging' || state === 'striking');
+    if (trailLine.visible) {   // (Dec 5 2026) the trail colour you picked (Fire and Rainbow shift as the ball flies)
+      const tr = TRAILS.find(x => x[0] === (save.ballLook.trail || 'gold')) || TRAILS[0], tt = performance.now() / 1000;
+      if (tr[3] === 'rainbow') trailLine.material.color.setHSL((tt * 0.6) % 1, 0.9, 0.62);
+      else if (tr[3] === 'fire') trailLine.material.color.setHSL(0.02 + 0.08 * (0.5 + 0.5 * Math.sin(tt * 9)), 1, 0.55);
+      else trailLine.material.color.set(tr[3]);
+    }
     fullTarget.visible = liveTarget.visible = false;   // just the aim line, no landing circles
     if (aiming) {
       const c = CLUBS[clubIdx], full = stockNow(c), dx = Math.cos(aimAng), dy = Math.sin(aimAng);
@@ -6195,6 +6417,7 @@
 
     if (hole && hole.mini) {
       for (const sp of hole.spinners) if (sp.mesh) sp.mesh.rotation.y = -spinAng(sp);
+      for (const g of (hole.gates || [])) if (g.mesh) { const want = gateOpen(g) ? 0.55 : 0; g.mesh.position.y += (want - g.mesh.position.y) * 0.25; }
       if (hole.star) hole.star.rotation.y = time * 1.2;
     }
     if (flagMesh) {
@@ -6545,9 +6768,10 @@
     { const showA = !!hole && !hole.mini && !course.ctp && !CLUBS[clubIdx].putter && viewMode !== 'overview';
       $('aerBtn').style.display = showA ? '' : 'none'; $('aerBtn').classList.toggle('disabled', !ready || introT > 0);
       { const sb = $('spinBtn'), show = ready && introT <= 0 && viewMode === 'normal' && !hole.mini && spinOK(CLUBS[clubIdx]);
-        if (!spinOK(CLUBS[clubIdx])) spinMode = 0;
-        sb.style.display = show ? '' : 'none';
-        const k = 'SPIN · ' + (spinMode > 0 ? 'BACK' : spinMode < 0 ? 'TOP' : 'OFF'); if (sb.textContent !== k) { sb.textContent = k; sb.classList.toggle('on', !!spinMode); } }
+        if (!spinOK(CLUBS[clubIdx])) spinV = { x: 0, y: 0 };
+        sb.style.display = show ? '' : 'none'; if (!show) $('spinPad').classList.add('hidden');
+        const k = 'SPIN · ' + (!spinOn() ? 'OFF' : (-spinV.y > 0.08 ? 'BACK' : spinV.y > 0.08 ? 'TOP' : 'SIDE') + (Math.abs(spinV.x) > 0.08 ? (spinV.x > 0 ? ' ▶' : ' ◀') : ''));
+        if (sb.textContent !== k) { sb.textContent = k; sb.classList.toggle('on', spinOn()); } }
       setText('aerBtn', viewMode === 'aerial' ? 'BACK' : 'AERIAL'); }
     { const mo = course.ctp || course.range || (MP && MP.started) ? 0 : momentumPct(streak);
       $('moBox').style.display = mo ? '' : 'none'; if (mo) setText('moBox', `MOMENTUM +${mo}% · ${streak} HOLES NO BOGEY`); }
@@ -6573,6 +6797,7 @@
   let tab = 'play';
   function setTab(t) {
     tab = t;
+    if (t === 'golfer') { try { prevDirty = true; setTimeout(() => { prevDirty = true; }, 250); } catch (e) {} }
     const navTab = t === 'course' || t === 'match' || t === 'ctp' || t === 'cup' ? 'play' : t;
     if (t !== 'cup') cupStop();
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === navTab));
@@ -6590,7 +6815,7 @@
     $('miniBtn').classList.toggle('hidden', t !== 'play');
     if (t === 'clubs') { renderClubs(); showTip('clubs'); }
     if (t === 'golfer') showTip('golfer');
-    if (t === 'stats') { renderStats(); renderHow(); }
+    if (t === 'stats') { renderStats(); renderHow(); try { setStView(stView); } catch (e) {} }
     if (t === 'awards') renderAwards();
     $('homeCoins').textContent = money(save.coins); renderLevel();
     document.querySelector('.hbody').scrollTop = 0;
@@ -6630,7 +6855,8 @@
           <div style="font-size:11px;opacity:.75;margin-top:4px">Finish round = end it now. You get paid for the holes you played only if you've played at least 9 (it won't go on the leaderboards).</div></div>`; })()}
       <div class="cdbtns">${open ? `<button class="main" data-tee="1">${c.mini ? 'Start mini golf' : 'Tee off'}</button>` : `<div class="lock" style="flex:1">${ico('lock')} ${unlockTxt(c)}</div>`}
         ${c.mini ? '' : '<button class="ghost" data-chclubs="1">Change clubs</button>'}</div>
-      ${c.mini ? '<div style="font-size:12px;color:#f3d7a8;text-align:center">Par 41 · Max 7 strokes a hole · Payouts: 2 under $60 · 1 under (an ace on a par 2) $30 · par $10</div>'
+      ${c.mini ? `<div class="miniSw">${MINIS.map(m => `<button class="${m.id === c.id ? 'main' : 'ghost'} sm" data-minisw="${m.id}">${m.id === 'mini2' ? '✨ ' : '⭐ '}${m.name}</button>`).join('')}</div>` : ''}
+      ${c.mini ? '<div style="font-size:12px;color:#f3d7a8;text-align:center">Par ' + c.par + ' · Max 7 strokes a hole · Payouts: 2 under $60 · 1 under (an ace on a par 2) $30 · par $10</div>'
         : `<div style="font-size:12px;color:#f3d7a8;text-align:center">In your bag: ${bag}</div>`}
       <div class="sect">THE HOLES</div><div class="holes">${holes}</div>
       ${ONLINE ? `<div class="sect">LEADERBOARD</div><div class="seg"><button data-bm="daily" class="${boardMode === 'daily' ? 'on' : ''}">DAILY TOURNAMENT</button>${allTimeOff() ? '' : `<button data-bm="all" class="${boardMode === 'all' ? 'on' : ''}">ALL-TIME</button>`}</div>${allTimeOff() ? `<div class="gnote" style="margin:4px 2px 8px">The all-time board is taking a week off (back ${new Date(ALLTIME_OFF_UNTIL + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}). Go win today's Daily Tournament!</div>` : ''}`
@@ -6641,6 +6867,7 @@
     const b = e.target.closest('button'); if (!b) return;
     ensureAudio(); sfx.click();
     if (b.dataset.bm) { boardMode = b.dataset.bm; renderCourse(); return; }
+    if (b.dataset.minisw) { openCourse(courseById(b.dataset.minisw)); renderCourse(); return; }
     if (b.dataset.aerial != null) { showAerial(course, +b.dataset.aerial); return; }
     if (b.dataset.cback) setTab('play');
     else if (b.dataset.pgo) resumePaused(course, false);
@@ -6668,7 +6895,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -6698,7 +6925,7 @@
   const inSeason = r => (r.date || 0) >= SEASON_START;
   if (save.lbSeason !== SEASON) {   // this device's own boards and remembered bests start over too (mini golf's par changed, so its best does as well)
     save.lbSeason = SEASON; save.board = {}; save.posted = {}; if (save.stats.bestBy) delete save.stats.bestBy.mini;
-    if (save.live && save.live.cid === 'mini') delete save.live;
+    if (save.live && isMiniId(save.live.cid)) delete save.live;
   }
   // Stryke Links Gold (now 9 holes) and Stryke Links Black (now 18 holes) changed length on Oct 20 2026, so they got fresh boards.
   // (Oct 28 2026) 3C Par Three became 6 holes and TPC Saragosa 9, so they got fresh boards too.
@@ -7340,7 +7567,7 @@
   async function renderTourCard(load) {
     const el = $('tourCard'); if (!el) return;
     if (!ONLINE) { el.innerHTML = ''; return; }
-    const day = etDay(), list = COURSES.concat([MINI]);
+    const day = etDay(), list = COURSES.concat(MINIS);
     const draw = res => {
       const rows = list.map((c, i) => {
         const r = res && res[i], open = c.mini || isUnlocked(c);
@@ -7387,7 +7614,7 @@
     if (acesCache && acesCache.day === day && Date.now() - acesCache.at < 300000) return acesCache.rows;
     const snap = await acesDayRef(day).get();
     await loadBanList();
-    const rows = ((snap.exists && snap.data().list) || []).filter(r => inSeason(r) && r.cid !== 'mini' && !bannedSet.has(r.uid))   // mini golf aces aren't real aces
+    const rows = ((snap.exists && snap.data().list) || []).filter(r => inSeason(r) && !isMiniId(r.cid) && !bannedSet.has(r.uid))   // mini golf aces aren't real aces
       .sort((a, b) => b.date - a.date).slice(0, 15);
     acesCache = { day, at: Date.now(), rows }; return rows;
   }
@@ -8327,7 +8554,7 @@
     if (MP && MP.doc && !MP.started) return renderLobby(box, back);
     if (MP && !MP.doc) { box.innerHTML = back + '<div class="empty">Loading match…</div>'; return; }
     const f = mpForm, md = MP_MODES[f.mode];
-    const courses = COURSES.filter(isUnlocked).concat([MINI]);
+    const courses = COURSES.filter(isUnlocked).concat(MINIS);
     if (!courses.some(c => c.id === f.cid)) f.cid = courses[0].id;
     f.wager = Math.max(0, Math.min(f.wager, save.coins));
     const opt = (k, v, label, on) => `<button data-${k}="${v}" class="${on ? 'on' : ''}">${label}</button>`;
@@ -8414,8 +8641,8 @@
   const previewMats = lookMats(), previewBagMats = bagMats();
   function golferPreview() {
     if (prev3) return prev3;
-    const r = new THREE.WebGLRenderer({ canvas: $('gPrev'), antialias: !SAVER, alpha: true });
-    r.setPixelRatio(PR);
+    const r = new THREE.WebGLRenderer({ canvas: $('gPrev'), antialias: !SAVER, alpha: true, powerPreference: 'low-power' });
+    r.setPixelRatio(SAVER ? 1 : Math.min(PR, 1.5));
     const sc = new THREE.Scene();
     sc.add(new THREE.HemisphereLight(0xeaf4ff, 0x40602f, 0.8));
     const dl = new THREE.DirectionalLight(0xfff0d8, 0.8); dl.position.set(2.5, 4, 3); sc.add(dl);
@@ -8446,6 +8673,7 @@
     return prev3;
   }
   let prevRot = 0.6, prevDirty = true, prevDrag = null;
+  addEventListener('resize', () => { prevDirty = true; });
   $('gPrev').addEventListener('pointerdown', e => { prevDrag = { x: e.clientX, r: prevRot }; try { $('gPrev').setPointerCapture(e.pointerId); } catch (er) {} });
   $('gPrev').addEventListener('pointermove', e => { if (!prevDrag) return; prevRot = prevDrag.r + (e.clientX - prevDrag.x) * 0.012; prevDirty = true; });
   ['pointerup', 'pointercancel'].forEach(ev => $('gPrev').addEventListener(ev, () => { prevDrag = null; }));
@@ -8569,22 +8797,36 @@
       + (OUTFIT_PARTS.includes(gPart) ? `<div class="sect" style="margin-top:14px">MIX YOUR OWN · ${money(CUSTOM_COLOR_PRICE)} per new colour</div>`
         + cpHtml('look', cpLook && cpLook.part === gPart ? cpLook.hex : (tryLook && tryLook[gPart]) || L[gPart], '<button class="main" data-cpuse="1" style="width:100%">Use this colour</button>') : '');
     const presetBuy = pendingBuy && pendingBuy.kind === 'preset' ? buyBar() : '', partBuy = pendingBuy && pendingBuy.kind === 'look' ? buyBar() : '';
-    return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">OUTFITS<span>${money(save.coins)}</span></div><div class="pgrid">${cards}</div>${lockNote}${presetBuy}</div>` +
+    return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between;align-items:center">OUTFITS<span>${money(save.coins)}</span></div>
+      <button class="ghost sm" data-randfit="1" style="width:100%;margin-bottom:10px">🎲 Random fit from what you own</button><div class="pgrid">${cards}</div>${lockNote}${presetBuy}</div>` +
       `<div class="gcard"><div class="sect">CUSTOMIZE</div><div class="chiprow">${chips}</div><div class="swpane">${pane}${partBuy}</div>`
       + `<div class="gnote">Colours with a price tag are for sale. Win money by playing well, then buy them here. Skin tone and hair are free.</div></div>`;
   }
+  // (Dec 5 2026) a little drawing of each bag for the bag cards (stand bag upright, tour bag bigger and lying a bit)
+  function bagIcon(k, extra) {
+    const tour = isTourBag(k), b = k.body, t = k.trim, c = k.covers, pn = k.panel;
+    const body = tour ? `<g transform="rotate(-24 20 26)"><rect x="12.5" y="10" width="15" height="24" rx="4" fill="${b}"/><rect x="12" y="9" width="16" height="4" rx="2" fill="${t}"/><rect x="12.5" y="30" width="15" height="4" rx="2" fill="${t}"/>
+        ${pn ? `<rect x="16.5" y="14" width="7" height="14" fill="${pn}"/><rect x="16" y="14" width="1" height="14" fill="#F2C14E"/><rect x="23" y="14" width="1" height="14" fill="#F2C14E"/>` : ''}
+        <circle cx="15.5" cy="7" r="3.2" fill="${c}"/><circle cx="20" cy="6" r="3.4" fill="${c}"/><circle cx="24.5" cy="7" r="3.2" fill="${c}"/></g>`
+      : `<rect x="14" y="11" width="12" height="23" rx="3" fill="${b}"/><rect x="13.5" y="10" width="13" height="3.4" rx="1.6" fill="${t}"/><rect x="14" y="30.5" width="12" height="3.5" rx="1.5" fill="${t}"/>
+        ${pn ? `<rect x="17" y="14" width="6" height="13" fill="${pn}"/><rect x="16.6" y="14" width=".8" height="13" fill="#F2C14E"/><rect x="22.6" y="14" width=".8" height="13" fill="#F2C14E"/>` : `<rect x="15.5" y="20" width="9" height="7" rx="1.5" fill="${t}" opacity=".55"/>`}
+        <circle cx="16.4" cy="7.6" r="2.8" fill="${c}"/><circle cx="20" cy="6.6" r="3" fill="${c}"/><circle cx="23.6" cy="7.6" r="2.8" fill="${c}"/>
+        <path d="M13 34l-3 4M27 34l3 4" stroke="#333" stroke-width="1.2"/>`;
+    return `<span class="mini oi"><svg viewBox="0 0 40 40" width="100%" height="100%"><rect width="40" height="40" fill="#cfe6f3"/><rect y="31" width="40" height="9" fill="#6cbf5f"/>${body}</svg>${extra || ''}</span>`;
+  }
   function bagPanel() {
     const G = save.gbag;
-    const bagCost = p => p.pass ? 100000 + p.pass : p.award ? ((AWARDS.find(a => a.id === p.award) || {}).pay || 0) + 1 : 0;   // harder achievement = later in the list
+    const bagCost = p => p.lock ? 200000 : p.pass ? 100000 + p.pass : p.price ? p.price : p.award ? ((AWARDS.find(a => a.id === p.award) || {}).pay || 0) + 1 : 0;
     const cards = byCost(BAG_PRESETS.map((p, i) => [p, i]), ([p]) => bagCost(p)).map(([p, i]) => {
       const k = p.bag, locked = !bagOpen(p);
-      return `<button class="pcard ${sameLook(G, k) ? 'on' : ''}${locked ? ' locked' : ''}" data-bpreset="${i}"><span class="mini">` +
-        `<i style="background:${k.covers};flex:.6"></i><i style="background:${k.trim};flex:.3"></i><i style="background:${k.panel ? `linear-gradient(90deg,${k.body} 28%,#F2C14E 28% 32%,${k.panel} 32% 68%,#F2C14E 68% 72%,${k.body} 72%)` : k.body}"></i><i style="background:${k.trim};flex:.3"></i>` +
-        `${locked ? `<b class="lk">${ico('lock')}</b>` : ''}</span>${p.name}${locked ? `<small>${p.pass ? 'PASS LV ' + p.pass : 'LOCKED'}</small>` : isTourBag(k) ? '<small>TOUR BAG</small>' : ''}</button>`;
+      const tag = locked ? (p.price ? money(p.price) : p.pass ? 'PASS LV ' + p.pass : p.lock ? 'CHRISTMAS PASS' : 'LOCKED') : isTourBag(k) ? 'TOUR BAG' : 'STAND BAG';
+      return `<button class="pcard ${sameLook(G, k) ? 'on' : ''}${locked && !p.price ? ' locked' : ''}" data-bpreset="${i}">${bagIcon(k, locked && !p.price ? `<b class="lk">${ico('lock')}</b>` : '')}${p.name}<small>${tag}</small></button>`;
     }).join('');
     const bodies = byCost(BAG_SWATCHES.body, ([, c]) => { const bp = BAG_PRESETS.find(p => p.bag.body.toLowerCase() === c.toLowerCase()); return bp ? bagCost(bp) : 0; }).filter(([, c]) => BAG_PRESETS.some(p => bagOpen(p) && p.bag.body.toLowerCase() === c.toLowerCase()));
     const openN = BAG_PRESETS.filter(bagOpen).length;
-    const lockNote = bLockMsg ? (() => { if (bLockMsg.pass) return `<div class="locknote">${ico('lock')} <b>${bLockMsg.name}</b> is a Stryke Level Pass reward: reach level ${bLockMsg.pass} and claim it in the Awards tab.${tryBag ? '<br>Trying it on in the preview.' : ''}</div>`;
+    const lockNote = bLockMsg ? (() => { if (bLockMsg.lock) return `<div class="locknote">${ico('lock')} <b>${bLockMsg.name}</b> is a Christmas Pass reward (tier 9, Dec 7 to Christmas Day).${tryBag ? '<br>Trying it on in the preview.' : ''}</div>`;
+      if (bLockMsg.price) return '';
+      if (bLockMsg.pass) return `<div class="locknote">${ico('lock')} <b>${bLockMsg.name}</b> is a Stryke Level Pass reward: reach level ${bLockMsg.pass} and claim it in the Awards tab.${tryBag ? '<br>Trying it on in the preview.' : ''}</div>`;
       const a = AWARDS.find(x => x.id === bLockMsg.award); return `<div class="locknote">${ico('lock')} <b>${bLockMsg.name}</b> bag is locked. Earn the <b>${a.icon} ${a.name}</b> achievement: ${a.how}.${tryBag ? '<br>Trying it on in the preview.' : ''}</div>`; })() : '';
     const chips = BAG_PARTS.map(([k, n]) => `<button data-bpart="${k}" class="${k === bPart ? 'on' : ''}">${k === 'logo' ? ico('tag') + ' ' : `<i style="background:${G[k]}"></i>`}${n}</button>`).join('');
     const label = BAG_PARTS.find(x => x[0] === bPart)[1];
@@ -8598,10 +8840,10 @@
         + `<div class="lh" style="margin-top:12px">Club House tag<b>${save.hr ? (save.bagHr ? 'HR ' + save.hr : 'Off') : '—'}</b></div>`
         + (save.hr ? `<div class="opts"><button data-baghr="1" class="${save.bagHr ? 'on' : ''}">HR ${save.hr}</button><button data-baghr="0" class="${save.bagHr ? '' : 'on'}">No tag</button></div><div class="gnote">Free: puts "HR ${save.hr}" near the bottom of your bag.</div>`
           : '<div class="gnote">Pick your club house (above) to put "HR" and your letter on your bag.</div>')
-        + buyBar()
+        + (pendingBuy && pendingBuy.kind === 'bagp' ? '' : buyBar())
       : `<div class="lh">${label}<b>${swName(BAG_SWATCHES[bPart], G[bPart])}</b></div>` + swRow('data-bcol', bPart === 'body' ? bodies : BAG_SWATCHES[bPart], G[bPart], label, bPart === 'body' ? null : 'bag-' + bPart)
-        + (bPart === 'body' ? `<div class="gnote">Unlock more bag colors by earning achievements (Awards tab).</div>` : '') + buyBar();
-    return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">GOLF BAGS<span>${openN} / ${BAG_PRESETS.length}</span></div><div class="pgrid">${cards}</div>${lockNote}` +
+        + (bPart === 'body' ? `<div class="gnote">Unlock more bag colours by earning achievements or buying a shop bag above.</div>` : '') + (pendingBuy && pendingBuy.kind === 'bagp' ? '' : buyBar());
+    return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">GOLF BAGS<span>${openN} / ${BAG_PRESETS.length}</span></div><div class="pgrid">${cards}</div>${lockNote}${pendingBuy && pendingBuy.kind === 'bagp' ? buyBar() : ''}` +
       `<div class="gnote">Your bag sits on the tee box next to you on every hole. Locked bags unlock with achievements.</div></div>` +
       `<div class="gcard"><div class="sect">CUSTOMIZE</div><div class="chiprow">${chips}</div><div class="swpane">${pane}</div></div>`;
   }
@@ -8613,6 +8855,7 @@
       const own = true;
       return `<button data-ballc="${c}" title="${n}" class="${c.toLowerCase() === String(L.color).toLowerCase() ? 'on' : ''}" style="background:${fin === 'metal' ? `radial-gradient(circle at 35% 30%,#fff3b0,${c} 55%,#8a6416)` : fin === 'pearl' ? `radial-gradient(circle at 35% 30%,#fff,${c} 60%,#d9cdb8)` : c}">${own ? '' : `<em>${pr >= 1000 ? '$' + pr / 1000 + 'k' : '$' + pr}</em>`}</button>`;
     }).join('');
+    const trails = TRAILS.map(([id, n, pr, c]) => `<button data-balltr="${id}" class="${(L.trail || 'gold') === id ? 'on' : ''}"><i class="trsw" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#ff4a5e,#ffb84a,#ffe066,#8ef07a,#7cc7ff,#c49bff)' : c === 'fire' ? 'linear-gradient(90deg,#ffe066,#ff7a1a,#d81f1f)' : c}"></i>${n}${ownsBall('trail', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
     const lines = BALL_LINES.filter(([id]) => id !== 'candy' || TEST || save.ownedLook['ball-line:candy']).map(([id, n, pr]) => `<button data-balll="${id}" class="${L.line === id ? 'on' : ''}">${n}${ownsBall('line', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
     const cn = ballColOf(L)[0], ln = (BALL_LINES.find(x => x[0] === L.line) || BALL_LINES[0])[1];
     return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">GOLF BALL<span>${money(save.coins)}</span></div>
@@ -8620,7 +8863,9 @@
         <p>Looks only. The Pro Ball upgrade in the Clubs tab is what cuts the wind.</p></div></div></div>
       <div class="gcard"><div class="sect">COLOUR · FREE</div><div class="sw">${cols}</div>
       <div class="sect" style="margin-top:16px">MIX YOUR OWN · FREE</div>${cpHtml('ball', ballColOf(L)[1])}
-      <div class="sect" style="margin-top:16px">ALIGNMENT LINE</div><div class="opts" style="flex-wrap:wrap">${lines}</div>${pendingBuy && pendingBuy.kind === 'balll' ? buyBar() : ''}</div>`;
+      <div class="sect" style="margin-top:16px">LINE OR DESIGN</div><div class="opts" style="flex-wrap:wrap">${lines}</div>${pendingBuy && pendingBuy.kind === 'balll' ? buyBar() : ''}
+      <div class="sect" style="margin-top:16px">BALL TRAIL</div><div class="opts" style="flex-wrap:wrap">${trails}</div>${pendingBuy && pendingBuy.kind === 'balltr' ? buyBar() : ''}
+      <div class="gnote">The trail is the line your ball leaves in the air. Fire and Rainbow change colour as it flies.</div></div>`;
   }
   // ---- Colour picker: one shared, touch-friendly mixer (ball colour and custom outfit colours) ----
   // Pad: hue left to right, colour strength top to bottom. Plus brightness, R/G/B sliders with big thumbs, +/- buttons,
@@ -8737,14 +8982,19 @@
     return `<div class="gcard" style="margin-top:12px"><div class="sect" style="display:flex;justify-content:space-between">PREMIUM BADGES<span>${list.filter(b => hasBadge(b.id)).length} / ${list.length}</span></div>
       <div class="bgrid">${chips}</div><div class="gnote">Tap a premium badge to see what it's for. Your equipped one sits next to your name on the leaderboards.${cur ? ' <button class="linkbtn" data-badge="">Take it off</button>' : ''}</div></div>`;
   }
+  const gFold = {};
   function renderGolfer() {
     $('gName').value = save.name || '';
-    $('handBox').innerHTML = `<div class="nameRow" style="margin-top:12px">I swing</div><div class="opts" style="margin-top:6px"><button data-hand="r" class="${save.lefty ? '' : 'on'}">Right-handed</button><button data-hand="l" class="${save.lefty ? 'on' : ''}">Left-handed</button></div>`
-      + `<div class="nameRow" style="margin-top:12px">${ico('battery')} Battery saver</div><div class="opts" style="margin-top:6px"><button data-saver="1" class="${SAVER ? 'on' : ''}">On</button><button data-saver="0" class="${SAVER ? '' : 'on'}">Off</button></div>`
-      + `<div class="gnote" style="margin-top:4px">Saves battery on iPad: 30 fps, no shadows, no camera fly-ins (it cuts straight to your golfer), no confetti and a still home screen.</div>`;
+    $('handBox').innerHTML = `<div class="handSeg" role="group" aria-label="Which hand"><button data-hand="r" class="${save.lefty ? '' : 'on'}">RIGHT</button><button data-hand="l" class="${save.lefty ? 'on' : ''}">LEFT</button></div>`;
+    // (Dec 5 2026) battery saver lives in a small Settings drop-down at the bottom (it isn't pushed on anyone any more)
+    $('setBox').innerHTML = `<details class="gfold"${gFold.set ? ' open' : ''} data-gfold="set"><summary>SETTINGS<span>Battery saver ${SAVER ? 'on' : 'off'}</span></summary>
+      <div class="opts" style="margin-bottom:6px"><button data-saver="1" class="${SAVER ? 'on' : ''}">Battery saver on</button><button data-saver="0" class="${SAVER ? '' : 'on'}">Off</button></div>
+      <div class="gnote" style="margin-bottom:12px">Uses less battery: 30 fps, no shadows or camera fly-ins, a still home screen and a lighter golfer preview.</div></details>`;
     $('hrBox').innerHTML = save.hr ? `<div class="nameRow" style="margin-top:12px">Club House</div><div class="hrlock" style="margin-top:6px">Club House <b>${save.hr}</b> ${ico('lock')} <small>(can't be changed)</small></div>`
       : `<div class="nameRow" style="margin-top:12px">Pick your club house (can't be changed later)</div><div class="hrchips" style="margin-top:6px">${HOMEROOMS.map(h => `<button data-ghr="${h}">${h}</button>`).join('')}</div>`;
-    $('badgeBox').innerHTML = badgesHtml() + earnedBadgesHtml();
+    // (Dec 5 2026) badges fold away (closed until you open them)
+    $('badgeBox').innerHTML = `<details class="gfold"${gFold.badges ? ' open' : ''} data-gfold="badges"><summary>BADGES<span>${ownedBadges().length} premium</span></summary>${badgesHtml()}${earnedBadgesHtml()}</details>`;
+    document.querySelectorAll('#tab-golfer details[data-gfold]').forEach(d => d.addEventListener('toggle', () => { gFold[d.dataset.gfold] = d.open; }));
     const own = ownedBadges(), mb = myBadge();
     $('gBadge').innerHTML = own.map(b => `<button class="bmed${mb === b.id ? ' on' : ''}" data-bpop="${b.id}" title="${esc(b.name)}">${b.icon}</button>`).join('');
     $('gBadge').style.display = own.length ? '' : 'none';
@@ -8810,6 +9060,13 @@
     else if (d.gpart) gPart = d.gpart;
     else if (d.style) { if (d.style !== 'sweater' || sweaterOK()) setLook({ style: d.style, trim: save.look.trim || '#F2C14E' }); }
     else if (d.legs) setLook({ legs: d.legs });
+    else if (d.randfit) {   // (Dec 5 2026) a random outfit made only from styles, colours and patterns you already own
+      const pick = a => a[Math.floor(Math.random() * a.length)], L = {};
+      OUTFIT_PARTS.forEach(k => { const own = (SWATCHES[k] || []).filter(([, c]) => ownsC(k, c)); if (own.length) L[k] = pick(own)[1]; });
+      L.style = pick(STYLES.filter(([v]) => v !== 'sweater' || sweaterOK()))[0]; L.legs = pick(LEGS)[0]; L.hat = pick(HATS)[0];
+      const pats = PATTERNS.filter(([v]) => v && ownsPat(v)); L.pat = pats.length && Math.random() < 0.4 ? pick(pats)[0] : ''; L.patc = pick(SWATCHES.patc)[1];
+      setLook(L);
+    }
     else if (d.hat) setLook({ hat: d.hat });
     else if (d.patc) setLook({ patc: d.patc });
     else if (d.pat != null && 'pat' in d) {
@@ -8837,7 +9094,10 @@
     }
     else if (d.bpreset != null) {
       const bp = BAG_PRESETS[+d.bpreset];
-      if (bagOpen(bp)) { grantC('bag-trim', bp.bag.trim); grantC('bag-covers', bp.bag.covers); persist(); setBag(Object.assign({ panel: '', style: '' }, bp.bag)); } else { bLockMsg = bp; tryBag = Object.assign({ panel: '', style: '' }, bp.bag); }
+      if (bagOpen(bp)) { grantC('bag-trim', bp.bag.trim); grantC('bag-covers', bp.bag.covers); persist(); setBag(Object.assign({ panel: '', style: '' }, bp.bag)); }
+      else if (bp.price) { tryBag = Object.assign({ panel: '', style: '' }, bp.bag); pendingBuy = { kind: 'bagp', title: `${bp.name} bag`, price: bp.price, swatch: bp.bag.body,
+        grant: () => { save.ownedLook['bagp:' + bp.name] = 1; grantC('bag-trim', bp.bag.trim); grantC('bag-covers', bp.bag.covers); }, apply: () => setBag(Object.assign({ panel: '', style: '' }, bp.bag)) }; }
+      else { bLockMsg = bp; tryBag = Object.assign({ panel: '', style: '' }, bp.bag); }
     }
     else if (d.bpart) bPart = d.bpart;
     else if (d.ballc) { save.ballLook.color = d.ballc; persist(); applyBallLook(); }
@@ -8846,6 +9106,12 @@
       if (bl && !ownsBall('line', bl[0], bl[2])) pendingBuy = { kind: 'balll', title: `${bl[1]} ball marking`, price: bl[2], swatch: save.ballLook.color,
         grant: () => { save.ownedLook[`ball-line:${bl[0]}`] = 1; }, apply: () => { save.ballLook.line = bl[0]; persist(); applyBallLook(); } };
       else { save.ballLook.line = d.balll; persist(); applyBallLook(); }
+    }
+    else if (d.balltr) {
+      const tr = TRAILS.find(x => x[0] === d.balltr);
+      if (tr && !ownsBall('trail', tr[0], tr[2])) pendingBuy = { kind: 'balltr', title: `${tr[1]} ball trail`, price: tr[2], swatch: tr[3].startsWith('#') ? tr[3] : '#ff7a1a',
+        grant: () => { save.ownedLook['ball-trail:' + tr[0]] = 1; }, apply: () => { save.ballLook.trail = tr[0]; persist(); } };
+      else if (tr) { save.ballLook.trail = tr[0]; persist(); }
     }
     else if (d.logoclear) { customLogo().img = ''; logoSrc = ''; persist(); setBag({}); }
     else if (d.logo) {
@@ -8937,7 +9203,7 @@
         <p><b>Control</b> how slowly the needle moves. A slower needle is easier to time.</p>
         <p><b>Straight</b> how much a mistimed shot curves. Power clubs like the Titan Driver miss big; the Laser Driver misses small.</p>
         <p><b>Spin</b> high-loft and spin clubs land soft and stop; low clubs run out after landing.</p>
-        <p><b>Upgrades:</b> every club has three stats to upgrade, up to level 5 each: <b>Power</b> (+3% distance), <b>Accuracy</b> (+1.6% gold zone and misses 8% straighter) and <b>Control</b> (needle 12% slower). A stat can only go one level past the club's lowest stat, so you upgrade a bit of everything at a time.</p>
+        <p><b>Upgrades:</b> every club has three stats to upgrade, up to level 5 each: <b>Power</b> (more distance: fully upgraded, the longest clubs hit tour-pro numbers), <b>Accuracy</b> (+1.6% gold zone and misses 8% straighter) and <b>Control</b> (needle 12% slower). A stat can only go one level past the club's lowest stat, so you upgrade a bit of everything at a time.</p>
         <p><b>Club colours</b> are in the Clubs tab too: buy a colour once and paint any club with it.</p>
         <table class="cg"><tr><th>SLOT</th><th>MODELS (STOCK YDS)</th></tr>${guide}</table>
       </div>
@@ -8983,7 +9249,7 @@
   }
   { const tb = document.querySelector('.tabs'), setTH = () => { if (tb && tb.offsetHeight) document.documentElement.style.setProperty('--tabsH', tb.offsetHeight + 'px'); };
     setTH(); addEventListener('resize', setTH); try { new ResizeObserver(setTH).observe(tb); } catch (e) {} }
-  $('miniBtn').addEventListener('click', () => { ensureAudio(); sfx.click(); openCourse(MINI); });
+  $('miniBtn').addEventListener('click', () => { ensureAudio(); sfx.click(); openCourse(MINI); });   // (both mini courses are switchable on the course page)
   $('courseList').addEventListener('click', e => {
     ensureAudio();
     const pick = e.target.closest('[data-pick]');
@@ -9040,7 +9306,7 @@
     let left = '', stats = '';
     if (clubSel < 8) {
       const si = clubSel, eq = CLUBS[si], u = upOf(eq), lv = lvOf(eq), ts = tracksOf(eq), total = ts.length * MAX_LV;
-      const K = upK(eq), what = { p: () => `+${Math.round(eq.carry * PWR_STEP * K.p)} yds (${Math.round(eq.carry * (distMult(eq) + PWR_STEP * K.p))} total)`,
+      const K = upK(eq), what = { p: () => { const n1 = Math.round(eq.carry * distMultU(eq, Object.assign({}, u, { p: Math.min(MAX_LV, u.p + 1) }))); return `+${n1 - stockOf(eq)} yds (${n1} total)`; },
         a: () => `Gold zone +${(ACC_STEP * K.a * 100).toFixed(1)}%${eq.putter ? '' : ' · misses 8% straighter'}`, c: () => `Needle ${Math.round((1 - Math.pow(CTL_STEP, K.c)) * 100)}% slower` };
       const rows = ts.map(([k, name]) => {
         const cur = u[k], cost = cur < MAX_LV ? upCost(eq, k, cur) : 0, open = canUpTrack(eq, k);
@@ -9155,7 +9421,7 @@
     ['mastery', 'target', 'Skills & mastery', ['mastB4', 'mastG1', 'mastG4', 'mastM1']],
     ['pins', 'flag', 'Pins & spin', ['backpin', 'frontpin', 'pins25', 'pinout', 'spin1', 'spin25']],
     ['power', 'club', 'Driving & striking', ['drive250', 'drive275', 'drive300', 'perfect100', 'perfect1000', 'perfect10000']],
-    ['modes', 'star', 'Challenges, range & mini golf', ['stiff', 'sharp3', 'champ1', 'champ10', 'champ25', 'bucket10', 'bucket50', 'mini1', 'miniace', 'miniunder', 'mini10']],
+    ['modes', 'star', 'Challenges, range & mini golf', ['stiff', 'sharp3', 'champ1', 'champ10', 'champ25', 'bucket10', 'bucket50', 'mini1', 'miniace', 'miniunder', 'mini10', 'deluxe1', 'deluxeunder']],
     ['cup', 'school', 'Club House Cup', ['homeroom', 'cup1', 'cup10', 'hrpodium', 'hrchamp', 'hrchamp5', 'hrmvp', 'hrfirst']],
     ['gear', 'club', 'Clubs & gear', ['club1', 'club10', 'clubAll', 'maxclub']],
     ['money', 'gift', 'Money', ['earn1k', 'earn10k', 'earn25k', 'earn50k', 'earn100k', 'earn250k', 'earn500k', 'earn1m', 'bank10k', 'bank50k', 'bank100k']],
@@ -9240,30 +9506,31 @@
     box.innerHTML = hcpBoard.length ? hcpBoard.map((r, i) => `<div${r.uid === me ? ' style="color:var(--gold-l)"' : ''}><span>${i + 1}. ${pName(r.uid, r.name)}${r.hr ? ` <small style="opacity:.7">· HR ${esc(r.hr)}</small>` : ''}</span><b>${fmtHcp(r.idx)}</b></div>`).join('')
       : '<div><span>No handicaps yet. Finish 3 full 9 or 18-hole rounds to get one.</span><b></b></div>';
   }
-  // ================= (Dec 5 2026) Power Rankings: one score from your most important stats, vs the average Stryker =================
-  // Scoring vs par (per 18 holes), birdie rate, par-or-better rate, putts per hole, perfect strikes and driving distance are each
-  // compared with the average of every ranked golfer. The weighted total becomes a 0–1000 score (500 = the average Stryker),
-  // and your weakest stat (the one costing the most points) gets a tip on how to raise it.
-  const POW_MIN_HOLES = 27;
+  // ================= (Dec 5 2026, v2) Power Rankings =================
+  // ONE SKILL SCORE. Only stats that show skill count (gear-driven ones like driving distance don't):
+  //   scoring vs par per 18 holes 40% · birdie-or-better rate 20% · par-or-better rate 15% · putts per hole 15% · perfect strikes 10%.
+  // Each stat is compared with the AVERAGE STRYKER: the real average of every golfer with 5+ rounds, recalculated once a week
+  // (Monday, Eastern time) and shared through meta/powerAvg. How far above or below average you are (in typical spreads)
+  // is weighted, then squeezed through an S-curve: the average golfer scores 500, clearly better ~750, elite ~900, and 1000
+  // can't quite be reached. Golfers with few holes are pulled toward 500 until they've played enough for the numbers to mean much.
+  const POW_MIN_HOLES = 27, POW_MIN_ROUNDS = 5;
   const POW_STATS = [
-    // key, label, weight, spread (one "unit" of better/worse), lower is better?, format
-    ['sc', 'Scoring vs par (per 18)', 0.35, 6, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
-    ['pob', 'Par or better', 0.15, 0.15, false, v => Math.round(v * 100) + '%'],
-    ['bir', 'Birdie rate', 0.15, 0.1, false, v => Math.round(v * 100) + '%'],
-    ['pu', 'Putts per hole', 0.15, 0.3, true, v => v.toFixed(2)],
-    ['pf', 'Perfect strikes', 0.1, 0.12, false, v => Math.round(v * 100) + '%'],
-    ['dr', 'Driving distance', 0.1, 20, false, v => Math.round(v) + ' yds']];
-  // used until the online board has loaded (and offline): a typical Stryke golfer
-  const POW_AVG0 = { sc: 9, pob: 0.55, bir: 0.12, pu: 1.85, pf: 0.3, dr: 225 };
+    // key, label, weight, typical spread, lower is better?, format
+    ['sc', 'Scoring vs par (per 18)', 0.4, 5, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
+    ['bir', 'Birdie or better', 0.2, 0.07, false, v => Math.round(v * 100) + '%'],
+    ['pob', 'Par or better', 0.15, 0.12, false, v => Math.round(v * 100) + '%'],
+    ['pu', 'Putts per hole', 0.15, 0.2, true, v => v.toFixed(2)],
+    ['pf', 'Perfect strikes', 0.1, 0.1, false, v => Math.round(v * 100) + '%']];
+  const POW_AVG0 = { sc: 9, pob: 0.55, bir: 0.12, pu: 1.85, pf: 0.3 };   // used until this week's real average is in
   const POW_TIPS = {
-    sc: (m, a) => `You average ${m} vs par per 18 holes; the average Stryker is ${a}. This is worth the most points: aim for the middle of greens, take your medicine after a bad shot and kill the double bogeys.`,
-    pob: (m, a) => `You make par or better on ${m} of holes (average Stryker: ${a}). Cut the blow-up holes: hit a 3 wood or hybrid off the tee when water or out of bounds is close, and lay up instead of forcing it.`,
-    bir: (m, a) => `Your birdie rate is ${m} vs ${a} for the average Stryker. Hit more fairways so you're attacking pins with wedges and short irons, and be aggressive on the short par 4s and par 5s.`,
-    pu: (m, a) => `You take ${m} putts per hole; the average Stryker takes ${a}. Read the slope on the green map, lag long putts to inside 3 feet and you'll save a shot or two a round.`,
-    pf: (m, a) => `${m} of your swings are perfect strikes (average Stryker: ${a}). Let go inside the gold zone: slow down, or upgrade Control and Accuracy on your clubs to widen it.`,
-    dr: (m, a) => `Your drives average ${m} vs ${a} for the average Stryker. Upgrade Power on your driver, try a longer driver model, and hit it off the tee box (the driver loses 20% off the deck).` };
-  const POW_TIERS = [[800, 'Elite Stryker', '#ff6b7d'], [650, 'Contender', '#7cc7ff'], [540, 'Above average', '#F2C14E'], [460, 'Average Stryker', '#c9cdd3'], [350, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
+    sc: (m, a) => `You average ${m} vs par per 18 holes; the average Stryker is ${a}. This counts most: aim at the middle of greens, take your medicine after a bad shot and kill the double bogeys.`,
+    bir: (m, a) => `You make birdie or better on ${m} of holes (average Stryker: ${a}). Hit more fairways so you're attacking with wedges and short irons, and go for the short par 4s and par 5s.`,
+    pob: (m, a) => `You make par or better on ${m} of holes (average Stryker: ${a}). Cut the blow-up holes: a 3 wood or hybrid off the tee near water and out of bounds, and lay up instead of forcing it.`,
+    pu: (m, a) => `You take ${m} putts per hole; the average Stryker takes ${a}. Read the slope on the green map and lag long putts inside 3 feet.`,
+    pf: (m, a) => `${m} of your swings are perfect strikes (average Stryker: ${a}). Let go inside the gold zone: slow down, and upgrade Control and Accuracy to widen it.` };
+  const POW_TIERS = [[900, 'Elite Stryker', '#ff6b7d'], [750, 'Contender', '#7cc7ff'], [600, 'Above average', '#F2C14E'], [400, 'Average Stryker', '#c9cdd3'], [250, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
   const powTier = sc => POW_TIERS.find(t => sc >= t[0]);
+  const powWeek = () => { const d = new Date(etDay() + 'T12:00:00Z'), k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10); };
   function myPowerStats() {
     const st = save.stats, h = st.holes | 0, r = st.rounds | 0, R = v => Math.round(v * 1000) / 1000;
     if (h < 1) return null;
@@ -9272,76 +9539,112 @@
       dr: (st.drives | 0) >= 5 ? Math.round(st.driveSum / st.drives) : null, pf: st.shots ? R(Math.min(1, st.perfects / st.shots)) : 0,
       pu: (st.puttsMade | 0) >= 10 ? R(Math.min(5.9, Math.max(0.5, st.putts / st.puttsMade))) : null };
   }
-  function powerAvg(rows) {
-    const a = {}; POW_STATS.forEach(([k]) => { const v = rows.map(r => r[k]).filter(x => typeof x === 'number'); a[k] = v.length >= 3 ? v.reduce((s, x) => s + x, 0) / v.length : POW_AVG0[k]; });
-    return a;
+  function powerAvgOf(rows) {
+    const ok = rows.filter(r => (r.r | 0) >= POW_MIN_ROUNDS), a = {};
+    POW_STATS.forEach(([k]) => { const v = ok.map(r => r[k]).filter(x => typeof x === 'number'); a[k] = v.length >= 3 ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 1000) / 1000 : POW_AVG0[k]; });
+    return { avg: a, n: ok.length };
   }
   function powerScore(p, avg) {
     if (!p) return null;
-    let tot = 0; const parts = POW_STATS.map(([k, , w, sp, low]) => {
+    let z = 0; const parts = POW_STATS.map(([k, , w, sp, low]) => {
       const v = p[k]; if (typeof v !== 'number') return { k, d: 0, w, none: true };
-      const d = clamp((low ? avg[k] - v : v - avg[k]) / sp, -1.5, 1.5); tot += w * d; return { k, d, w };
+      const d = Math.max(-4, Math.min(4, (low ? avg[k] - v : v - avg[k]) / sp)); z += w * d; return { k, d, w };
     });
-    return { score: Math.round(clamp(500 + 400 * tot, 0, 1000)), parts };
+    z *= (p.h | 0) / ((p.h | 0) + 45);                     // few holes played: pulled toward the average
+    return { score: Math.min(999, Math.max(1, Math.round(1000 / (1 + Math.exp(-1.15 * z))))), parts };
   }
-  let powBoard = null, powAt = 0, powLoading = false;
-  async function loadPower(force) {
-    if (!ONLINE || TEST || !fbDb) return null;
-    if (powBoard && !force && Date.now() - powAt < 600e3) return powBoard;
-    if (powLoading) return powBoard; powLoading = true;
-    try {
-      await loadBanList();
-      const snap = await fbDb.collection('power').orderBy('at', 'desc').limit(300).get();
-      powBoard = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && (r.at || 0) >= SEASON_START && hasRealName(r.name) && (r.h | 0) >= POW_MIN_HOLES);
-      powAt = Date.now();
-    } catch (e) { powBoard = powBoard || null; }
-    powLoading = false; return powBoard;
+  // this week's average Stryker: one shared record; the first golfer to look in a new week works it out for everyone
+  let powAvg = null, powAvgN = 0, powAvgWk = '', powAvgLoading = null;
+  try { const c = JSON.parse(localStorage.getItem('sg-powavg') || 'null'); if (c && c.week === powWeek()) { powAvg = c.avg; powAvgN = c.n; powAvgWk = c.week; } } catch (e) {}
+  function loadPowerAvg() {
+    if (powAvg && powAvgWk === powWeek()) return Promise.resolve(powAvg);
+    if (!ONLINE || TEST || !fbDb) return Promise.resolve(null);
+    if (powAvgLoading) return powAvgLoading;
+    const wk = powWeek(), ref = fbDb.collection('meta').doc('powerAvg');
+    return (powAvgLoading = (async () => {
+      try {
+        const d = await ref.get(); let v = d.exists ? d.data() : null;
+        if (!v || v.week !== wk) {
+          await loadBanList();
+          const snap = await fbDb.collection('power').orderBy('at', 'desc').limit(500).get();
+          const rows = snap.docs.map(x => x.data()).filter(r => !bannedSet.has(r.uid) && (r.at || 0) >= SEASON_START);
+          const A = powerAvgOf(rows); v = { week: wk, n: A.n, avg: A.avg, at: Date.now() };
+          ref.set(v).catch(() => {});
+        }
+        powAvg = v.avg; powAvgN = v.n | 0; powAvgWk = v.week;
+        try { localStorage.setItem('sg-powavg', JSON.stringify({ week: powAvgWk, n: powAvgN, avg: powAvg })); } catch (e) {}
+      } catch (e) {}
+      powAvgLoading = null; return powAvg;
+    })());
   }
+  const curAvg = () => Object.assign({}, POW_AVG0, powAvg || {});
   function powerSync() {
     try {
       if (TEST || !ONLINE || !fbDb || banned() || needsName()) return;
       const u = meUser(), p = myPowerStats(); if (!u || !p || p.h < POW_MIN_HOLES) return;
-      const key = JSON.stringify([u.uid, boardName(), p]); if (save.powKey === key) return;
-      fbDb.collection('power').doc(u.uid).set(Object.assign({ name: boardName(), uid: u.uid, at: Date.now(), t: serverTime() }, p))
-        .then(() => { save.powKey = key; persist(); if (powBoard) { powBoard = powBoard.filter(r => r.uid !== u.uid).concat([Object.assign({ name: boardName(), uid: u.uid, at: Date.now() }, p)]); } if (tab === 'stats') renderPower(); }).catch(() => {});
+      loadPowerAvg().then(() => {
+        const ps = powerScore(p, curAvg()).score, wk = powWeek(), key = JSON.stringify([u.uid, boardName(), p, ps, wk]); if (save.powKey === key) return;
+        fbDb.collection('power').doc(u.uid).set(Object.assign({ name: boardName(), uid: u.uid, ps, wk, at: Date.now(), t: serverTime() }, p))
+          .then(() => { save.powKey = key; persist(); powTop = null; if (tab === 'stats') renderPower(); }).catch(() => {});
+      });
     } catch (e) {}
   }
-  let powShowAll = false;
+  // the global top 10 only loads when you ask for it (it costs reads), plus your own rank in the 11th row
+  let powTop = null, powTopAt = 0, powMyRank = null, powTopLoading = false;
+  async function loadPowerTop() {
+    if (!ONLINE || TEST || !fbDb || powTopLoading) return;
+    powTopLoading = true; renderPower();
+    try {
+      await loadBanList();
+      const wk = powWeek(), snap = await fbDb.collection('power').orderBy('ps', 'desc').limit(25).get();
+      powTop = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && hasRealName(r.name) && (r.r | 0) >= POW_MIN_ROUNDS && (r.h | 0) >= POW_MIN_HOLES && (r.at || 0) >= SEASON_START).slice(0, 10);
+      powTopAt = Date.now(); powMyRank = null;
+      const me = meUser() && meUser().uid, mine = myPowerStats();
+      if (me && mine && mine.h >= POW_MIN_HOLES && (mine.r | 0) >= POW_MIN_ROUNDS && !powTop.some(r => r.uid === me)) {
+        const myPs = powerScore(mine, curAvg()).score, q = fbDb.collection('power').where('ps', '>', myPs);
+        try { const c = await q.count().get(); powMyRank = c.data().count + 1; }
+        catch (e) { try { const s2 = await q.limit(400).get(); powMyRank = s2.size + 1; } catch (e2) {} }
+      }
+    } catch (e) { powTop = powTop || []; }
+    powTopLoading = false; if (tab === 'stats') renderPower();
+  }
   function renderPower() {
     const box = document.getElementById('powerBox'); if (!box) return;
-    if (TEST) { box.innerHTML = ''; return; }
-    const rows = powBoard || [], avg = powerAvg(rows), me = myPowerStats(), uid = meUser() && meUser().uid;
-    const mine = me && me.h >= POW_MIN_HOLES ? powerScore(me, avg) : null;
+    if (TEST) { box.innerHTML = '<div class="empty">Test account: no Power Score.</div>'; return; }
+    if (!powAvg && ONLINE && !powAvgLoading) loadPowerAvg().then(a => { if (a && tab === 'stats') renderPower(); });
+    const avg = curAvg(), me = myPowerStats(), uid = meUser() && meUser().uid;
+    const ready = me && me.h >= POW_MIN_HOLES && (me.r | 0) >= POW_MIN_ROUNDS, mine = ready ? powerScore(me, avg) : null;
     let card;
-    if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Play ${Math.max(0, POW_MIN_HOLES - ((me && me.h) | 0))} more holes to get your Power Score.</span></div></div>`;
+    if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Finish ${Math.max(0, POW_MIN_ROUNDS - ((me && me.r) | 0))} more round${POW_MIN_ROUNDS - ((me && me.r) | 0) === 1 ? '' : 's'} (and ${POW_MIN_HOLES}+ holes) to get your Power Score.</span></div></div>`;
     else {
-      const t = powTier(mine.score), worst = mine.parts.filter(x => !x.none).sort((a, b) => a.w * a.d - b.w * b.d)[0], best = mine.parts.filter(x => !x.none).sort((a, b) => b.w * b.d - a.w * a.d)[0];
+      const t = powTier(mine.score), real = mine.parts.filter(x => !x.none), worst = real.slice().sort((a, b) => a.w * a.d - b.w * b.d)[0], best = real.slice().sort((a, b) => b.w * b.d - a.w * a.d)[0];
       const S = k => POW_STATS.find(x => x[0] === k), f = k => S(k)[5];
       const tip = worst && worst.d < -0.05 ? POW_TIPS[worst.k](f(worst.k)(me[worst.k]), f(worst.k)(avg[worst.k]))
-        : 'You\'re at or above the average Stryker in every stat. To climb higher, keep turning pars into birdies: your scoring vs par is worth the most.';
+        : 'You\'re at or above the average Stryker in every skill. To climb, keep turning pars into birdies: scoring vs par counts most.';
       const cmp = POW_STATS.map(([k, label, w, sp, low, fm]) => { const v = me[k], has = typeof v === 'number', d = has ? (low ? avg[k] - v : v - avg[k]) : 0;
         return `<div class="powRow"><span>${label}<small>${Math.round(w * 100)}%</small></span><b class="${!has ? '' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${has ? fm(v) : '—'}</b><em>${fm(avg[k])}</em></div>`; }).join('');
-      const myRank = rows.length ? rows.map(r => ({ uid: r.uid, sc: powerScore(r, avg).score })).sort((a, b) => b.sc - a.sc).findIndex(r => r.uid === uid) + 1 : 0;
+      const nxt = POW_TIERS.slice().reverse().find(x => x[0] > mine.score);
       card = `<div class="powMe"><div class="powScore" style="border-color:${t[2]}"><b>${mine.score}</b><small>POWER</small></div>
-        <div class="powT"><b style="color:${t[2]}">${t[1]}</b><span>${myRank ? `#${myRank} of ${rows.length} ranked golfers` : 'Your score vs the average Stryker (500)'}${best && best.d > 0.05 ? ` · Best at: ${S(best.k)[1].toLowerCase()}` : ''}</span></div></div>
+        <div class="powT"><b style="color:${t[2]}">${t[1]}</b><span>${nxt ? `${nxt[0] - mine.score} to ${nxt[1]}` : 'Top tier'}${best && best.d > 0.05 ? ` · Best at: ${S(best.k)[1].toLowerCase()}` : ''}</span></div></div>
         <div class="powTip"><b>How to raise it:</b> ${tip}</div>
-        <div class="powCmp"><div class="powRow powHd"><span>STAT · WEIGHT</span><b>YOU</b><em>AVG STRYKER</em></div>${cmp}</div>`;
+        <div class="powCmp"><div class="powRow powHd"><span>SKILL · WEIGHT</span><b>YOU</b><em>AVG STRYKER</em></div>${cmp}</div>`;
     }
-    let board = '';
+    let board;
     if (!ONLINE) board = '<div class="gnote">The global Power Rankings need the internet.</div>';
-    else if (!powBoard) board = '<div class="gnote">Loading the global Power Rankings…</div>';
-    else if (!rows.length) board = '<div class="gnote">No ranked golfers yet. Play 27 holes with a leaderboard name to be the first!</div>';
+    else if (powTopLoading) board = '<div class="gnote">Loading the top 10…</div>';
+    else if (!powTop) board = `<button class="main" data-powtop="1" style="width:100%">🏆 Show the global top 10</button>`;
+    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet this week. Finish 5 rounds with a leaderboard name to be the first!</div>';
     else {
-      const ranked = rows.map(r => Object.assign({}, r, { ps: powerScore(r, avg).score })).sort((a, b) => b.ps - a.ps), shown = ranked.slice(0, powShowAll ? 100 : 15);
-      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${shown.map((r, i) => { const t = powTier(r.ps);
-        return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.h} holes · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps}</b></td></tr>`; }).join('')}</table>`
-        + (ranked.length > 15 && !powShowAll ? `<button class="ghost sm" data-powall="1" style="display:block;margin:8px auto 0">Show top 100</button>` : '');
+      const rows = powTop.map((r, i) => { const t = powTier(r.ps | 0);
+        return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.r | 0} rounds · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps | 0}</b></td></tr>`; }).join('');
+      const meRow = mine && !powTop.some(r => r.uid === uid) ? `<tr class="me powYou"><td class="rk">${powMyRank ? powMyRank : '—'}</td><td>You<div style="font-size:11px;color:#c9a98a">${me.r} rounds · ${(me.sc > 0 ? '+' : '') + me.sc.toFixed(1)} per 18</div></td><td style="color:${powTier(mine.score)[2]};font-size:12px;font-weight:800">${powTier(mine.score)[1]}</td><td><b>${mine.score}</b></td></tr>` : '';
+      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
     }
-    box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS · GLOBAL<span style="letter-spacing:.06em">500 = average Stryker</span></div>${card}${board}
-      <div class="gnote">Your Power Score compares your career stats with the average of every ranked golfer: scoring vs par counts most (35%), then par-or-better, birdies and putting (15% each), perfect strikes and driving (10% each). Ranked after ${POW_MIN_HOLES} holes; it updates after every round.</div>`;
-    if (!powBoard && ONLINE && !powLoading) loadPower().then(b => { if (b && tab === 'stats') renderPower(); });
+    box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS<span style="letter-spacing:.06em">500 = average Stryker</span></div>${card}${board}
+      <details class="gfold" style="margin-top:10px"><summary>HOW IT WORKS</summary><div class="gnote" style="margin:0 0 12px">Only skill counts: scoring vs par per 18 holes (40%), birdie-or-better rate (20%), par-or-better rate (15%), putts per hole (15%) and perfect strikes (10%). Gear like driving distance doesn't.
+        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, updated every Monday${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average, about 750 is clearly better, 900+ is elite and 1,000 is basically impossible. Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_ROUNDS} rounds; it updates after every round.</div></details>`;
   }
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powall]'); if (!b) return; e.stopPropagation(); powShowAll = true; renderPower(); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powtop]'); if (!b) return; e.stopPropagation(); ensureAudio(); sfx.click(); loadPowerTop(); }, true);
   // ================= (Dec 5 2026) Flagged holes: the easiest and hardest holes =================
   // Each hole gets a design rating (length for its par, water, sand, fairway and green size). Once you've played a hole,
   // your own average there counts more and more (2+ plays and it mostly decides), so the flags fit how YOU play.
@@ -9366,6 +9669,11 @@
       <div class="fhH">EASIEST · your best birdie chances</div>${easy.map(x => row(x, false)).join('')}
       <div class="gnote">From how each hole is built, then more and more from your own scores as you play it (your average vs par on that hole).</div></div>`;
   }
+  // (Dec 5 2026) Stats sub-views
+  let stView = 'me';
+  function setStView(v) { stView = v; document.querySelectorAll('#stSeg button').forEach(b => b.classList.toggle('on', b.dataset.stv === v));
+    document.querySelectorAll('#tab-stats [data-stp]').forEach(d => d.classList.toggle('hidden', d.dataset.stp !== v)); }
+  $('stSeg').addEventListener('click', e => { const b = e.target.closest('[data-stv]'); if (!b) return; ensureAudio(); sfx.click(); setStView(b.dataset.stv); if (b.dataset.stv === 'power') renderPower(); });
   function renderStats() {
     const s = save.stats;
     if (TEST) { $('statTiles').innerHTML = '<div class="empty" style="grid-column:1/-1">Test account: stats, scores and handicap aren\'t recorded.</div>'; $('bestRows').innerHTML = ''; return; }
@@ -10401,7 +10709,7 @@
   async function admWipe(uid) {
     const days = [etDay()]; for (let i = 0; i < 7; i++) days.push(prevDay(days[days.length - 1]));
     const b = fbDb.batch();
-    COURSES.concat([MINI]).forEach(c => { b.delete(scoresRef(c.id).doc(uid)); days.forEach(d => b.delete(scoresRef(c.id, d).doc(uid))); });
+    COURSES.concat(MINIS).forEach(c => { b.delete(scoresRef(c.id).doc(uid)); days.forEach(d => b.delete(scoresRef(c.id, d).doc(uid))); });
     days.forEach(d => b.delete(ctpRef(d).doc(uid)));
     await b.commit();
     admSwept[uid] = Date.now(); try { localStorage.setItem(SWEPT_KEY, JSON.stringify(admSwept)); } catch (e) {}
@@ -10425,7 +10733,7 @@
     return admBans;
   }
   // ---- Scorecards for any golfer: from their ban note, their cheat flags and (Google players) their cloud save ----
-  const cardCourse = id => id === 'mini' ? MINI : courseById(id);
+  const cardCourse = id => courseById(id);
   function cardsFromText(t) { const out = []; String(t || '').replace(/\{([a-z0-9]+):([0-9a-c-]+)\}/g, (_, c, sc) => { out.push({ c, s: sc }); return ''; }); return out; }
   const prettyDetail = t => esc(fixName(String(t || '')).replace(/\s*\{[a-z0-9]+:[0-9a-c-]+\}/g, ' 📋'));
   function cardBlock(k, title) {
@@ -10553,7 +10861,7 @@
         const career = {};
         fl.docs.forEach(d => { const f = d.data(), m = String(f.detail || '').match(/ace #(\d+) career|career aces (\d+)/); if (m) career[f.uid] = Math.max(career[f.uid] || 0, +(m[1] || m[2])); });
         const rows = [], per = {};
-        docs.forEach(sn => ((sn && sn.exists && sn.data().list) || []).forEach(r => { if (inSeason(r) && r.cid !== 'mini' && !bannedSet.has(r.uid)) { rows.push(r); per[r.uid] = (per[r.uid] || 0) + 1; } }));
+        docs.forEach(sn => ((sn && sn.exists && sn.data().list) || []).forEach(r => { if (inSeason(r) && !isMiniId(r.cid) && !bannedSet.has(r.uid)) { rows.push(r); per[r.uid] = (per[r.uid] || 0) + 1; } }));
         rows.sort((a, b) => b.date - a.date);
         v.innerHTML = `<div class="tnote" style="text-align:left">Every hole in one from the last 3 days. Each one is also flagged in 🚩 Cheat flags. Banned golfers are hidden.</div>
           <div class="mplist">${rows.map(r => { const n = Math.max(career[r.uid] || 0, per[r.uid] || 0), hot = n >= 3 || per[r.uid] >= 2;
@@ -10586,7 +10894,7 @@
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;
       } else if (admView === 'boards') {
-        const list = COURSES.concat([MINI]);
+        const list = COURSES.concat(MINIS);
         const rows = await fetchBoard(admCid, admMode === 'daily' ? etDay() : null, 25);
         v.innerHTML = `<div class="opts" style="flex-wrap:wrap;margin-bottom:8px">${list.map(c => `<button data-adm-cid="${c.id}" class="${admCid === c.id ? 'on' : ''}" style="flex:0 1 auto">${esc(c.name)}</button>`).join('')}</div>
           <div class="seg"><button data-adm-mode="daily" class="${admMode === 'daily' ? 'on' : ''}">TODAY</button><button data-adm-mode="all" class="${admMode === 'all' ? 'on' : ''}">ALL-TIME</button></div>
@@ -10722,7 +11030,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.05b', NEWS_NUM = '4.6';
+  const NEWS_VER = '2026.12.05c', NEWS_NUM = '4.7';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -10765,8 +11073,20 @@
   // (Nov 4 2026) Update 3.1
   // (Nov 13 2026) Update 4.1
   // (Nov 20 2026) Update 4.4
-  // (Dec 5 2026) Update 4.5
+  // (Dec 5 2026) Update 4.7
   const NEWS = [
+    ['star', '<b>✨ Gold Star Deluxe</b>: a second mini golf course with <b>loop-de-loops</b>, <b>castles</b> (the portcullis drops shut!), <b>plinko boards</b>, ramps and a tough par 5 finale. Switch courses on the mini golf page.'],
+    ['target', '<b>Spin like a pool shot:</b> tap SPIN and drag the dot to where you strike the ball. Low = backspin, high = it runs out, left/right = it curves that way. Works on every club once your Pro Ball is level 7.'],
+    ['club', '<b>Amateur to tour pro:</b> every club starts at amateur distance and Power upgrades take it to tour-pro numbers. A fully upgraded Thunder Driver carries about 295.'],
+    ['star', '<b>Experience matters:</b> draws, fades and side spin come off more accurately as you level up (full control at level 40).'],
+    ['chart', '<b>Power Rankings 2.0:</b> skill stats only, compared with the real average Stryker (5+ rounds, updated every Monday). 1,000 is basically impossible. The top 10 loads when you tap it, with your rank underneath.'],
+    ['chart', '<b>Stats</b> is split into My Stats, Power, Holes and How to Play, so there\'s much less scrolling.'],
+    ['user', '<b>Golfer tab:</b> your golfer stays on screen while you try things on, with your name and Right/Left right under it. Badges fold away, and there\'s a 🎲 Random fit button.'],
+    ['user', '<b>Golf bags</b> got the outfit treatment: little drawings of every bag, and four shop bags (Sky Carry, Coral Reef, Teal Tour, Midnight Staff). The Christmas Pass now has a Candy Cane bag.'],
+    ['ball', '<b>Ball designs and trails:</b> Smiley, Polka dots, Two-tone, Stars, Checkered, Flames and Galaxy balls, plus ball trails (Rainbow and Fire change colour as they fly).'],
+    ['gift', '<b>Achievements:</b> the easiest ones pay less now; the hard ones are unchanged.'],
+  ];
+  const NEWS_46 = [
     ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
     ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
     ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
@@ -10897,7 +11217,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['4.6', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.7', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.6', 'Dec 5, 2026', NEWS_46.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
     ['4.2', 'Nov 16, 2026', NEWS_42.map(n => n[1])],
@@ -10965,9 +11286,9 @@
   function firstName() {
     if (inRound() || !$('nameAsk').classList.contains('hidden') || popOpen() || !$('updPop').classList.contains('hidden') || !$('liveOv').classList.contains('hidden')) return;
     if (TEST) return;   // the test account has no username
-    if (!needsName()) { suggestSaver(); return; }
+    if (!needsName()) return;   // (Dec 5 2026) no battery-saver pop-up any more
     $('naOk').textContent = 'Save';
-    askName('Pick the name everyone will see on the leaderboards and in the Club House Cup.').then(() => { $('naOk').textContent = 'Save & post'; setTimeout(suggestSaver, 700); });
+    askName('Pick the name everyone will see on the leaderboards and in the Club House Cup.').then(() => { $('naOk').textContent = 'Save & post'; });
   }
   // (update 2.5) once per golfer: suggest low battery mode (most members play on school iPads)
   function suggestSaver() {
@@ -11046,6 +11367,9 @@
   claimPrizes();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('home').classList.contains('hidden')) claimPrizes(); });
 
+  // developer hook for automated testing (only with #sgdbg in the address; nothing changes for players)
+  if (location.hash === '#sgdbg') window.__sg = { get hole() { return hole; }, get ball() { return ball; }, get state() { return state; }, get strokes() { return strokes; },
+    shoot, aim: a => { aimAng = a; }, startRound, courseById, get miniT() { return miniT; }, loadHole: i => loadHole(i) };
   // ================= Loop =================
   let last = performance.now(), acc = 0;
   const STEP = 1 / 120;
@@ -11062,7 +11386,8 @@
     lastFrame = now;
     const onHome = !$('home').classList.contains('hidden');
     if (onHome) {   // menus sit over the picture slideshow: skip physics and 3D rendering entirely
-      if (tab === 'golfer' && (prevDirty || now - lastDraw > 2000) && now - lastDraw > 32) { prevDirty = false; renderPreview(now / 1000); lastDraw = now; }
+      // (Dec 5 2026) the golfer preview only redraws when something changes (no idle redraws), capped at 30 fps while you drag it
+      if (tab === 'golfer' && prevDirty && now - lastDraw > 32) { prevDirty = false; renderPreview(now / 1000); lastDraw = now; }
       last = now; return;
     }
     const dt = Math.min(0.05, (now - last) / 1000); last = now;

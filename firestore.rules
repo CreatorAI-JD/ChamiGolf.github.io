@@ -139,7 +139,9 @@ service cloud.firestore {
     match /power/{uid} {
       allow read: if true;
       allow create, update: if isMe(uid) && notBanned()
-        && request.resource.data.keys().hasOnly(['name', 'uid', 'r', 'h', 'sc', 'bir', 'pob', 'dr', 'pf', 'pu', 'at', 't'])
+        && request.resource.data.keys().hasOnly(['name', 'uid', 'r', 'h', 'sc', 'bir', 'pob', 'dr', 'pf', 'pu', 'ps', 'wk', 'at', 't'])
+        && request.resource.data.ps is int && request.resource.data.ps >= 0 && request.resource.data.ps <= 1000
+        && request.resource.data.wk is string && request.resource.data.wk.size() == 10
         && request.resource.data.uid == uid && okName(request.resource.data.name)
         && request.resource.data.r is int && request.resource.data.r >= 0 && request.resource.data.h is int && request.resource.data.h >= 0
         && request.resource.data.sc is number && request.resource.data.sc > -72 && request.resource.data.sc < 300
@@ -150,6 +152,15 @@ service cloud.firestore {
         && (request.resource.data.pu == null || (request.resource.data.pu is number && request.resource.data.pu >= 0.5 && request.resource.data.pu < 6))
         && recent(request.resource.data.at) && request.resource.data.t == request.time;
       allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // (Dec 5 2026) This week's "average Stryker" for the Power Rankings: worked out by the first golfer to look each week.
+    match /meta/powerAvg {
+      allow read: if true;
+      allow write: if request.auth != null && notBanned()
+        && request.resource.data.keys().hasOnly(['week', 'n', 'avg', 'at'])
+        && request.resource.data.week is string && request.resource.data.week.size() == 10
+        && request.resource.data.n is int && request.resource.data.avg is map && request.resource.data.avg.size() <= 8;
     }
 
     // Daily Closest to the Pin: one row per golfer per day (their closest shot, in yards).
