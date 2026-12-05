@@ -2755,7 +2755,7 @@
       tilt: sp.tilt ? { x: sp.tilt[0] * hillK, y: -sp.tilt[1] * hillK } : null,
       spinners: (sp.spin || []).map(([x, y, len, w], i) => Object.assign(P([x, y]), { len, w: w * spinK, ph: i * 0.9 })),
       // (Dec 5 2026) Gold Star Deluxe toys: ramps across the whole hole, vertical loops, castles with a moving portcullis
-      ramps: (sp.ramps || []).concat(rampsX, (sp.lifts || []).map(([y0, y1, hh]) => [y0, y1, hh])).map(([ya, yb, rise]) => ({ ya: P([0, ya]).y, yb: P([0, yb]).y, rise })),
+      ramps: (sp.ramps || []).concat(rampsX, (sp.lifts || []).map(([y0, y1, hh]) => [y1 - 0.06, y1, hh])).map(([ya, yb, rise]) => ({ ya: P([0, ya]).y, yb: P([0, yb]).y, rise })),
       loops: (sp.loops || []).map(([x, y, r, dx, dy, W]) => { const d = [dx == null ? 0 : dx, dy == null ? 1 : dy], l = Math.hypot(d[0], d[1]) || 1;
         const lp = Object.assign(P([x, y]), { r: r || 0.55, ux: d[0] / l, uy: -d[1] / l }); if (W) loopWalls(lp, W); return lp; }),
       lifts: (sp.lifts || []).map(([y0, y1, hh], i) => ({ ya: P([0, y0]).y, yb: P([0, y1]).y, h: hh, ph: i * 1.7 })),
@@ -2775,7 +2775,7 @@
   const MINI2_SPECS = [
     { name: 'Loop-de-Loop', par: 2, pts: rect(-1.6, 0, 1.6, 14), tee: [0, 1.2], cup: [0, 12.4], loops: [[0, 6.5, 0.55, 0, 1, 1.6]] },
     { name: 'The Castle Gate', par: 2, pts: rect(-2.2, 0, 2.2, 15), tee: [0, 1.2], cup: [0, 13.2], castles: [[-2.2, 2.2, 7.5, 0, 0.9]] },
-    { name: 'Plinko Elevator', par: 2, pts: rect(-1.6, 0, 1.6, 18), tee: [0, 1.2], cup: [0, 16.4], lifts: [[5, 6.2, 0.8]], ramps: [[7, 14, -1.7]],
+    { name: 'Plinko Elevator', par: 2, pts: rect(-1.6, 0, 1.6, 18), tee: [0, 1.2], cup: [0, 16.4], lifts: [[5, 6.2, 0.8]], ramps: [[6.3, 14, -1.8]],
       pegs: pegRows([8.2, 9.6, 11, 12.4], [-1.15, -0.4, 0.35], 0.16) },
     { name: 'Castle Keep', par: 2, pts: [[-1.6, 0], [1.6, 0], [1.6, 9], [6.6, 9], [6.6, 13], [-1.6, 13]], tee: [0, 1.2], cup: [5.3, 11], aim: [-0.6, 12.2],
       castles: [[-1.6, 1.6, 4.6, 0, 0.85]], walls: [[-1.6, 11.2, 0.2, 13]], posts: [[3.4, 12.2, 0.2]] },
@@ -2808,26 +2808,27 @@
     }
     return false;
   }
-  // (Dec 5 2026) ELEVATORS: a platform rides up a steep ramp and back. Roll onto it while it's down and it carries the ball
-  // up to the top deck; miss it and the ball just rolls back off the steep ramp. Cycle: 1.8s down, 1s up, 0.6s at the top, 1s down.
+  // (Dec 5 2026) ELEVATORS: a flat platform goes straight up and down in front of a sheer step. Roll onto it while it's down and it
+  // lifts the ball up level with the top deck, then rolls it off forward; miss it and the ball bounces off the step.
+  // Cycle: 1.8s down, 1s up, 0.6s at the top, 1s down.
   const LIFT_T = [1.8, 1.0, 0.6, 1.0], LIFT_P = LIFT_T.reduce((a, b) => a + b, 0);
   function liftPhase(L) { let t = (miniT + L.ph) % LIFT_P; if (t < LIFT_T[0]) return { s: 'wait', f: 0 }; t -= LIFT_T[0];
     if (t < LIFT_T[1]) return { s: 'rise', f: sm01(t / LIFT_T[1]) }; t -= LIFT_T[1]; if (t < LIFT_T[2]) return { s: 'top', f: 1 }; t -= LIFT_T[2]; return { s: 'down', f: 1 - sm01(t / LIFT_T[3]) }; }
-  const liftY = (L, f) => L.ya + (L.yb - L.ya) * (0.12 + 0.76 * f);   // where the platform's middle is, bottom (0) to top (1)
+  const liftY = L => (L.ya + L.yb) / 2;   // the platform stays in place and only moves up and down
   function liftCheck(dt) {
     if (!hole || !hole.lifts || !hole.lifts.length) return false;
     if (ball.lift) {
       const L = ball.lift, ph = liftPhase(L); ball.vx = ball.vy = 0;
-      if (ph.s === 'rise') ball.y = liftY(L, ph.f);
-      else if (ph.s === 'top' || ph.s === 'down') { ball.lift = null; ball.y = L.yb - 0.25 * Math.sign(L.ya - L.yb); ball.vy = -1.6 * Math.sign(L.ya - L.yb); }
+      if (ph.s === 'rise') ball.liftZ = L.h * ph.f;
+      else if (ph.s === 'top' || ph.s === 'down') { ball.lift = null; ball.liftZ = 0; ball.y = L.yb - 0.2 * Math.sign(L.ya - L.yb); ball.vy = -1.5 * Math.sign(L.ya - L.yb); }
       return true;
     }
     if ((ball.z || 0) > 0) return false;
     for (const L of hole.lifts) {
-      const fwd = Math.sign(L.ya - L.yb), into = (L.ya - ball.y) * fwd;   // how far onto the lift ramp the ball has rolled
-      if (into < 0 || into > 0.55) continue;
+      const fwd = Math.sign(L.ya - L.yb), into = (L.ya - ball.y) * fwd;   // how far onto the platform the ball has rolled
+      if (into < 0.15 || into > Math.abs(L.ya - L.yb) - 0.1) continue;
       if (liftPhase(L).s !== 'wait') continue;
-      ball.lift = L; ball.vx = ball.vy = 0; ball.y = liftY(L, 0); showRating('ELEVATOR!', '#FFE08A'); return true;
+      ball.lift = L; ball.liftZ = 0; ball.vx = ball.vy = 0; ball.y = liftY(L); showRating('ELEVATOR!', '#FFE08A'); return true;
     }
     return false;
   }
@@ -4532,8 +4533,12 @@
       disposables.push(tube.geometry);
     }
     for (const L of (h.lifts || [])) {
-      const xs = h.area.map(q => q.x), ax = Math.min(...xs), bx = Math.max(...xs), w = (bx - ax) * 0.96, pl = new THREE.Group(), deck = new THREE.Mesh(box, capMat); deck.scale.set(w, 0.08, 0.7); deck.position.y = 0.04; pl.add(deck);
-      const edge = new THREE.Mesh(box, wallMat); edge.scale.set(w, 0.16, 0.06); edge.position.set(0, 0.08, 0.36 * Math.sign(L.ya - L.yb)); pl.add(edge);
+      const xs = h.area.map(q => q.x), ax = Math.min(...xs), bx = Math.max(...xs), w = (bx - ax) * 0.96, dep = Math.abs(L.ya - L.yb) * 0.94, pl = new THREE.Group();
+      const deck = new THREE.Mesh(box, capMat); deck.scale.set(w, 0.1, dep); deck.position.y = 0.01; pl.add(deck);   // flat and level the whole way up
+      // the step face in front of the top deck, and a frame either side so it reads as a lift shaft
+      const gy0 = terrainH(h, (ax + bx) / 2, L.ya), face = new THREE.Mesh(box, wallMat); face.scale.set(w, L.h, 0.08);
+      face.position.set((ax + bx) / 2, gy0 + L.h / 2, L.yb + 0.04 * Math.sign(L.ya - L.yb)); holeGroup.add(face);
+      for (const x of [ax + 0.06, bx - 0.06]) { const post = new THREE.Mesh(box, capMat); post.scale.set(0.1, L.h + 0.5, 0.1); post.position.set(x, gy0 + (L.h + 0.5) / 2, (L.ya + L.yb) / 2); holeGroup.add(post); }
       L.cx = (ax + bx) / 2; holeGroup.add(pl); L.mesh = pl;
     }
   }
@@ -4605,7 +4610,10 @@
     };
     const near = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, t = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) / l2, 0, 1); return [a.x + dx * t, a.y + dy * t]; };
     for (const w of hole.walls) { const [qx, qy] = near(w.a, w.b); bounce(qx, qy, R + w.th / 2, 0.72); }
-    for (const p of hole.posts) bounce(p.x, p.y, R + p.r, p.peg ? 0.6 : p.hide ? 0.5 : 0.88);
+    for (const p of hole.posts) {
+      const was = Math.hypot(ball.vx, ball.vy), hit = bounce(p.x, p.y, R + p.r, p.peg ? 1.0 : p.hide ? 0.5 : 0.88);
+      if (p.peg && hit && was > 0.2) { const k = gauss() * 0.35, vx = ball.vx, vy = ball.vy; ball.vx = vx * Math.cos(k) - vy * Math.sin(k); ball.vy = vx * Math.sin(k) + vy * Math.cos(k); }   // plinko pegs bounce it about
+    }
     for (const g of (hole.gates || [])) if (!gateOpen(g)) { const [qx, qy] = near(g.a, g.b); bounce(qx, qy, R + g.th / 2, 0.45); }
     for (const sp of hole.spinners) {
       const a = spinAng(sp), ux = Math.cos(a) * sp.len, uy = Math.sin(a) * sp.len;
@@ -6434,7 +6442,7 @@
     placeCamera(dt);
     scene.fog.near = 320 + camera.position.y * 1.6; scene.fog.far = scene.fog.near + 950;
 
-    const h = flight ? flight.hgt : (ball.z || 0) + (ball.loopZ || 0);
+    const h = flight ? flight.hgt : (ball.z || 0) + (ball.loopZ || 0) + (ball.liftZ || 0);
     const by = h - (ball.overCup ? ball.dip || 0 : 0);
     const r = BALL_R;   // the ball is always its real size (same as when putting), never blown up with distance
     const sy = ballGround();
@@ -6510,7 +6518,7 @@
     if (hole && hole.mini) {
       for (const sp of hole.spinners) if (sp.mesh) sp.mesh.rotation.y = -spinAng(sp);
       for (const g of (hole.gates || [])) if (g.mesh) { const want = gateOpen(g) ? 0.75 : 0; g.mesh.position.y += (want - g.mesh.position.y) * 0.25; }
-      for (const L of (hole.lifts || [])) if (L.mesh) { const ph = liftPhase(L), y = liftY(L, ph.f); L.mesh.position.set(L.cx, terrainH(hole, L.cx, y) + 0.02, y); }
+      for (const L of (hole.lifts || [])) if (L.mesh) { const ph = liftPhase(L), y = liftY(L); L.mesh.position.set(L.cx, terrainH(hole, L.cx, y) + L.h * ph.f - 0.06, y); }
       if (hole.star) hole.star.rotation.y = time * 1.2;
     }
     if (flagMesh) {
