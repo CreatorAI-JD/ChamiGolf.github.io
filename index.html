@@ -11182,7 +11182,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.05f', NEWS_NUM = '4.8';
+  const NEWS_VER = '2026.12.05f', NEWS_NUM = '4.5';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11225,32 +11225,12 @@
   // (Nov 4 2026) Update 3.1
   // (Nov 13 2026) Update 4.1
   // (Nov 20 2026) Update 4.4
-  // (Dec 5 2026) Update 4.8
+  // (Dec 5 2026) Update 4.5: everything from Dec 4-5 2026 in one update
   const NEWS = [
-    ['star', '<b>Gold Star Deluxe, rebuilt:</b> green carpet, real loop tracks with walls that funnel you in, big castles up on platforms (with solid towers), an <b>elevator</b> on Plinko, a pond with a beach on Plinko Palace, and a <b>curved boardwalk over water</b> on the par 5 finale. Par 24.'],
-    ['user', '<b>Golf bags</b> are chunkier, with bigger headcovers and a pom-pom.'],
-    ['gift', 'Christmas outfits, bags, balls and patterns only show once you\'ve earned them.'],
-  ];
-  const NEWS_47 = [
-    ['star', '<b>✨ Gold Star Deluxe</b>: a second mini golf course with <b>loop-de-loops</b>, <b>castles</b> (the portcullis drops shut!), <b>plinko boards</b>, ramps and a tough par 5 finale. Switch courses on the mini golf page.'],
-    ['target', '<b>Spin like a pool shot:</b> tap SPIN and drag the dot to where you strike the ball. Low = backspin, high = it runs out, left/right = it curves that way. Works on every club once your Pro Ball is level 7.'],
-    ['club', '<b>Amateur to tour pro:</b> every club starts at amateur distance and Power upgrades take it to tour-pro numbers. A fully upgraded Thunder Driver carries about 295.'],
-    ['star', '<b>Experience matters:</b> draws, fades and side spin come off more accurately as you level up (full control at level 40).'],
-    ['chart', '<b>Power Rankings 2.0:</b> skill stats only, compared with the real average Stryker (5+ rounds, updated every Monday). 1,000 is basically impossible. The top 10 loads when you tap it, with your rank underneath.'],
-    ['chart', '<b>Stats</b> is split into My Stats, Power, Holes and How to Play, so there\'s much less scrolling.'],
-    ['user', '<b>Golfer tab:</b> your golfer stays on screen while you try things on, with your name and Right/Left right under it. Badges fold away, and there\'s a 🎲 Random fit button.'],
-    ['user', '<b>Golf bags</b> got the outfit treatment: little drawings of every bag, and four shop bags (Sky Carry, Coral Reef, Teal Tour, Midnight Staff). The Christmas Pass now has a Candy Cane bag.'],
-    ['ball', '<b>Ball designs and trails:</b> Smiley, Polka dots, Two-tone, Stars, Checkered, Flames and Galaxy balls, plus ball trails (Rainbow and Fire change colour as they fly).'],
-    ['gift', '<b>Achievements:</b> the easiest ones pay less now; the hard ones are unchanged.'],
-  ];
-  const NEWS_46 = [
     ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
     ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
     ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
-    ['chart', '<b>⚡ Power Rankings</b> (Stats tab): one global score from your most important stats vs the average Stryker, with a tip on exactly what to work on.'],
-    ['flag', '<b>🚩 Flagged holes</b> (Stats tab): your hardest and easiest holes, and each course page flags its hardest and easiest hole.'],
     ['flag', '<b>The flag stays in</b> unless you take it out: it isn\'t pulled for you on putts any more.'],
-    ['club', '<b>Real-life club balance:</b> the free clubs hit average-golfer distances, Power upgrades are +3% a level and maxed-out clubs top out like a strong amateur.'],
     ['flag', '<b>Harder holes:</b> Ott Fields is longer and tighter, and Stryke Links Crimson #2 is no longer a free eagle (longer, creek in front of a smaller green).'],
     ['target', '<b>Driving Range:</b> each target pays at most $300 a day, so switch targets to keep earning.'],
     ['user', '<b>👕 No more suits!</b> Real golf clothes: <b>polos, quarter-zips, sweater vests</b> and sweaters, <b>golf shorts</b>, and <b>hats</b> (cap, visor, bucket hat, flat cap). Your colours carry over.'],
@@ -11259,6 +11239,20 @@
     ['club', '<b>Easier club shopping</b>: every club shows what it hits <b>right now</b> and <b>fully upgraded</b>, with simple bars for distance, easy to time and straight. Upgrades stay with each club, so a new club starts un-upgraded.'],
     ['shield', '<b>🐞 Report a bug</b> right from a round: tap REPORT BUG under your club.'],
     ['star', '<b>Shorter course list:</b> the course rows are flatter, so there\'s less scrolling.'],
+    ['star', '<b>✨ Gold Star Deluxe</b>: a second mini golf course with <b>loop-de-loops</b>, <b>castles</b> (the portcullis drops shut!), <b>plinko boards</b>, ramps and a tough par 5 finale. Switch courses on the mini golf page.'],
+    ['target', '<b>Spin like a pool shot:</b> tap SPIN and drag the dot to where you strike the ball. Low = backspin, high = it runs out, left/right = it curves that way. Works on every club once your Pro Ball is level 7.'],
+    ['club', '<b>Amateur to tour pro:</b> every club starts at amateur distance and Power upgrades take it to tour-pro numbers. A fully upgraded Thunder Driver carries about 295.'],
+    ['star', '<b>Experience matters:</b> draws, fades and side spin come off more accurately as you level up (full control at level 40).'],
+    ['chart', '<b>Power Rankings 2.0:</b> skill stats only, compared with the real average Stryker (5+ rounds, updated every Monday). 1,000 is basically impossible. The top 10 loads when you tap it, with your rank underneath.'],
+    ['user', '<b>Golfer tab:</b> your golfer stays on screen while you try things on, with your name and Right/Left right under it. Badges fold away, and there\'s a 🎲 Random fit button.'],
+    ['user', '<b>Golf bags</b> got the outfit treatment: little drawings of every bag, and four shop bags (Sky Carry, Coral Reef, Teal Tour, Midnight Staff). The Christmas Pass now has a Candy Cane bag.'],
+    ['ball', '<b>Ball designs and trails:</b> Smiley, Polka dots, Two-tone, Stars, Checkered, Flames and Galaxy balls, plus ball trails (Rainbow and Fire change colour as they fly).'],
+    ['gift', '<b>Achievements:</b> the easiest ones pay less now; the hard ones are unchanged.'],
+    ['star', '<b>Gold Star Deluxe, rebuilt:</b> green carpet, real loop tracks with walls that funnel you in, big castles up on platforms (with solid towers), an <b>elevator</b> on Plinko, a pond with a beach on Plinko Palace, and a <b>curved boardwalk over water</b> on the par 5 finale. Par 24.'],
+    ['user', '<b>Golf bags</b> are chunkier, with bigger headcovers and a pom-pom.'],
+    ['gift', 'Christmas outfits, bags, balls and patterns only show once you\'ve earned them.'],
+    ['chart', '<b>Stats</b> is split into My Stats, Power and How to Play, so there\'s much less scrolling.'],
+    ['flag', '<b>🚩 Hardest and ⛳ easiest holes</b> are tagged on every course page, and you\'re told when you reach one.'],
   ];
   const NEWS_44 = [
     ['trophy', '<b>The Stryke Level Pass</b> is at the top of the Awards tab. Rewards come every few levels now (not every level), and you <b>claim</b> each one (or hit Claim all): cash, free club upgrades, ball lines, club colours, designer outfits, free clubs and two new tour bags.'],
@@ -11374,9 +11368,7 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['4.8', 'Dec 5, 2026', NEWS.map(n => n[1])],
-    ['4.7', 'Dec 5, 2026', NEWS_47.map(n => n[1])],
-    ['4.6', 'Dec 5, 2026', NEWS_46.map(n => n[1])],
+    ['4.5', 'Dec 5, 2026', NEWS.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
     ['4.2', 'Nov 16, 2026', NEWS_42.map(n => n[1])],
