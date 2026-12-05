@@ -163,6 +163,12 @@ service cloud.firestore {
         && request.resource.data.n is int && request.resource.data.avg is map && request.resource.data.avg.size() <= 8;
     }
 
+    // (Dec 5 2026) each course's hardest and easiest hole, published from the creator panel
+    match /meta/holeFlags {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Daily Closest to the Pin: one row per golfer per day (their closest shot, in yards).
     function okShot(uid, day) {
       let d = request.resource.data;

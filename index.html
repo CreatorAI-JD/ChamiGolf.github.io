@@ -302,6 +302,7 @@
   .fh .fl{font-size:16px}.fh .ft{flex:1;min-width:0}.fh .ft b{font:700 14px Oswald,sans-serif;color:#fff;letter-spacing:.02em}.fh .ft small{font-size:11px;opacity:.75}
   .fh em{font-style:normal;font:800 11px Inter;white-space:nowrap}.fh.hard em{color:#ff9aa8}.fh.easy em{color:#8ee6a0}
   .hflag{font-style:normal;font:800 9px Inter;letter-spacing:.06em;padding:1px 5px;border-radius:999px;white-space:nowrap}
+  .holes .hflag{display:inline-block;margin-top:3px}
   .hflag.hard{background:rgba(255,80,100,.3);color:#ffd2d8}.hflag.easy{background:rgba(62,224,122,.25);color:#d4ffe0}
   /* (Dec 5 2026) Christmas event */
   .xpass{background:linear-gradient(160deg,#1f5a34,#0c2a17 70%);border-color:#f4f1ea}
@@ -4966,7 +4967,8 @@
     readyForShot(); placeTeeBag(); placeHost();
     if (SAVER) { desiredCam(0); camPos.copy(dPos); camLook.copy(dLook); placeCamera(); }   // battery saver: no fly-in, straight to the golfer
     else { overviewCam(camPos, camLook); placeCamera(); }
-    showBanner(hole.name ? `${i + 1}. ${hole.name}` : `Hole ${i + 1}`, `Par ${hole.par} · ${hole.yds} yards${hole.after ? ' · After ' + hole.after : ''}`, 2.4);
+    let fl = ''; try { if (!(MP && MP.started) && !course.range && !course.ctp) fl = holeFlagOf(course, course.holes.indexOf(hole)); } catch (e) {}   // (Dec 5 2026)
+    showBanner(hole.name ? `${i + 1}. ${hole.name}` : `Hole ${i + 1}`, `Par ${hole.par} · ${hole.yds} yards${hole.after ? ' · After ' + hole.after : ''}${fl === 'hard' ? ' · 🚩 Hardest hole on the course' : fl === 'easy' ? ' · ⛳ Easiest hole on the course' : ''}`, fl ? 3.2 : 2.4);
   }
 
   function relTotal() { let r = 0; scores.forEach((s, i) => { if (s != null) r += s - HOLES[i].par; }); return r; }
@@ -6942,7 +6944,8 @@
   }
   function renderCourse() {
     const c = course, open = isUnlocked(c), best = save.stats.bestBy[c.id], played = save.stats.roundsBy[c.id] || 0;
-    const holes = c.holes.map((h, i) => `<div><span class="hm" style="background-image:url('${holeThumb(c, i)}')"></span>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}</span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`).join('');
+    const holes = c.holes.map((h, i) => { const fl = holeFlagOf(c, i);
+      return `<div>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}</span>${fl ? `<i class="hflag ${fl}">${fl === 'hard' ? '🚩 HARDEST' : '⛳ EASIEST'}</i>` : ''}<span class="hm" style="background-image:url('${holeThumb(c, i)}');margin:6px 4px 0"></span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`; }).join('');
     const bag = CLUBS.map(m => m.short).join(' · ');
     $('courseDetail').innerHTML = `<button class="back" data-cback="1">← All courses</button>
       <div class="cdname">${c.name}</div><div class="cddesc">${c.desc}</div>
@@ -6994,7 +6997,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -7619,6 +7622,7 @@
       onUser(u);
       // (Dec 5 2026) post your Power Rankings line from your saved career stats as soon as you open the game (once your save has loaded)
       if (u) setTimeout(() => { try { powerSync(); } catch (e) {} }, 8000);
+      setTimeout(() => { try { loadHoleFlags(); } catch (e) {} }, 3000);
     });
   } else setTimeout(() => { if (!checkedOnce) { checkedOnce = true; startupChecks(); } }, 0);
 
@@ -9769,6 +9773,16 @@
     const h = c.holes[i], prior = 0.25 + holeRating(h) * 0.4, r = ((save.stats.hs || {})[c.id + '.' + i]) || [0, 0];
     return { c, i, h, n: r[0], avg: r[0] ? r[1] / r[0] : null, est: (r[1] + 2 * prior) / (r[0] + 2) };
   }
+  // (Dec 5 2026) the hardest/easiest hole on each course: published by the creator panel from everyone's scores (meta/holeFlags);
+  // until a course has enough plays it falls back to the design rating
+  let HOLE_FLAGS = null;
+  try { HOLE_FLAGS = JSON.parse(localStorage.getItem('sg-holeflags') || 'null'); } catch (e) {}
+  function loadHoleFlags() {
+    try { if (!ONLINE || !fbDb) return; fbDb.collection('meta').doc('holeFlags').get().then(d => { if (!d.exists) return; HOLE_FLAGS = d.data();
+      try { localStorage.setItem('sg-holeflags', JSON.stringify(HOLE_FLAGS)); } catch (e) {} }).catch(() => {}); } catch (e) {}
+  }
+  const flagsFor = c => { const p = HOLE_FLAGS && HOLE_FLAGS.c && HOLE_FLAGS.c[c.id]; return p && p.hard != null ? p : courseFlags(c); };
+  const holeFlagOf = (c, i) => { const f = c && flagsFor(c); return !f ? '' : f.hard === i ? 'hard' : f.easy === i ? 'easy' : ''; };
   const courseFlags = c => { if (!c || c.mini || c.range || c.ctp || c.holes.length < 3) return null; const all = c.holes.map((h, i) => holeEst(c, i)).sort((a, b) => a.est - b.est); return { easy: all[0].i, hard: all[all.length - 1].i }; };
   function flaggedHtml() {
     const all = COURSES.filter(c => isUnlocked(c)).flatMap(c => c.holes.map((h, i) => holeEst(c, i))).sort((a, b) => a.est - b.est);
@@ -11027,6 +11041,10 @@
           ${rows.length ? `<div class="fhBox"><div class="fhH">HARDEST 10 · highest average vs par</div>${rows.slice(0, 10).map(r => row(r, true)).join('')}
             <div class="fhH">EASIEST 10 · lowest average vs par</div>${rows.slice(-10).reverse().map(r => row(r, false)).join('')}</div>` : '<div class="empty">Not enough hole scores yet.</div>'}`;
         const sel = $('admHoleMin'); if (sel) sel.onchange = () => { admHoleMin = +sel.value; renderAdmin(); };
+        // publish each course's hardest and easiest hole for everyone (a course needs 3+ holes with 3+ plays each)
+        const byC = {}; rows.forEach(r => (byC[r.c.id] = byC[r.c.id] || []).push(r));
+        const pub = {}; for (const cid in byC) { const L = byC[cid]; if (L.length < 3) continue; L.sort((a, b) => b.avg - a.avg); pub[cid] = { hard: L[0].hi, easy: L[L.length - 1].hi }; }
+        if (Object.keys(pub).length) fbDb.collection('meta').doc('holeFlags').set({ c: pub, at: Date.now() }).then(() => { HOLE_FLAGS = { c: pub }; }).catch(() => {});
       } else if (admView === 'boards') {
         const list = COURSES.concat(MINIS);
         const rows = await fetchBoard(admCid, admMode === 'daily' ? etDay() : null, 25);
