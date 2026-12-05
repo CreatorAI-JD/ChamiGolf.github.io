@@ -20,6 +20,11 @@ Play it at https://chamigolf.github.io/ (or on the Netlify copy for Wi-Fi that b
 - On the first tee, Mr. Haslbaur (3C Par Three) and Mr. Garner (Chami Links Crimson) pop up in the bottom-left corner with a word of encouragement (tap to dismiss; they leave after your tee shot).
 - Hole payouts: hole-in-one $1,500 · albatross $1,000 · eagle $250 · birdie $100 · par $25 · bogey or worse $0.
 - Driving Range (Play tab): free (Oct 28 2026), with range money capped at $1,000 a day (Eastern time). A bucket of 30 balls and eight target greens from 50 to 270 yds, each with a bucket in the middle. In the bucket pays $105 to $303 (by distance), inside the inner ring $17 to $40, on the target green $10 to $17, and every target hit in a row adds +10% (up to +50%). "Another bucket" reuses the bucket: +5% per reuse and the streak carries on, up to 10 reuses in a row; after that it's a fresh bucket again. Range money is capped at $1,000 a day. Floating money, cash-register sounds, confetti for a bucket and a summary card at the end.
+- Christmas event (Mon Dec 7 to Christmas Day 2026, Eastern time): 3× XP on every hole and round, candy canes 🍬 on every hole (bogey 1, par 2, birdie 4, eagle 8, ace 15, plus a round bonus) and a 12-tier Christmas Pass (25 canes a tier) in the Awards tab. Candy canes and the pass disappear after Christmas Day.
+- Limited-time badges (Awards tab): only earnable during their window, and gone if you miss it. 🎄 1st Christmas Stryker (finish a round during the Christmas event), 🍬 Candy Cane Collector (finish the Christmas Pass), 🎅 Christmas Day Tee Time.
+- Power Rankings (Stats tab): a 0–1000 Power Score from scoring vs par (35%), par-or-better, birdies and putts per hole (15% each), perfect strikes and driving (10% each), compared with the average of every ranked golfer (500 = average), with a tip for your weakest stat. Needs 27 holes. Stored in the `power` collection (see firestore.rules).
+- Flagged holes (Stats tab and course pages): your hardest and easiest holes, from each hole's design and then more and more from your own scores.
+- The flag stays in unless you tap TAKE PIN OUT. Driving Range targets pay at most $300 each a day. REPORT BUG under the club button sends a bug report (with the course, hole and club) to the feedback sheet.
 - Updates: the What's New pop-up shows the update number, and "📜 Previous updates" (also under Stats) lists every update.
 
 ## Courses
@@ -112,7 +117,7 @@ Meribah, Brothers Hollow, Hearst Executive and Flyers Presidential use original,
 
 ## Clubs and upgrades
 
-- Each club has three upgrades, up to level 5 each: Power (+4% distance), Accuracy (+1.6% gold zone, and misses 8% straighter) and Control (needle 12% slower). Levels cost $400 / $900 / $1,800 / $3,500 / $6,000 (Power 20% more). A stat can only go one level past the club's lowest stat.
+- Each club has three upgrades, up to level 5 each: Power (+3% distance), Accuracy (+1.6% gold zone, and misses 8% straighter) and Control (needle 12% slower). Levels cost $400 / $900 / $1,800 / $3,500 / $6,000 (Power 20% more). A stat can only go one level past the club's lowest stat.
 - Lots of club models to buy in every slot (more added Oct 28 2026: Blaze, Glacier and Phantom drivers, 7 Wood, 4 Hybrid, Wide Sole 6 Iron, Tour 9 Iron, 48° and 58° wedges, Tour Blade putter). Every driver has its own head colour. Club colours (buy a colour once, paint any club; Stock = the club's own colour).
 - Shop prices are rounded to flat numbers (`flatPrice()` in index.html): $1,050 → $1,000 and so on.
 - Customization is 30% off (Oct 20 2026): outfit colours, outfits, club colours, ball lines and the custom bag logo ($5,000, not part of the sale). `LOOK_SALE` in index.html sets the discount.

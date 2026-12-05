@@ -53,7 +53,7 @@
   #bar .cs{font:700 30px/1 Oswald,sans-serif;color:var(--gold-l);letter-spacing:.02em}
   #bar .cy{font:700 13px/1.2 Inter,sans-serif;color:#fff;margin-top:2px}
   #bar .ck{font:800 8px Inter;letter-spacing:.14em;color:var(--gold);margin-top:2px}
-  #bar .clab{position:absolute;right:106px;bottom:22px;text-align:right;white-space:nowrap;pointer-events:none;background:rgba(69,6,15,.88);border:1px solid var(--gold);
+  #bar .clab{position:absolute;right:106px;bottom:24px;text-align:right;white-space:nowrap;pointer-events:none;background:rgba(69,6,15,.88);border:1px solid var(--gold);
              border-radius:12px;padding:5px 11px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
   #bar .clab .n{font:700 16px/1.1 Oswald,sans-serif;color:var(--gold-l);text-transform:uppercase;letter-spacing:.04em}
   #bar .clab .i{font:600 11px Inter,sans-serif;color:#f6dcb0;margin-top:1px}
@@ -70,6 +70,10 @@
   #bar.open .rc{opacity:1;pointer-events:auto}
   #bar.open .clab{display:none}
   #bar.min{width:56px;height:56px}
+  /* (Dec 5 2026) Report a bug: a small pill right under the club name, next to the club button */
+  #bar .bugPill{position:absolute;right:106px;bottom:-7px;height:24px;padding:0 10px;border-radius:999px;border:1px solid rgba(242,193,78,.7);background:rgba(69,6,15,.88);
+             color:#f6dcb0;font:800 9.5px/22px Inter,sans-serif;letter-spacing:.08em;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  #bar.min .bugPill{display:none}
   #bar.min .cs{font-size:18px}
   #bar.min .cy,#bar.min .ck,#bar.min .clab{display:none}
   #bar.min .cmin{width:22px;height:22px;font-size:13px;left:-6px;top:-6px}
@@ -146,6 +150,7 @@
   #sheet h3{margin:0 0 4px;text-align:center;font:700 20px Oswald,sans-serif;color:var(--gold-l);letter-spacing:.06em}
   #sheet .hint{text-align:center;font-size:12px;color:#f3d7a8;margin-bottom:12px}
   .bag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
+  .bugBtn{display:block;margin:12px auto 0;padding:7px 16px;border-radius:999px;border:1.5px solid rgba(242,193,78,.6);background:rgba(0,0,0,.25);color:#f3d7a8;font:800 12px Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
   .bag button{background:var(--red-dd);border:2px solid rgba(242,193,78,.45);border-radius:14px;color:#fff;padding:10px 4px;cursor:pointer}
   .bag button.on{border-color:var(--gold-l);background:#6d0a1a;box-shadow:0 0 0 2px rgba(255,224,138,.25)}
   .bag button.rec{position:relative}
@@ -270,6 +275,36 @@
   .pn.next{opacity:1;border:2px dashed rgba(255,224,138,.7)}
   @keyframes pnGlow{0%,100%{box-shadow:0 0 10px rgba(255,224,138,.3)}50%{box-shadow:0 0 22px rgba(255,224,138,.65)}}
   .lvchip{position:relative}
+  /* (Dec 5 2026) Power Rankings */
+  .powMe{display:flex;align-items:center;gap:12px;background:rgba(79,7,18,.85);border:1px solid rgba(242,193,78,.35);border-radius:14px;padding:10px 12px}
+  .powScore{flex:none;width:72px;height:72px;border-radius:50%;border:3px solid var(--gold-l);display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#c8172f,#45060F 75%)}
+  .powScore b{font:700 26px/1 Oswald,sans-serif;color:#fff}.powScore small{font:800 8px Inter;letter-spacing:.16em;color:var(--gold-l)}
+  .powT{flex:1;min-width:0}.powT b{display:block;font:700 20px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#fff}.powT span{font-size:12px;color:#f3d7a8}
+  .powTip{margin:8px 0;padding:9px 11px;border-radius:12px;background:linear-gradient(90deg,rgba(242,193,78,.25),rgba(242,193,78,.06));font-size:12.5px;line-height:1.4;color:#fff}.powTip b{color:var(--gold-l)}
+  .powCmp{background:rgba(0,0,0,.22);border-radius:12px;padding:4px 10px;margin-bottom:10px}
+  .powRow{display:grid;grid-template-columns:1fr 70px 80px;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid rgba(242,193,78,.12);font-size:12.5px}.powRow:last-child{border-bottom:0}
+  .powRow span small{margin-left:6px;font-size:10px;opacity:.6}.powRow b{text-align:right;font:700 14px Oswald,sans-serif}.powRow em{text-align:right;font-style:normal;opacity:.75}
+  .powRow b.up{color:#8ee6a0}.powRow b.dn{color:#ff9aa8}.powRow.powHd{font:800 9.5px Inter;letter-spacing:.12em;color:var(--gold-l)}.powRow.powHd b{font:800 9.5px Inter;color:var(--gold-l)}
+  /* (Dec 5 2026) flagged holes */
+  .fhBox{background:rgba(79,7,18,.85);border:1px solid rgba(242,193,78,.35);border-radius:14px;padding:8px 12px 10px}
+  .fhH{font:800 10px Inter;letter-spacing:.14em;color:var(--gold-l);margin:8px 0 4px}
+  .fh{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(242,193,78,.12)}
+  .fh .fl{font-size:16px}.fh .ft{flex:1;min-width:0}.fh .ft b{font:700 14px Oswald,sans-serif;color:#fff;letter-spacing:.02em}.fh .ft small{font-size:11px;opacity:.75}
+  .fh em{font-style:normal;font:800 11px Inter;white-space:nowrap}.fh.hard em{color:#ff9aa8}.fh.easy em{color:#8ee6a0}
+  .hflag{font-style:normal;font:800 9px Inter;letter-spacing:.06em;padding:1px 5px;border-radius:999px;white-space:nowrap}
+  .hflag.hard{background:rgba(255,80,100,.3);color:#ffd2d8}.hflag.easy{background:rgba(62,224,122,.25);color:#d4ffe0}
+  /* (Dec 5 2026) Christmas event */
+  .xpass{background:linear-gradient(160deg,#1f5a34,#0c2a17 70%);border-color:#f4f1ea}
+  .xpass .passBadge{background:radial-gradient(circle at 35% 30%,#2e8a4f,#0c2a17 75%);border-color:#f4f1ea}
+  .xmasCard{margin:0 0 12px;padding:11px 12px;border-radius:16px;border:2px solid #f4f1ea;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,rgba(255,255,255,0) 10px 20px),linear-gradient(160deg,#1f5a34,#0c2a17);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .xmasCard .xmT{font:700 16px Oswald,sans-serif;letter-spacing:.06em;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .xmasCard .xmT span{font:800 10px Inter;letter-spacing:.1em;color:#ffd7d7;text-transform:uppercase}
+  .xmasCard .xmS{font-size:12.5px;color:#e8f5ea;margin:4px 0 8px}.xmasCard .xmS b{color:#ffe08a}
+  .xmasCard .xmBar{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden;margin-bottom:9px}
+  .xmasCard .xmBar u{display:block;height:100%;background:repeating-linear-gradient(135deg,#d81f3a 0 8px,#fff 8px 16px)}
+  .xmasCard.soon .xmS{margin-bottom:0}
+  .limTag{display:inline-block;font:800 8.5px Inter;letter-spacing:.12em;padding:2px 6px;border-radius:999px;background:#d81f3a;color:#fff;vertical-align:2px}
+  .aw.lim{border-color:rgba(255,215,215,.55)}
   .lvDot{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#3ee07a;color:#0d2a17;font:900 10.5px/18px Inter;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--red-dd)}
   .lvX2{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);padding:0 5px;border-radius:6px;background:var(--gold-l);color:var(--red-dd);font:900 9px/14px Inter;font-style:normal}
   .tabs button.hasDot{position:relative}.tabs button.hasDot::after{content:'';position:absolute;top:8px;right:calc(50% - 22px);width:9px;height:9px;border-radius:50%;background:#3ee07a;box-shadow:0 0 0 2px var(--red-dd)}
@@ -1087,13 +1122,14 @@
     .playSide{position:sticky;top:0;grid-column:1}.playMain{grid-column:3}.playMain .sect:first-child{margin-top:8px}}
   .wrap.full{max-width:none}
   /* compact course cards in the right-hand column */
-  .course.mini-c{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 7px;margin-bottom:7px;border-radius:14px;background:linear-gradient(180deg,rgba(142,15,34,.82),rgba(79,7,18,.88))}
-  .course.mini-c .thumb{width:46px;min-height:52px;height:52px;border-radius:9px}
-  .course.mini-c .cn{font-size:16px}
-  .course.mini-c .cm{font-size:11px;opacity:.9}
-  .course.mini-c .cm.rec{color:#FFE08A;opacity:1;margin-top:1px}
+  /* (Dec 5 2026) flatter course rows: one line of info under the name, so the list needs less scrolling */
+  .course.mini-c{display:flex;align-items:center;gap:9px;padding:4px 8px 4px 4px;margin-bottom:5px;border-radius:12px;border-width:1.5px;background:linear-gradient(180deg,rgba(142,15,34,.82),rgba(79,7,18,.88))}
+  .course.mini-c .thumb{width:42px;min-height:34px;height:34px;border-radius:7px}
+  .course.mini-c .cn{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course.mini-c .cm{font-size:10.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course.mini-c .cm .rec{color:#FFE08A}
   .course.mini-c.locked{opacity:.8}
-  .course.mini-c .go{flex:none;font:700 24px Oswald,sans-serif;color:var(--gold-l);padding:0 4px}
+  .course.mini-c .go{flex:none;font:700 20px Oswald,sans-serif;color:var(--gold-l);padding:0 4px}
   .course.mini-c.locked .go{font-size:15px}
   /* hole-in-ones today: title on its own line so it never gets cut off in the narrow column */
   .playSide .acebar{flex-direction:column;align-items:stretch;gap:4px}
@@ -1207,6 +1243,7 @@
   <div class="clab"><div class="n" id="clubName">Driver</div><div class="i" id="clubInfo"></div></div>
   <button class="chub" id="clubBtn" aria-label="Change club"><span class="cs" id="clubShort">DR</span><span class="cy" id="clubStock"></span><span class="ck">CLUBS</span></button>
   <button class="cmin" id="cMin" aria-label="Fold the club button into the corner">–</button>
+  <button class="bugPill" id="bugPill" type="button" aria-label="Report a bug">🐞 REPORT BUG</button>
 </div>
 
 <div id="banner"><div class="t"></div><div class="s"></div></div>
@@ -1217,6 +1254,18 @@
     <h3>CHOOSE A CLUB</h3>
     <div class="hint" id="sheetHint"></div>
     <div class="bag" id="bag"></div>
+    <button class="bugBtn" id="bugBtn" type="button">🐞 Report a bug</button>
+  </div>
+</div>
+
+<!-- ===== (Dec 5 2026) Report a bug, from the club picker during a round ===== -->
+<div id="bugOv" class="overlay hidden" style="z-index:45">
+  <div class="card">
+    <h2>🐞 Report a bug</h2>
+    <div class="sub" id="bugWhere"></div>
+    <textarea id="bugMsg" class="fbIn" rows="4" maxlength="1500" placeholder="What went wrong? (what you did, and what happened)" style="width:100%;margin:8px 0 4px"></textarea>
+    <div id="bugNote" style="font-size:12px;min-height:16px"></div>
+    <div class="btns" style="margin-top:8px"><button class="main" id="bugSend">Send</button><button class="ghost" id="bugNo">Close</button></div>
   </div>
 </div>
 
@@ -1240,7 +1289,7 @@
   <main class="hbody">
     <div class="wrap">
       <div id="err" class="hidden">Your browser couldn't start 3D graphics. Try Chrome or Safari with hardware acceleration turned on.</div>
-      <section id="tab-play"><aside class="playSide"><div class="adSlot" data-slot="home"></div><div id="aceBar"></div><div id="mpCard"></div><div id="ctpCard"></div><div id="cupCard"></div><div id="tourCard"></div></aside>
+      <section id="tab-play"><aside class="playSide"><div class="adSlot" data-slot="home"></div><div id="xmasCard"></div><div id="aceBar"></div><div id="mpCard"></div><div id="ctpCard"></div><div id="cupCard"></div><div id="tourCard"></div></aside>
         <div class="playMain"><div class="sect">CHOOSE A COURSE</div><div id="courseList"></div></div></section>
       <section id="tab-admin" class="hidden"><div id="adminBody"></div></section>
       <section id="tab-course" class="hidden"><div id="courseDetail"></div></section>
@@ -1274,6 +1323,8 @@
         <div class="tiles" id="statTiles"></div>
         <div class="sect">BEST ROUNDS</div>
         <div class="rows" id="bestRows"></div>
+        <div id="flagHoles"></div>
+        <div id="powerBox"></div>
         <div id="howBody"></div>
         <button class="ghost" data-updates="1" style="display:block;margin:16px auto 0">Update history</button>
         <button class="reset" id="resetBtn">Reset all progress</button>
@@ -1754,6 +1805,8 @@
     { name: 'Range Rat', lock: 'lv10', look: { style: 'suit', jacket: '#2c4f73', shirt: '#ffffff', tie: '#B3122B', pants: '#cdb88f', shoes: '#6b4226', pat: 'check', patc: '#e9c766', lap: '#1d3550', sq: '#F2C14E', btn: 'gold' } },   // navy windowpane blazer, khakis
     { name: 'Tour Elite', lock: 'lv25', look: { style: 'suit', jacket: '#3d2266', shirt: '#ffffff', tie: '#F2C14E', pants: '#18181c', shoes: '#111111', pat: 'pin', patc: '#c9a7ff', lap: '#111113', sq: '#F2C14E', btn: 'gold' } },   // purple pinstripe, black satin lapels
     { name: 'Stryke Platinum', lock: 'lv50', look: { style: 'suit', jacket: '#b9c0ca', shirt: '#16181d', tie: '#B3122B', pants: '#24262c', shoes: '#16181d', pat: 'herring', patc: '#ffffff', lap: '#16181d', sq: '#B3122B', btn: '' } },   // silver herringbone, black lapels
+    // (Dec 5 2026) Christmas Pass tier 6
+    { name: 'Christmas Sweater', lock: 'xmas26', look: { style: 'sweater', jacket: '#1f5a34', trim: '#ffffff', shirt: '#ffffff', tie: '#B3122B', pants: '#1c1c22', shoes: '#111111' } },
     { name: 'Hall of Fame', lock: 'lv100', look: { style: 'suit', jacket: '#d9a92e', shirt: '#111113', tie: '#B3122B', pants: '#111113', shoes: '#111111', pat: 'diamond', patc: '#fff2b8', lap: '#111113', sq: '#B3122B', btn: 'gold' } },   // gold diamond weave, black tux lapels
   ];
   LOOK_PRESETS.forEach(p => { if (p.price) p.price = salePrice(p.price); });
@@ -1794,7 +1847,8 @@
     masters: { name: 'Green Jacket', how: 'Shoot par or better for a full round at Stryke Links Black, the hardest course.' },
     chamiman: { name: 'Stryke Legend Jacket', how: 'The hardest unlock in the game: finish a full round UNDER par on every course.' },
     lv10: { name: 'Range Rat', how: 'Reach level 10.' }, lv25: { name: 'Tour Elite', how: 'Reach level 25.' },
-    lv50: { name: 'Stryke Platinum', how: 'Reach level 50.' }, lv100: { name: 'Hall of Fame', how: 'Reach level 100, the top level.' } };
+    lv50: { name: 'Stryke Platinum', how: 'Reach level 50.' }, lv100: { name: 'Hall of Fame', how: 'Reach level 100, the top level.' },
+    xmas26: { name: 'Christmas Sweater', how: 'Christmas Pass tier 6 (Christmas event, Dec 7 to Christmas Day 2026).' } };
   const chamiManDone = () => COURSES.every(c => save.stats.bestBy[c.id] != null && save.stats.bestBy[c.id] < 0);
   const unlocked = id => !!(save.unlocks && save.unlocks[id]);
   const partShown = (k, look) => (k !== 'trim' || look.style === 'sweater') && (k !== 'style' || unlocked('senior'));
@@ -2069,7 +2123,7 @@
   }
 
   // Upgrades: every club has three separate tracks, each up to level 5:
-  //   Power (+4% distance)   Accuracy (+1.6% gold zone and misses 8% straighter)   Control (needle 12% slower)
+  //   Power (+3% distance)   Accuracy (+1.6% gold zone and misses 8% straighter)   Control (needle 12% slower)
   // (Oct 20 2026: upgrades got stronger and cheaper so they're worth the money.)
   // A track can only go one level past the club's lowest track, so you have to upgrade a bit of everything at a time.
   const MAX_LV = 5;   // (MAX_LV_T below is the same, for the test account set-up that runs before this line)
@@ -2077,7 +2131,10 @@
   const TRACKS = [['p', 'Power'], ['a', 'Accuracy'], ['c', 'Control']];
   const upOf = c => { const u = save.up[c.id] || {}; return { p: u.p | 0, a: u.a | 0, c: u.c | 0 }; };
   const upCost = (c, k, lv) => flatPrice(UP_COSTS[lv] * (k === 'p' ? 1.2 : 1));
-  const PWR_STEP = 0.04, ACC_STEP = 0.016, CTL_STEP = 0.88, ACC_TRIM = 0.08;
+  // (Dec 5 2026) real-life balance: the free clubs already hit average-golfer distances (driver ~216 carry, 6 iron ~153, PW ~108),
+  // so Power upgrades are +3% a level now (was +4%) and carry past 235 yds only counts 35% (was past 255 at 45%):
+  // a fully maxed bag tops out like a strong amateur (best drivers ~245-250 carry), not a tour pro.
+  const PWR_STEP = 0.03, ACC_STEP = 0.016, CTL_STEP = 0.88, ACC_TRIM = 0.08;
   const tracksOf = c => c.putter ? TRACKS.filter(t => t[0] !== 'p') : TRACKS;
   const lvOf = c => { const u = upOf(c), ts = tracksOf(c); return Math.min(...ts.map(t => u[t[0]])); };   // the club's "level" = its lowest track
   const canUpTrack = (c, k) => { const u = upOf(c); return u[k] < MAX_LV && u[k] <= lvOf(c); };
@@ -2089,7 +2146,7 @@
     return { p: c.carry > st.carry ? Math.pow(st.carry / c.carry, 3) : 1, a: c.zone > st.zone ? Math.pow(st.zone / c.zone, 2) : 1, c: c.speed < st.speed ? Math.pow(c.speed / st.speed, 2) : 1 }; };
   // (Nov 19 2026) no more driving greens with maxed-out clubs: every yard of full-swing carry past 255 only counts 45%
   // (a maxed Thunder Driver carries about 267 instead of 281), so short par 4s still need a second shot.
-  const CARRY_SOFT = 255, CARRY_KEEP = 0.45;
+  const CARRY_SOFT = 235, CARRY_KEEP = 0.35;
   const softCarry = (c, m) => { const x = c.carry * m; return x <= CARRY_SOFT ? m : (CARRY_SOFT + (x - CARRY_SOFT) * CARRY_KEEP) / c.carry; };
   const distMultU = (c, u) => c.putter ? 1 : softCarry(c, 0.9 + PWR_STEP * u.p * upK(c).p);
   const zoneU = (c, u) => c.zone + ACC_STEP * u.a * upK(c).a;
@@ -2237,8 +2294,9 @@
   const P3 = (n, nm, y, o) => own(R(D3C, '3C', n, nm, 3, y, Object.assign({ t: [46, 46], ts: 26, fw: [['g-35', 'g-13', 26]] }, o)));
   // (Nov 23 2026) Ott Fields: a 9-hole course where every hole is straight and narrow side to side (tight out of bounds, trees close in),
   // so a whole hole fits on screen. Fairways are a touch wider to make up for the out of bounds being closer.
-  const OTT = { k: 1.0, fw: 1.05, gm: 1.0 };
-  const OF = (n, nm, par, y, o) => own(R(OTT, 'Ott Fields', n, nm, par, y, Object.assign({ m: [44, 44], mb: 24, t: [36, 36], ts: 26, tr: 7, fw: par === 3 ? [] : [[0.08, 0.93, 36]] }, o)));
+  // (Dec 5 2026) Ott Fields plays harder: about 6% longer, fairways 15% narrower, greens 14% smaller, and out of bounds/trees pulled in closer
+  const OTT = { k: 1.06, fw: 0.88, gm: 0.86 };
+  const OF = (n, nm, par, y, o) => own(R(OTT, 'Ott Fields', n, nm, par, y, Object.assign({ m: [38, 38], mb: 20, t: [31, 31], ts: 22, tr: 7, fw: par === 3 ? [] : [[0.08, 0.93, 34]] }, o)));
   const FL = (n, nm, par, y, o) => own(R(LAKE, 'Faerber Lake', n, nm, par, y, Object.assign({ ts: 30, t: [50, 50] }, o)));
   const CL_PAL = { outer: '#2f6f30', rough: '#3f8b3c', fairEdge: '#4f9d48', fair: '#66c05c', fringe: '#5cb854', green: '#88da7f', sand: '#f7ebc8', sandRim: '#7d6638',
              tee: '#74cd6a', far: 0x2f6f30, sky: ['#3f8fd6', '#b9dcf3', '#eef6fb'], fog: 0xd3e8f4, sun: 0xfff0d0, leaves: [0x2d6e2f, 0x245f29, 0x387a34], style: 'round' };
@@ -2289,7 +2347,10 @@
       ] },
     { id: 'pines', name: 'Stryke Links Crimson', unlock: 'par3', teeCol: '#B3122B', desc: 'The original Stryke Links, from the crimson tees. Wide, friendly parkland modeled on Bethpage Black. Learn your yardages here.', wind: 8,
       pal: CL_PAL,
-      holes: bethHoles(BB, [1, 4, 5, 8, 15, 18]) },
+      // (Dec 5 2026) Crimson #2 (Cross Bunkers) was far too easy to eagle: it's 45 yds longer now, the second fairway is narrow,
+      // a creek crosses in front of a smaller green and bunkers guard both sides, so going for it in two is a real gamble
+      holes: bethHoles(BB, [1]).concat([BB(4, 'Cross Bunkers', 5, 562, { p: [[0, 0], [0, 240], [-60, 360], [-50, 562]], fw: [[0.07, 0.5, 38], [0.66, 0.9, 28]], g: [11, 14],
+        wt: [['g-30', 0, 6, 34]], bk: [['v2+20', 0, 6, 30], ['g-8', -14, 6, 7], ['g-6', 14, 6, 7], ['g+9', 0, 5, 10], ['v1', 28, 10, 8]], wd: [['v1+20', -64, 22, 6]] })], bethHoles(BB, [5, 8, 15, 18])) },
     { id: 'founders', name: 'Founders Park', unlock: 'pines', teeCol: '#c0392b', desc: 'A historic old parkland nine in full autumn colour: big oaks and maples, a mill pond, a cobblestone creek and the town green.', wind: 9,
       pal: { outer: '#4f6b2c', rough: '#5f8a36', fairEdge: '#6ea544', fair: '#7cbf55', fringe: '#72b44f', green: '#93d77f', sand: '#f3e6c4', sandRim: '#7a6236',
              tee: '#82c763', far: 0x6a5a2a, sky: ['#5b8fc9', '#c9dcec', '#f6efe2'], fog: 0xe9dcc4, sun: 0xffe0b0, leaves: [0xc0561e, 0xd9952b, 0x9c2f1c], style: 'round' },
@@ -2705,6 +2766,8 @@
   // 10 reuses; after that the next bucket is a fresh one again (payouts back to the base, starting at $10 on the target green).
   // The daily cap went up by the same 50% ($1,500 -> $2,250).
   const RANGE_BALLS = 30, RANGE_DAY_CAP = 1000, BUCKET_R = 0.85, RANGE_PASS = 1000, RANGE_REUSE_MAX = 10, RANGE_REUSE_PCT = 0.05;
+  // (Dec 5 2026) each target area pays at most $300 a day (still inside the $1,000 daily range cap), so nobody farms one easy target
+  const RANGE_AREA_CAP = 300;
   const RANGE_SPOTS = [[50, -12, '#F2C14E'], [80, 14, '#ff6b7d'], [110, -16, '#7cc6ff'], [140, 10, '#FFE08A'], [170, -8, '#c9a6ff'],
     [200, 18, '#7be08a'], [235, -14, '#ffad5a'], [270, 6, '#ffffff']];
   const rangeHole = (() => {
@@ -2717,7 +2780,7 @@
   })();
   const RANGE = { id: 'range', range: true, name: 'Driving Range', wind: 7, teeCol: '#F2C14E', par: 0, yds: 270,
     desc: 'Grab a bucket of 30 balls and hit the targets.', pal: Object.assign({}, CL_PAL, { fair: '#6cc761', green: '#8fe086' }), holes: [rangeHole] };
-  const rangeDay = () => { const d = etDay(); if (!save.range || save.range.day !== d) save.range = Object.assign({ holed: 0, balls: 0, longest: 0, best: 0, buckets: 0 }, save.range || {}, { day: d, earned: 0, pass: false }); return save.range; };
+  const rangeDay = () => { const d = etDay(); if (!save.range || save.range.day !== d) save.range = Object.assign({ holed: 0, balls: 0, longest: 0, best: 0, buckets: 0 }, save.range || {}, { day: d, earned: 0, pass: false, byT: {} }); return save.range; };
   // (+50% on every zone; the target green starts at $10 on the 50 yd target)
   const rangePay = (ring, d) => Math.round(ring === 3 ? 60 + d * 0.9 : ring === 2 ? 12 + d * 0.105 : 10 + (d - 50) * 0.03);
 
@@ -3005,7 +3068,7 @@
   const ballColOf = look => BALL_COLORS.find(x => x[1].toLowerCase() === String(look.color).toLowerCase()) || (okHex(look.color) ? ['Custom', look.color, 0, 'gloss'] : BALL_COLORS[0]);
   const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const rgbHex = (r, g, b) => '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, '0')).join('');
-  const BALL_LINES = [['none', 'No line', 0], ['black', 'Black line', 200], ['red', 'Red line', 400], ['triple', 'Triple track', 1200], ['gold', 'Gold stripe', 1800]].map(([i, n, p]) => [i, n, salePrice(p)]);
+  const BALL_LINES = [['none', 'No line', 0], ['black', 'Black line', 200], ['red', 'Red line', 400], ['triple', 'Triple track', 1200], ['gold', 'Gold stripe', 1800], ['candy', 'Candy cane', 0]].map(([i, n, p]) => [i, n, salePrice(p)]);   // candy cane: Christmas Pass only
   save.ballLook = Object.assign({ color: '#f7f7f2', line: 'none' }, save.ballLook || {});
   function paintBall(g, W, H, look) {
     const c = ballColOf(look);
@@ -3019,6 +3082,7 @@
     if (look.line === 'black') band(H / 2 - 3, 6, '#111');
     if (look.line === 'red') band(H / 2 - 3, 6, '#d81f3a');
     if (look.line === 'gold') { band(H / 2 - 5, 10, '#d9a520'); band(H / 2 - 1, 2, '#fff3b0'); }
+    if (look.line === 'candy') { for (let k = -2; k <= 2; k++) band(H / 2 + k * 9 - 2, 5, k % 2 ? '#1f8a3e' : '#d81f3a'); }
     if (look.line === 'triple') { band(H / 2 - 11, 5, '#d81f3a'); band(H / 2 - 3, 6, '#2747a8'); band(H / 2 + 6, 5, '#d81f3a'); }
     // little brand mark
     g.save(); g.translate(W * 0.25, H / 2 + (look.line === 'none' ? 0 : 18)); const [lr, lg, lb] = hexRgb(c[1]); g.fillStyle = c[3] === 'matte' || lr * 0.3 + lg * 0.59 + lb * 0.11 < 95 ? '#e8e8e8' : '#1c1c22';
@@ -5297,6 +5361,7 @@
       toastQ.push({ a, bag });
     }
     if (changed) { persist(); nextToast(); }
+    try { checkLimited(); } catch (e) {}   // (Dec 5 2026) limited-time badges
   }
   function nextToast() {
     if (toastBusy || !toastQ.length) return;
@@ -5318,8 +5383,10 @@
   const TGIV_START = '2026-11-23', TGIV_END = '2026-11-29', TGIV_DAY = '2026-11-26';
   const isTgivWeek = () => { const d = etYMD(); return d >= TGIV_START && d <= TGIV_END; };
   const isTgivDay = () => etYMD() === TGIV_DAY;
-  const xpMult = () => isTgivDay() ? 5 : (isTgivWeek() || isXPFriday()) ? 2 : 1;
-  const xpWhy = () => isTgivDay() ? 'Thanksgiving' : isTgivWeek() ? 'Thanksgiving week' : 'Friday';
+  // (Dec 5 2026) the Christmas event (Dec 7 – Christmas Day) is 3× XP every day (isXmas is a function declaration's neighbour below: guarded for start-up)
+  const xmasOn = () => { try { return isXmas(); } catch (e) { return false; } };
+  const xpMult = () => xmasOn() ? 3 : isTgivDay() ? 5 : (isTgivWeek() || isXPFriday()) ? 2 : 1;
+  const xpWhy = () => xmasOn() ? 'Christmas event' : isTgivDay() ? 'Thanksgiving' : isTgivWeek() ? 'Thanksgiving week' : 'Friday';
   function holeXP(strokes, par, mini) {
     if (mini) return strokes - par <= -1 ? 6 : 3;
     const d = strokes - par;
@@ -5405,13 +5472,135 @@
   // kept for older calls: nothing is handed out automatically any more
   function applyLvRewards() { return []; }
 
+  // ================= (Dec 5 2026) Christmas event: Mon Dec 7 – Christmas Day (Dec 25) 2026, Eastern time =================
+  // · 3× XP on every hole and round for the whole event
+  // · Candy canes 🍬: a temporary event currency earned while playing (they only count during the event and disappear after it)
+  // · the Christmas Pass: a short, easy 12-tier pass unlocked with candy canes (claim each tier in the Awards tab)
+  // · limited-time badges: earn them during their window or they're gone for good
+  const XMAS_START = '2026-12-07', XMAS_END = '2026-12-25', XMAS_DAY = '2026-12-25', XMAS_TEASE = '2026-11-30';
+  const evDay = () => window.__sgDay || etYMD();   // (window.__sgDay = 'YYYY-MM-DD' in the console to preview another day)
+  const isXmas = () => { const d = evDay(); return d >= XMAS_START && d <= XMAS_END; };
+  const xmasSoon = () => { const d = evDay(); return d >= XMAS_TEASE && d < XMAS_START; };
+  const daysLeftTo = end => { const a = new Date(evDay() + 'T12:00:00Z'), b = new Date(end + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); };
+  save.xmas = save.xmas || { cc: 0, got: {} };
+  if (!save.xmas.got) save.xmas.got = {};
+  const CANE_PER_TIER = 25;
+  // [icon, name, what, give, big?]
+  const XPASS = [
+    ['cash', '$300', 'Cash', lvCash(300)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['ball', 'Candy Cane ball', 'Ball line · Golfer › Ball', lvLine('candy'), 1],
+    ['cash', '$600', 'Cash', lvCash(600)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['shirt', 'Christmas Sweater', 'Outfit · Golfer › Outfit', lvOutfit('xmas26'), 1],
+    ['cash', '$900', 'Cash', lvCash(900)],
+    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['cash', '$1,200', 'Cash', lvCash(1200)],
+    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['cash', '$1,500', 'Cash', lvCash(1500)],
+    ['gift', '$2,500 + badge', 'Cash and the Candy Cane Collector badge', lvCash(2500), 1],
+  ].map(([ic, name, what, give, big], i) => ({ t: i + 1, need: (i + 1) * CANE_PER_TIER, ic, name, what, give, big: !!big }));
+  const xmasTier = () => Math.min(XPASS.length, Math.floor((save.xmas.cc | 0) / CANE_PER_TIER));
+  const xpassReady = () => isXmas() ? XPASS.filter(r => r.t <= xmasTier() && !save.xmas.got[r.t]) : [];
+  // candy canes for a hole: bogey or worse 1 · par 2 · birdie 4 · eagle 8 · hole in one 15 (mini golf: 1 a hole)
+  const caneForHole = (strokes, par, mini) => mini ? 1 : strokes === 1 ? 15 : strokes - par <= -2 ? 8 : strokes - par === -1 ? 4 : strokes - par === 0 ? 2 : 1;
+  function gainCanes(n) {
+    if (!isXmas()) return 0;
+    n = Math.max(0, Math.round(n || 0)); if (!n) return 0;
+    const before = xmasTier(); save.xmas.cc = (save.xmas.cc | 0) + n; const after = xmasTier();
+    if (after > before) { XPASS.filter(r => r.t > before && r.t <= after).forEach(r => toastQ.push({ a: { icon: '🎄', label: `CHRISTMAS PASS TIER ${r.t} · CLAIM IT IN AWARDS`, name: r.name, pay: 0 } })); nextToast(); }
+    persist(); try { renderLevel(); } catch (e) {}
+    return n;
+  }
+  function claimXmas(list) {
+    if (!isXmas()) return;
+    const got = list.filter(r => { if (save.xmas.got[r.t] || xmasTier() < r.t) return false; save.xmas.got[r.t] = 1; try { r.give(); } catch (e) {} return true; });
+    if (!got.length) return;
+    persist(); setTimeout(cloudSaveSoon, 0); try { sfx.buy(); } catch (e) {}
+    $('homeCoins').textContent = money(save.coins); renderLevel();
+    toastQ.push({ a: { icon: '🎄', label: got.length === 1 ? `CLAIMED · CHRISTMAS TIER ${got[0].t}` : 'CLAIMED ALL', name: got.length === 1 ? got[0].name : `${got.length} Christmas rewards`, pay: 0 } });
+    nextToast(); checkAwards();
+  }
+  function xpassHtml() {
+    if (!isXmas()) return '';
+    const cc = save.xmas.cc | 0, T = xmasTier(), maxed = T >= XPASS.length, into = maxed ? CANE_PER_TIER : cc - T * CANE_PER_TIER, pct = Math.round(into / CANE_PER_TIER * 100), ready = xpassReady().length;
+    const cards = XPASS.map(r => {
+      const got = !!save.xmas.got[r.t], can = !got && T >= r.t, nxt = !got && !can && r.t === T + 1;
+      const st = got ? 'got' : can ? 'ready' : nxt ? 'next' : 'locked';
+      const icon = got ? ico('check') : ICONS[r.ic] ? ico(r.ic) : r.ic === 'up' ? '⬆' : r.ic === 'cash' ? '$' : '★';
+      return `<div class="pn ${st}${r.big ? ' big' : ''}"><em>TIER ${r.t} · ${r.need}🍬</em><i>${icon}</i><b>${r.name}</b><small>${r.what}</small>
+        ${can ? `<button class="main sm" data-xclaim="${r.t}">Claim</button>` : got ? '<span class="pst">Claimed</span>' : `<span class="pst">${ico('lock')} ${r.need} 🍬</span>`}</div>`;
+    }).join('');
+    const dl = daysLeftTo(XMAS_END);
+    return `<div class="pass xpass"><div class="passHead"><div class="passBadge"><small>TIER</small><b>${T}</b></div>
+        <div class="passT"><small>🎄 CHRISTMAS PASS · ${dl ? `${dl} DAY${dl === 1 ? '' : 'S'} LEFT` : 'LAST DAY!'}</small><b>${maxed ? 'Pass complete!' : `Tier ${T} → ${T + 1}`}</b><span>🍬 ${cc} candy canes${maxed ? '' : ` · ${CANE_PER_TIER - into} to the next tier`}</span></div>
+        <button class="main sm passAll" data-xclaimall="1"${ready ? '' : ' disabled'}>${ready ? `Claim all (${ready})` : 'All claimed'}</button></div>
+      <div class="lvBar"><u style="width:${pct}%"></u><span>${maxed ? 'COMPLETE' : pct + '%'}</span></div>
+      <div class="xpFri">🍬 <b>Candy canes</b> every hole: bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15, plus a bonus for every round. They only last until Christmas Day, so claim your tiers before then!</div>
+      <div class="passTrack" data-ptrack="1">${cards}</div></div>`;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-xclaim],[data-xclaimall],[data-xopen]'); if (!b || b.disabled) return;
+    e.stopPropagation(); ensureAudio();
+    if (b.dataset.xopen) { sfx.click(); showHome(); setTab('awards'); return; }
+    claimXmas(b.dataset.xclaimall ? xpassReady() : XPASS.filter(r => r.t === +b.dataset.xclaim));
+    if (tab === 'awards') renderAwards();
+    if (tab === 'play') renderXmasCard();
+  }, true);
+  // the Play tab card: a teaser the week before, then the live event
+  function renderXmasCard() {
+    const box = document.getElementById('xmasCard'); if (!box) return;
+    if (xmasSoon()) {
+      const dl = daysLeftTo(XMAS_START);
+      box.innerHTML = `<div class="xmasCard soon"><div class="xmT">🎄 CHRISTMAS EVENT <span>starts ${dl === 1 ? 'tomorrow' : dl ? `in ${dl} days` : 'today'}</span></div>
+        <div class="xmS">Monday Dec 7 to Christmas Day: <b>3× XP</b> on everything, <b>candy canes 🍬</b> on every hole, a mini <b>Christmas Pass</b> and the limited-time <b>1st Christmas Stryker</b> badge.</div></div>`;
+      return;
+    }
+    if (!isXmas()) { box.innerHTML = ''; return; }
+    const T = xmasTier(), cc = save.xmas.cc | 0, maxed = T >= XPASS.length, into = maxed ? CANE_PER_TIER : cc - T * CANE_PER_TIER, ready = xpassReady().length, dl = daysLeftTo(XMAS_END);
+    box.innerHTML = `<div class="xmasCard"><div class="xmT">🎄 CHRISTMAS EVENT <span>${dl ? `${dl} day${dl === 1 ? '' : 's'} left` : 'last day!'}</span></div>
+      <div class="xmS"><b>3× XP</b> on every hole and round · 🍬 <b>${cc}</b> candy canes · Pass tier <b>${T}/${XPASS.length}</b></div>
+      <i class="xmBar"><u style="width:${Math.round(into / CANE_PER_TIER * 100)}%"></u></i>
+      <button class="main sm" data-xopen="1">${ready ? `🎁 Claim ${ready} reward${ready === 1 ? '' : 's'}` : 'Open the Christmas Pass ›'}</button></div>`;
+  }
+  // ---- Limited-time badges: only earnable inside their window; ones you didn't get disappear when it closes ----
+  const LIMITED = [
+    { id: 'xmas1st', icon: '🎄', name: '1st Christmas Stryker', how: 'Finish a round during the first Stryke Golf Christmas event', from: XMAS_START, to: XMAS_END, prog: () => [save.stats.xmasRounds | 0, 1], pay: 1000 },
+    { id: 'xmasPass', icon: '🍬', name: 'Candy Cane Collector', how: 'Reach the last tier of the Christmas Pass', from: XMAS_START, to: XMAS_END, prog: () => [xmasTier(), XPASS.length], pay: 2000 },
+    { id: 'xmasDay', icon: '🎅', name: 'Christmas Day Tee Time', how: 'Finish a round on Christmas Day', from: XMAS_DAY, to: XMAS_DAY, prog: () => [save.stats.xmasDayRounds | 0, 1], pay: 1500 },
+  ];
+  const limLive = b => { const d = evDay(); return d >= b.from && d <= b.to; };
+  const limSoon = b => { const d = evDay(); return d < b.from && (isXmas() || xmasSoon()); };
+  function checkLimited() {
+    let changed = false;
+    for (const b of LIMITED) {
+      if (save.awards[b.id] || !limLive(b)) continue;
+      const [h, n] = b.prog(); if (h < n) continue;
+      save.awards[b.id] = Date.now(); changed = true;
+      if (b.pay) { save.coins += b.pay; save.stats.earnedTotal += b.pay; }
+      toastQ.push({ a: { icon: b.icon, label: 'LIMITED-TIME BADGE', name: b.name, pay: b.pay } });
+    }
+    if (changed) { persist(); nextToast(); }
+  }
+  function limitedHtml() {
+    const show = LIMITED.filter(b => save.awards[b.id] || limLive(b) || limSoon(b)); if (!show.length) return '';
+    const rows = show.map(b => {
+      const done = !!save.awards[b.id], [h, n] = b.prog(), pct = Math.min(100, Math.round(Math.min(h, n) / n * 100)), live = limLive(b);
+      const when = done ? `Earned ${fmtDate(save.awards[b.id])} · yours forever` : live ? (b.to === evDay() ? 'Last day to earn it!' : `Gone after ${new Date(b.to + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${daysLeftTo(b.to)} day${daysLeftTo(b.to) === 1 ? '' : 's'} left`)
+        : `Opens ${new Date(b.from + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+      return `<div class="aw lim${done ? ' done' : ''}"><div class="ai">${done || live ? b.icon : ico('lock')}</div><div class="ab"><div class="an">${b.name} <span class="limTag">LIMITED</span></div><div class="ad">${b.how}</div>
+        <div class="ap"><i><b style="width:${done ? 100 : pct}%"></b></i><span>${done ? 'Done' : n > 1 ? `${Math.min(h, n)} / ${n}` : 'Not yet'}</span></div><div class="ar">${when}${b.pay ? ` · Reward: ${money(b.pay)}` : ''}</div></div></div>`;
+    }).join('');
+    return `<div class="sect" style="margin-top:16px">⏳ LIMITED-TIME BADGES</div><div class="awlist limList">${rows}</div>`;
+  }
+
   // ================= Skills & Mastery (Nov 20 2026) =================
   // Four skills that level up from how you actually play. Each skill has 10 mastery levels in 6 tiers
   // (Bronze, Silver, Gold, Platinum, Diamond, Master). Every mastery level pays cash, Gold (5) and Master (10) give a
   // permanent badge, and Master also gives a free club upgrade.
   const SKILLS = [
     // (Nov 23 2026) mastery is earned by doing the hard things well, not just by hitting a green or putting out (see mastShot)
-    { id: 'drive', name: 'Driving', ic: 'club', how: 'Long drives that find the fairway on par 4s and 5s: 230+ yds counts, 270+ and 300+ count much more.' },
+    { id: 'drive', name: 'Driving', ic: 'club', how: 'Long drives that find the fairway on par 4s and 5s: 220+ yds counts, 250+ and 275+ count much more.' },
     { id: 'appr', name: 'Approach', ic: 'target', how: 'Full shots from 45+ yds stuck close: inside 5 yds, 3 yds or 1.5 yds. Holing out counts big. Longer shots and shots from the rough or sand count more.' },
     { id: 'short', name: 'Short Game', ic: 'flag', how: 'Chips, pitches and bunker shots inside 45 yds left within 2 yds, or holed. Bunker shots count double.' },
     { id: 'putt', name: 'Putting', ic: 'ball', how: 'Putts holed from 2+ yds (tap-ins don\'t count; long ones count much more) and long lag putts left within a yard.' }];
@@ -5442,7 +5631,7 @@
     }
     const gain = S.dist - endD;   // yards the shot moved you toward the hole
     if (S.tee && hole.par >= 4) {
-      if (endLie === 'fairway') addMastery('drive', gain >= 300 ? 5 : gain >= 270 ? 3 : gain >= 230 ? 1 : 0);
+      if (endLie === 'fairway') addMastery('drive', gain >= 275 ? 5 : gain >= 250 ? 3 : gain >= 220 ? 1 : 0);   // (Dec 5 2026) matches the real-life club distances
       return;
     }
     if (S.lie === 'green' || S.lie === 'fringe' && S.dist < 15) return;
@@ -5475,7 +5664,7 @@
       return `<div class="eb${has ? '' : ' off'}"><span style="color:${MAST_TIER[L][1]}">${has ? ico(sk.ic) : ico('lock')}</span><b>${nm} ${sk.name}</b><small>Mastery</small></div>`; })).join('');
     const nRk = top + 1, nMs = SKILLS.reduce((a, sk) => a + (mastLv(save.mast[sk.id]) >= 5) + (mastLv(save.mast[sk.id]) >= 10), 0);
     return `<div class="gcard" style="margin-top:12px"><div class="sect" style="display:flex;justify-content:space-between">RANK &amp; MASTERY BADGES<span>${nRk + nMs} / ${RANK_TIERS.length + SKILLS.length * 2}</span></div>
-      <div class="ebGrid">${rk}${ms}</div><div class="gnote">Reach a Ranked tier once and its badge is yours forever, even if your RP drops. Mastery badges come from Skills &amp; Mastery in the Awards tab.</div></div>`;
+      <div class="ebGrid">${rk}${ms}${(() => { try { return LIMITED.filter(b => save.awards[b.id]).map(b => `<div class="eb"><span>${b.icon}</span><b>${b.name}</b><small>Limited</small></div>`).join(''); } catch (e) { return ''; } })()}</div><div class="gnote">Reach a Ranked tier once and its badge is yours forever, even if your RP drops. Mastery badges come from Skills &amp; Mastery in the Awards tab.</div></div>`;
   }
   function lvChipHtml() {
     const v = levelOf(save.xp), pct = v.max ? 100 : Math.round(v.into / v.need * 100), n = lvReady().length;
@@ -5485,7 +5674,8 @@
     const el = document.getElementById('homeLv'); if (!el) return;
     const v = levelOf(save.xp); el.innerHTML = lvChipHtml();
     el.setAttribute('role', 'button'); el.title = v.max ? `Level ${v.L} (max)` : `Level ${v.L} · ${v.into} / ${v.need} XP to level ${v.L + 1}`;
-    const at = document.querySelector('.tabs [data-tab="awards"]'); if (at) at.classList.toggle('hasDot', lvReady().length > 0);
+    let xr = 0; try { xr = xpassReady().length; } catch (e) {}
+    const at = document.querySelector('.tabs [data-tab="awards"]'); if (at) at.classList.toggle('hasDot', lvReady().length + xr > 0);
   }
   // ---- the Stryke Level Pass: a scrolling row of rewards; reached ones have a CLAIM button, plus Claim all ----
   function passHtml(where) {
@@ -5501,20 +5691,22 @@
         <div class="passT"><small>STRYKE LEVEL PASS</small><b>${v.max ? 'Max level!' : `Level ${v.L} → ${v.L + 1}`}</b><span>${v.max ? `${(save.xp | 0).toLocaleString()} XP` : `${v.into} / ${v.need} XP · ${v.need - v.into} to go`}</span></div>
         <button class="main sm passAll" data-claimall="1"${ready ? '' : ' disabled'}>${ready ? `Claim all (${ready})` : 'All claimed'}</button></div>
       <div class="lvBar"><u style="width:${where === 'pop' ? 0 : pct}%"></u><span>${v.max ? 'MAXED OUT' : pct + '%'}</span></div>
-      ${fri ? (xpWhy() === 'Friday' ? '<div class="xpFri">⚡ <b>2× XP FRIDAY</b>: every hole and round gives double XP today</div>'
+      ${fri ? (xmasOn() ? '<div class="xpFri">🎄 <b>3× XP · CHRISTMAS EVENT</b>: every hole and round gives triple XP until Christmas Day</div>' : xpWhy() === 'Friday' ? '<div class="xpFri">⚡ <b>2× XP FRIDAY</b>: every hole and round gives double XP today</div>'
         : `<div class="xpFri">🦃 <b>${xpMult()}× XP · ${xpWhy().toUpperCase()}</b>: every hole and round gives ${xpMult() === 5 ? '5×' : 'double'} XP today${isTgivDay() ? '' : ' (5× on Thanksgiving Day)'}</div>`)
         : '<div class="xpFri dim">⚡ Fridays are <b>2× XP</b> days</div>'}
       ${(save.upTokens | 0) ? `<div class="lvNext">You have <b>${save.upTokens} free upgrade${save.upTokens === 1 ? '' : 's'}</b>: use them on any club in the Clubs tab.</div>` : ''}
       <div class="passTrack" data-ptrack="1">${cards}</div></div>`;
   }
   function scrollPass(root) {
-    const tl = root && root.querySelector('[data-ptrack]'); if (!tl) return;
-    const nx = tl.querySelector('.pn.ready') || tl.querySelector('.pn.next') || tl.querySelector('.pn:not(.got)'); if (nx) tl.scrollLeft = Math.max(0, nx.offsetLeft - 16);
+    // (Dec 5 2026) every pass on the page (the Christmas Pass too), measured from the track itself
+    (root ? root.querySelectorAll('[data-ptrack]') : []).forEach(tl => {
+      const nx = tl.querySelector('.pn.ready') || tl.querySelector('.pn.next') || tl.querySelector('.pn:not(.got)');
+      if (nx) tl.scrollLeft = Math.max(0, nx.getBoundingClientRect().left - tl.getBoundingClientRect().left + tl.scrollLeft - 16); });
   }
   function showLevelPop() {
     const v = levelOf(save.xp), pct = v.max ? 100 : Math.round(v.into / v.need * 100);
     $('lvBody').innerHTML = passHtml('pop') + `<button class="ghost sm" data-gopass="1" style="width:100%;margin-top:10px">${ico('trophy')} Open in the Awards tab</button>
-      <div class="lvHow"><div class="lh2">HOW TO EARN XP${xpMult() === 5 ? ' · 5× TODAY' : xpMult() === 2 ? ' · DOUBLE TODAY' : ''}</div>
+      <div class="lvHow"><div class="lh2">HOW TO EARN XP${xpMult() === 5 ? ' · 5× TODAY' : xpMult() === 3 ? ' · 3× TODAY' : xpMult() === 2 ? ' · DOUBLE TODAY' : ''}</div>
         <div><span>Finish a hole (bogey or worse)</span><b>+5</b></div><div><span>Par</span><b>+10</b></div><div><span>Birdie</span><b>+25</b></div>
         <div><span>Eagle</span><b>+75</b></div><div><span>Albatross</span><b>+150</b></div><div><span>Hole in one</span><b>+250</b></div>
         <div><span>Finish a 9-hole round</span><b>+25</b></div><div><span>Finish an 18-hole round</span><b>+60</b></div><div><span>Mini golf hole (birdie 6)</span><b>+3</b></div></div>`;
@@ -5572,10 +5764,14 @@
     if (!course.mini && streak > (save.stats.bestStreak | 0)) save.stats.bestStreak = streak;
     const mo = momentumPct(streak), pay = base + (base && mo ? Math.max(1, Math.round(base * mo / 100)) : 0); earned[holeIdx] = pay;
     const xpGot = course.range ? 0 : gainXP(holeXP(strokes, hole.par, !!course.mini));
+    const ccGot = course.range || course.ctp ? 0 : gainCanes(caneForHole(strokes, hole.par, !!course.mini));
+    // (Dec 5 2026) every hole's score is remembered per hole, for the Flagged Holes (easiest / hardest) section in Stats
+    if (!course.mini && !course.range && !course.ctp && !(MP && MP.started) && !TEST) { const hi = course.holes.indexOf(hole);
+      if (hi >= 0) { const hs = st.hs || (st.hs = {}), k = course.id + '.' + hi, r = hs[k] || (hs[k] = [0, 0]); r[0]++; r[1] += d; } }
     if (!course.mini && !course.range && d <= -1 && hole.pinZone != null) { if (hole.pinZone === 2) save.stats.backPinBirdies = (save.stats.backPinBirdies | 0) + 1; else if (hole.pinZone === 0) save.stats.frontPinBirdies = (save.stats.frontPinBirdies | 0) + 1; }
     const mate = MP && MP.remote ? MP.remote : '';
     const moTxt = mo ? ` · Momentum +${mo}%` : hadMo ? ' · Momentum lost' : streak === MO_START - 1 ? ' · 1 more for Momentum' : '';
-    showBanner(term(strokes, hole.par), `${mate ? mate + ' · ' : ''}${strokes} stroke${strokes === 1 ? '' : 's'}${pay ? ` · +${money(pay)}` : ''}${xpGot ? ` · +${xpGot} XP${xpMult() > 1 ? ` (${xpMult()}×)` : ''}` : ''}${moTxt}`, 2.3);
+    showBanner(term(strokes, hole.par), `${mate ? mate + ' · ' : ''}${strokes} stroke${strokes === 1 ? '' : 's'}${pay ? ` · +${money(pay)}` : ''}${xpGot ? ` · +${xpGot} XP${xpMult() > 1 ? ` (${xpMult()}×)` : ''}` : ''}${ccGot ? ` · +${ccGot} 🍬` : ''}${moTxt}`, 2.3);
     if (d <= -1 || strokes === 1) burst(140);
     saveLive(); persist(); checkAwards();
     state = 'holeDone'; doneT = 2.4;
@@ -5745,16 +5941,7 @@
     }
     if (swingAnim) swingAnim.t += dt;
     if (pinPulled && pinT < 1) pinT = Math.min(1, pinT + dt / 1.1);
-    if (!pinPulled && lastPutt && (state === 'rolling' || state === 'sinking') && distToPin() < 6) {
-      pinPulled = true;
-      // lay the flag off to the side of the putt's line (never along it) so it can't land on or near the ball
-      let vx = ball.vx, vy = ball.vy, vl = Math.hypot(vx, vy);
-      if (vl < 1e-3) { vx = hole.pin.x - ball.x; vy = hole.pin.y - ball.y; vl = Math.hypot(vx, vy) || 1; }
-      vx /= vl; vy /= vl;
-      let sx = -vy, sy = vx;   // perpendicular to the putt
-      if ((hole.pin.x + sx - ball.x) ** 2 + (hole.pin.y + sy - ball.y) ** 2 < (hole.pin.x - sx - ball.x) ** 2 + (hole.pin.y - sy - ball.y) ** 2) { sx = -sx; sy = -sy; }
-      pinDir = { x: sx * 0.85 + vx * 0.15, y: sy * 0.85 + vy * 0.15 };   // a touch past the cup too, never back toward the golfer
-    }
+    // (Dec 5 2026) the flag stays exactly how you left it: in by default, and it's only pulled when you tap TAKE PIN OUT
     if (state === 'flying') { fly(dt); if (flight) trailPush(ball.x, flight.hgt + 0.1 + ballGround(), ball.y); }
     else if (state === 'rolling') roll(dt);
     else if (state === 'sinking') {
@@ -6213,7 +6400,7 @@
       if (zn.dataset.k !== zk) { zn.dataset.k = zk; zn.innerHTML = z ? `<i style="background:${z.dot}"></i>${z.name.toUpperCase()}` : ''; } }
     if (rg) {
       setText('hHole', `${rangeS.left}/${RANGE_BALLS}`); setText('hCourse', 'Driving Range');
-      setText('hHoleName', hole.pin.t ? `Target: ${hole.pin.t.d} yds · bucket pays ${money(rangePay(3, hole.pin.t.d))}` : 'Driving Range');
+      setText('hHoleName', hole.pin.t ? `Target: ${hole.pin.t.d} yds · bucket pays ${money(rangePay(3, hole.pin.t.d))} · ${money(Math.max(0, RANGE_AREA_CAP - (((rangeDay().byT || {})[hole.pin.t.d]) | 0)))} left here today` : 'Driving Range');
       setText('hPar', String(rangeS.hits)); setText('hStroke', rangeS.streak ? `🔥${rangeS.streak}` : '0'); setText('hTotal', money(rangeS.earned));
     } else {
       setText('hHole', `${holeIdx + 1}/${HOLES.length}`);
@@ -6324,7 +6511,8 @@
   }
   function renderCourse() {
     const c = course, open = isUnlocked(c), best = save.stats.bestBy[c.id], played = save.stats.roundsBy[c.id] || 0;
-    const holes = c.holes.map((h, i) => `<div><span class="hm" style="background-image:url('${holeThumb(c, i)}')"></span>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}</span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`).join('');
+    const cf = courseFlags(c);
+    const holes = c.holes.map((h, i) => `<div><span class="hm" style="background-image:url('${holeThumb(c, i)}')"></span>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}${cf && cf.hard === i ? ' <i class="hflag hard">🚩 HARDEST</i>' : cf && cf.easy === i ? ' <i class="hflag easy">⛳ EASIEST</i>' : ''}</span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`).join('');
     const bag = CLUBS.map(m => m.short).join(' · ');
     $('courseDetail').innerHTML = `<button class="back" data-cback="1">← All courses</button>
       <div class="cdname">${c.name}</div><div class="cddesc">${c.desc}</div>
@@ -6374,7 +6562,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.11.23a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -6918,7 +7106,27 @@
     catch (er) { note.textContent = 'Couldn\'t send. Check the Wi-Fi and try again.'; }
     fbSending = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.target && (e.target.id === 'fbMsg' || e.target.id === 'fbName')) e.stopPropagation(); }, true);
+  document.addEventListener('keydown', e => { if (e.target && (e.target.id === 'fbMsg' || e.target.id === 'fbName' || e.target.id === 'bugMsg')) e.stopPropagation(); }, true);
+  // (Dec 5 2026) Report a bug from the club picker: goes into the same feedback sheet as a "Bug", with where it happened added
+  const bugWhere = () => { try { return `${course ? fixName(course.name) : ''}${hole && !course.range ? ` · Hole ${(holeIdx | 0) + 1}` : ''}${hole && !course.range ? ` · Stroke ${strokes + 1}` : ''} · ${CLUBS[clubIdx] ? CLUBS[clubIdx].name : ''} · v${GAME_VER}`; } catch (e) { return 'v' + GAME_VER; } };
+  ['bugBtn', 'bugPill'].forEach(id => $(id).addEventListener('click', e => {
+    e.stopPropagation(); ensureAudio(); sfx.click(); closeSheet(); try { wheelOpen(false); } catch (er) {}
+    $('bugWhere').textContent = 'Sent to the creator with: ' + bugWhere(); $('bugNote').textContent = ''; $('bugOv').classList.remove('hidden');
+    setTimeout(() => { try { $('bugMsg').focus(); } catch (er) {} }, 60);
+  }));
+  $('bugNo').addEventListener('click', () => { sfx.click(); $('bugOv').classList.add('hidden'); });
+  let bugSending = false;
+  $('bugSend').addEventListener('click', async () => {
+    ensureAudio(); const msg = ($('bugMsg').value || '').trim(), note = $('bugNote');
+    if (msg.length < 3) { note.textContent = 'Tell us a little about the bug first.'; return; }
+    if (bugSending) return; bugSending = true; note.textContent = 'Sending…';
+    const body = new URLSearchParams({ [FB_ENTRY.type]: 'Bug', [FB_ENTRY.name]: (hasRealName(boardName()) ? boardName() : '').slice(0, 20),
+      [FB_ENTRY.msg]: `[${bugWhere()}] ${msg}`.slice(0, 1500), [FB_ENTRY.uid]: (meUser() && meUser().uid) || save.pid || '' });
+    try { await fetch(FB_FORM, { method: 'POST', mode: 'no-cors', body }); $('bugMsg').value = ''; note.textContent = 'Sent! Thanks for helping fix the game 🙌'; track('bug_report', {});
+      setTimeout(() => $('bugOv').classList.add('hidden'), 1300); }
+    catch (er) { note.textContent = 'Couldn\'t send. Check the Wi-Fi and try again.'; }
+    bugSending = false;
+  });
   const SUGGEST_HTML_FN = () => `<div class="sugCard" id="fbCard"><b>💡 Suggestions & feedback</b><div style="margin:2px 0 8px">Tell the creator what to add or fix. Put your game username in (optional): if your idea gets used in the game, you get the <b>Idea Maker</b> badge.</div>
       <div class="opts fbTypes">${['Suggestion', 'Feedback', 'Bug'].map(t => `<button data-fbt="${t}" class="${fbType === t ? 'on' : ''}">${t === 'Bug' ? 'Bug report' : t}</button>`).join('')}</div>
       <textarea id="fbMsg" class="fbIn" rows="3" maxlength="1500" placeholder="Your idea or feedback…"></textarea>
@@ -8254,7 +8462,7 @@
       const own = true;
       return `<button data-ballc="${c}" title="${n}" class="${c.toLowerCase() === String(L.color).toLowerCase() ? 'on' : ''}" style="background:${fin === 'metal' ? `radial-gradient(circle at 35% 30%,#fff3b0,${c} 55%,#8a6416)` : fin === 'pearl' ? `radial-gradient(circle at 35% 30%,#fff,${c} 60%,#d9cdb8)` : c}">${own ? '' : `<em>${pr >= 1000 ? '$' + pr / 1000 + 'k' : '$' + pr}</em>`}</button>`;
     }).join('');
-    const lines = BALL_LINES.map(([id, n, pr]) => `<button data-balll="${id}" class="${L.line === id ? 'on' : ''}">${n}${ownsBall('line', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
+    const lines = BALL_LINES.filter(([id]) => id !== 'candy' || TEST || save.ownedLook['ball-line:candy']).map(([id, n, pr]) => `<button data-balll="${id}" class="${L.line === id ? 'on' : ''}">${n}${ownsBall('line', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
     const cn = ballColOf(L)[0], ln = (BALL_LINES.find(x => x[0] === L.line) || BALL_LINES[0])[1];
     return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">GOLF BALL<span>${money(save.coins)}</span></div>
       <div class="ballpv"><canvas id="ballPv" width="320" height="320"></canvas><div><b>${cn}</b><span>${ln}</span>
@@ -8569,7 +8777,7 @@
         <p><b>Control</b> how slowly the needle moves. A slower needle is easier to time.</p>
         <p><b>Straight</b> how much a mistimed shot curves. Power clubs like the Titan Driver miss big; the Laser Driver misses small.</p>
         <p><b>Spin</b> high-loft and spin clubs land soft and stop; low clubs run out after landing.</p>
-        <p><b>Upgrades:</b> every club has three stats to upgrade, up to level 5 each: <b>Power</b> (+4% distance), <b>Accuracy</b> (+1.6% gold zone and misses 8% straighter) and <b>Control</b> (needle 12% slower). A stat can only go one level past the club's lowest stat, so you upgrade a bit of everything at a time.</p>
+        <p><b>Upgrades:</b> every club has three stats to upgrade, up to level 5 each: <b>Power</b> (+3% distance), <b>Accuracy</b> (+1.6% gold zone and misses 8% straighter) and <b>Control</b> (needle 12% slower). A stat can only go one level past the club's lowest stat, so you upgrade a bit of everything at a time.</p>
         <p><b>Club colours</b> are in the Clubs tab too: buy a colour once and paint any club with it.</p>
         <table class="cg"><tr><th>SLOT</th><th>MODELS (STOCK YDS)</th></tr>${guide}</table>
       </div>
@@ -8601,7 +8809,7 @@
   }
 
   function renderCourses() {
-    renderCtpCard(); renderRangeCard();
+    renderCtpCard(); renderRangeCard(); try { renderXmasCard(); } catch (e) {}
     $('courseList').innerHTML = COURSES.map(c => {
       const open = isUnlocked(c), best = save.stats.bestBy[c.id], played = save.stats.roundsBy[c.id] || 0;
       // compact cards (the full description is on the course page), so more of the course behind them shows
@@ -8609,7 +8817,7 @@
       const rec = !open ? `${ico('lock')} ${UNLOCK_BAR[c.id] != null ? `Shoot ${fmtRel(UNLOCK_BAR[c.id])} at ${courseById(c.unlock).name}` : `Beat ${courseById(c.unlock).name}`}` : best == null ? 'Not played yet' : `Best ${c.par + best}(${fmtRel(best)}) · ${played} played`;
       return `<div class="course mini-c${c.id === course.id ? ' sel' : ''}${open ? '' : ' locked'}" data-pick="${c.id}">
         <div class="thumb" style="background-image:url('${courseThumb(c)}');${open ? '' : 'filter:grayscale(.8) brightness(.6)'}"></div>
-        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta}</div><div class="cm rec">${rec}</div></div>
+        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta} · <span class="rec">${rec}</span></div></div>
         <div class="go">${open ? '›' : ico('lock')}</div></div>`;
     }).join('');
   }
@@ -8794,7 +9002,7 @@
       const have = list.filter(a => hasAward(a.id)).length;
       return `<details class="awgrp" data-awg="${k}"${awOpen[k] ? ' open' : ''}><summary>${ico(ic)}<b>${name}</b><span>${have} / ${list.length}</span></summary><div class="awlist">${list.map(card).join('')}</div></details>`;
     }).join('');
-    $('awardsBody').innerHTML = passHtml('awards') + masteryHtml() + `<div class="sect" style="display:flex;justify-content:space-between;margin-top:16px">ACHIEVEMENTS<span>${got} / ${AWARDS.length}</span></div>
+    $('awardsBody').innerHTML = xpassHtml() + (isXmas() ? '<div style="height:12px"></div>' : '') + passHtml('awards') + limitedHtml() + masteryHtml() + `<div class="sect" style="display:flex;justify-content:space-between;margin-top:16px">ACHIEVEMENTS<span>${got} / ${AWARDS.length}</span></div>
       <div class="awbar"><b style="width:${Math.round(got / AWARDS.length * 100)}%"></b></div>${secs}`;
     $('awardsBody').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { awOpen[d.dataset.awg] = d.open; }));
     requestAnimationFrame(() => scrollPass($('awardsBody')));
@@ -8857,6 +9065,132 @@
     box.innerHTML = hcpBoard.length ? hcpBoard.map((r, i) => `<div${r.uid === me ? ' style="color:var(--gold-l)"' : ''}><span>${i + 1}. ${pName(r.uid, r.name)}${r.hr ? ` <small style="opacity:.7">· HR ${esc(r.hr)}</small>` : ''}</span><b>${fmtHcp(r.idx)}</b></div>`).join('')
       : '<div><span>No handicaps yet. Finish 3 full 9 or 18-hole rounds to get one.</span><b></b></div>';
   }
+  // ================= (Dec 5 2026) Power Rankings: one score from your most important stats, vs the average Stryker =================
+  // Scoring vs par (per 18 holes), birdie rate, par-or-better rate, putts per hole, perfect strikes and driving distance are each
+  // compared with the average of every ranked golfer. The weighted total becomes a 0–1000 score (500 = the average Stryker),
+  // and your weakest stat (the one costing the most points) gets a tip on how to raise it.
+  const POW_MIN_HOLES = 27;
+  const POW_STATS = [
+    // key, label, weight, spread (one "unit" of better/worse), lower is better?, format
+    ['sc', 'Scoring vs par (per 18)', 0.35, 6, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
+    ['pob', 'Par or better', 0.15, 0.15, false, v => Math.round(v * 100) + '%'],
+    ['bir', 'Birdie rate', 0.15, 0.1, false, v => Math.round(v * 100) + '%'],
+    ['pu', 'Putts per hole', 0.15, 0.3, true, v => v.toFixed(2)],
+    ['pf', 'Perfect strikes', 0.1, 0.12, false, v => Math.round(v * 100) + '%'],
+    ['dr', 'Driving distance', 0.1, 20, false, v => Math.round(v) + ' yds']];
+  // used until the online board has loaded (and offline): a typical Stryke golfer
+  const POW_AVG0 = { sc: 9, pob: 0.55, bir: 0.12, pu: 1.85, pf: 0.3, dr: 225 };
+  const POW_TIPS = {
+    sc: (m, a) => `You average ${m} vs par per 18 holes; the average Stryker is ${a}. This is worth the most points: aim for the middle of greens, take your medicine after a bad shot and kill the double bogeys.`,
+    pob: (m, a) => `You make par or better on ${m} of holes (average Stryker: ${a}). Cut the blow-up holes: hit a 3 wood or hybrid off the tee when water or out of bounds is close, and lay up instead of forcing it.`,
+    bir: (m, a) => `Your birdie rate is ${m} vs ${a} for the average Stryker. Hit more fairways so you're attacking pins with wedges and short irons, and be aggressive on the short par 4s and par 5s.`,
+    pu: (m, a) => `You take ${m} putts per hole; the average Stryker takes ${a}. Read the slope on the green map, lag long putts to inside 3 feet and you'll save a shot or two a round.`,
+    pf: (m, a) => `${m} of your swings are perfect strikes (average Stryker: ${a}). Let go inside the gold zone: slow down, or upgrade Control and Accuracy on your clubs to widen it.`,
+    dr: (m, a) => `Your drives average ${m} vs ${a} for the average Stryker. Upgrade Power on your driver, try a longer driver model, and hit it off the tee box (the driver loses 20% off the deck).` };
+  const POW_TIERS = [[800, 'Elite Stryker', '#ff6b7d'], [650, 'Contender', '#7cc7ff'], [540, 'Above average', '#F2C14E'], [460, 'Average Stryker', '#c9cdd3'], [350, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
+  const powTier = sc => POW_TIERS.find(t => sc >= t[0]);
+  function myPowerStats() {
+    const st = save.stats, h = st.holes | 0, r = st.rounds | 0, R = v => Math.round(v * 1000) / 1000;
+    if (h < 1) return null;
+    return { r, h, sc: st.parTotal ? R((st.strokesTotal - st.parTotal) / st.parTotal * 72) : 0,
+      bir: R(Math.min(1, ((st.birdies | 0) + (st.eagles | 0) + (st.aces | 0)) / h)), pob: R(Math.min(1, ((st.pars | 0) + (st.birdies | 0) + (st.eagles | 0) + (st.aces | 0)) / h)),
+      dr: (st.drives | 0) >= 5 ? Math.round(st.driveSum / st.drives) : null, pf: st.shots ? R(Math.min(1, st.perfects / st.shots)) : 0,
+      pu: (st.puttsMade | 0) >= 10 ? R(Math.min(5.9, Math.max(0.5, st.putts / st.puttsMade))) : null };
+  }
+  function powerAvg(rows) {
+    const a = {}; POW_STATS.forEach(([k]) => { const v = rows.map(r => r[k]).filter(x => typeof x === 'number'); a[k] = v.length >= 3 ? v.reduce((s, x) => s + x, 0) / v.length : POW_AVG0[k]; });
+    return a;
+  }
+  function powerScore(p, avg) {
+    if (!p) return null;
+    let tot = 0; const parts = POW_STATS.map(([k, , w, sp, low]) => {
+      const v = p[k]; if (typeof v !== 'number') return { k, d: 0, w, none: true };
+      const d = clamp((low ? avg[k] - v : v - avg[k]) / sp, -1.5, 1.5); tot += w * d; return { k, d, w };
+    });
+    return { score: Math.round(clamp(500 + 400 * tot, 0, 1000)), parts };
+  }
+  let powBoard = null, powAt = 0, powLoading = false;
+  async function loadPower(force) {
+    if (!ONLINE || TEST || !fbDb) return null;
+    if (powBoard && !force && Date.now() - powAt < 600e3) return powBoard;
+    if (powLoading) return powBoard; powLoading = true;
+    try {
+      await loadBanList();
+      const snap = await fbDb.collection('power').orderBy('at', 'desc').limit(300).get();
+      powBoard = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && (r.at || 0) >= SEASON_START && hasRealName(r.name) && (r.h | 0) >= POW_MIN_HOLES);
+      powAt = Date.now();
+    } catch (e) { powBoard = powBoard || null; }
+    powLoading = false; return powBoard;
+  }
+  function powerSync() {
+    try {
+      if (TEST || !ONLINE || !fbDb || banned() || needsName()) return;
+      const u = meUser(), p = myPowerStats(); if (!u || !p || p.h < POW_MIN_HOLES) return;
+      const key = JSON.stringify([u.uid, boardName(), p]); if (save.powKey === key) return;
+      fbDb.collection('power').doc(u.uid).set(Object.assign({ name: boardName(), uid: u.uid, at: Date.now(), t: serverTime() }, p))
+        .then(() => { save.powKey = key; persist(); if (powBoard) { powBoard = powBoard.filter(r => r.uid !== u.uid).concat([Object.assign({ name: boardName(), uid: u.uid, at: Date.now() }, p)]); } if (tab === 'stats') renderPower(); }).catch(() => {});
+    } catch (e) {}
+  }
+  let powShowAll = false;
+  function renderPower() {
+    const box = document.getElementById('powerBox'); if (!box) return;
+    if (TEST) { box.innerHTML = ''; return; }
+    const rows = powBoard || [], avg = powerAvg(rows), me = myPowerStats(), uid = meUser() && meUser().uid;
+    const mine = me && me.h >= POW_MIN_HOLES ? powerScore(me, avg) : null;
+    let card;
+    if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Play ${Math.max(0, POW_MIN_HOLES - ((me && me.h) | 0))} more holes to get your Power Score.</span></div></div>`;
+    else {
+      const t = powTier(mine.score), worst = mine.parts.filter(x => !x.none).sort((a, b) => a.w * a.d - b.w * b.d)[0], best = mine.parts.filter(x => !x.none).sort((a, b) => b.w * b.d - a.w * a.d)[0];
+      const S = k => POW_STATS.find(x => x[0] === k), f = k => S(k)[5];
+      const tip = worst && worst.d < -0.05 ? POW_TIPS[worst.k](f(worst.k)(me[worst.k]), f(worst.k)(avg[worst.k]))
+        : 'You\'re at or above the average Stryker in every stat. To climb higher, keep turning pars into birdies: your scoring vs par is worth the most.';
+      const cmp = POW_STATS.map(([k, label, w, sp, low, fm]) => { const v = me[k], has = typeof v === 'number', d = has ? (low ? avg[k] - v : v - avg[k]) : 0;
+        return `<div class="powRow"><span>${label}<small>${Math.round(w * 100)}%</small></span><b class="${!has ? '' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${has ? fm(v) : '—'}</b><em>${fm(avg[k])}</em></div>`; }).join('');
+      const myRank = rows.length ? rows.map(r => ({ uid: r.uid, sc: powerScore(r, avg).score })).sort((a, b) => b.sc - a.sc).findIndex(r => r.uid === uid) + 1 : 0;
+      card = `<div class="powMe"><div class="powScore" style="border-color:${t[2]}"><b>${mine.score}</b><small>POWER</small></div>
+        <div class="powT"><b style="color:${t[2]}">${t[1]}</b><span>${myRank ? `#${myRank} of ${rows.length} ranked golfers` : 'Your score vs the average Stryker (500)'}${best && best.d > 0.05 ? ` · Best at: ${S(best.k)[1].toLowerCase()}` : ''}</span></div></div>
+        <div class="powTip"><b>How to raise it:</b> ${tip}</div>
+        <div class="powCmp"><div class="powRow powHd"><span>STAT · WEIGHT</span><b>YOU</b><em>AVG STRYKER</em></div>${cmp}</div>`;
+    }
+    let board = '';
+    if (!ONLINE) board = '<div class="gnote">The global Power Rankings need the internet.</div>';
+    else if (!powBoard) board = '<div class="gnote">Loading the global Power Rankings…</div>';
+    else if (!rows.length) board = '<div class="gnote">No ranked golfers yet. Play 27 holes with a leaderboard name to be the first!</div>';
+    else {
+      const ranked = rows.map(r => Object.assign({}, r, { ps: powerScore(r, avg).score })).sort((a, b) => b.ps - a.ps), shown = ranked.slice(0, powShowAll ? 100 : 15);
+      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${shown.map((r, i) => { const t = powTier(r.ps);
+        return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.h} holes · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps}</b></td></tr>`; }).join('')}</table>`
+        + (ranked.length > 15 && !powShowAll ? `<button class="ghost sm" data-powall="1" style="display:block;margin:8px auto 0">Show top 100</button>` : '');
+    }
+    box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS · GLOBAL<span style="letter-spacing:.06em">500 = average Stryker</span></div>${card}${board}
+      <div class="gnote">Your Power Score compares your career stats with the average of every ranked golfer: scoring vs par counts most (35%), then par-or-better, birdies and putting (15% each), perfect strikes and driving (10% each). Ranked after ${POW_MIN_HOLES} holes; it updates after every round.</div>`;
+    if (!powBoard && ONLINE && !powLoading) loadPower().then(b => { if (b && tab === 'stats') renderPower(); });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powall]'); if (!b) return; e.stopPropagation(); powShowAll = true; renderPower(); }, true);
+  // ================= (Dec 5 2026) Flagged holes: the easiest and hardest holes =================
+  // Each hole gets a design rating (length for its par, water, sand, fairway and green size). Once you've played a hole,
+  // your own average there counts more and more (2+ plays and it mostly decides), so the flags fit how YOU play.
+  function holeRating(h) {
+    const L = h.par === 3 ? (h.yds - 140) / 60 : h.par === 4 ? (h.yds - 380) / 70 : (h.yds - 500) / 80;
+    const fw = h.fairways && h.fairways.length ? Math.min(...h.fairways.map(f => f.w)) : 36;
+    const g = h.green ? Math.sqrt(h.green.rx * h.green.ry) : 14;
+    return L + (h.water || []).length * 0.35 + (h.bunkers || []).length * 0.07 + (h.par === 3 ? 0 : (38 - fw) / 30) + (14 - g) / 12;
+  }
+  function holeEst(c, i) {
+    const h = c.holes[i], prior = 0.25 + holeRating(h) * 0.4, r = ((save.stats.hs || {})[c.id + '.' + i]) || [0, 0];
+    return { c, i, h, n: r[0], avg: r[0] ? r[1] / r[0] : null, est: (r[1] + 2 * prior) / (r[0] + 2) };
+  }
+  const courseFlags = c => { if (!c || c.mini || c.range || c.ctp || c.holes.length < 3) return null; const all = c.holes.map((h, i) => holeEst(c, i)).sort((a, b) => a.est - b.est); return { easy: all[0].i, hard: all[all.length - 1].i }; };
+  function flaggedHtml() {
+    const all = COURSES.filter(c => isUnlocked(c)).flatMap(c => c.holes.map((h, i) => holeEst(c, i))).sort((a, b) => a.est - b.est);
+    if (all.length < 6) return '';
+    const row = (x, hard) => `<div class="fh ${hard ? 'hard' : 'easy'}"><span class="fl">${hard ? '🚩' : '⛳'}</span><span class="ft"><b>${esc(x.c.name)} #${x.i + 1}</b> <small>${esc(x.h.name || '')} · Par ${x.h.par} · ${x.h.yds} yds</small></span>
+      <em>${x.n >= 1 ? `${x.avg > 0 ? '+' : ''}${x.avg.toFixed(1)} avg · ${x.n} play${x.n === 1 ? '' : 's'}` : 'not played yet'}</em></div>`;
+    const hard = all.slice(-3).reverse(), easy = all.slice(0, 3);
+    return `<div class="sect">🚩 FLAGGED HOLES</div><div class="fhBox"><div class="fhH">HARDEST · where you drop the most shots</div>${hard.map(x => row(x, true)).join('')}
+      <div class="fhH">EASIEST · your best birdie chances</div>${easy.map(x => row(x, false)).join('')}
+      <div class="gnote">From how each hole is built, then more and more from your own scores as you play it (your average vs par on that hole).</div></div>`;
+  }
   function renderStats() {
     const s = save.stats;
     if (TEST) { $('statTiles').innerHTML = '<div class="empty" style="grid-column:1/-1">Test account: stats, scores and handicap aren\'t recorded.</div>'; $('bestRows').innerHTML = ''; return; }
@@ -8873,6 +9207,9 @@
       const b = s.bestBy[c.id];
       return `<div><span>${c.name}</span><b>${b == null ? (isUnlocked(c) ? 'Not played' : 'Locked') : `${c.par + b}(${fmtRel(b)})`}</b></div>`;
     }).join('');
+    try { $('flagHoles').innerHTML = flaggedHtml(); } catch (e) { $('flagHoles').innerHTML = ''; }
+    try { renderPower(); } catch (e) {}
+    setTimeout(() => { try { powerSync(); } catch (e) {} }, 800);
   }
   $('resetBtn').addEventListener('click', () => {
     if (!confirm('Reset ALL money, upgrades and stats? This cannot be undone.')) return;
@@ -9028,16 +9365,20 @@
     if (shortCut) lines += `<div><span style="opacity:.8">Ended before 9 holes: no pay for these holes</span><span></span></div>`;
     lines += `<div class="sum"><span>Earned</span><span>+${money(total)}</span></div>`;
     { const rx = roundCut || course.ctp || course.range ? 0 : course.mini ? 15 : HOLES.length >= 18 ? 60 : 25;
-      if (rx) { const g = gainXP(rx); lines = lines.replace('<div class="sum">', `<div><span>Round XP bonus${xpMult() > 1 ? ` (${xpMult()}× ${xpWhy()})` : ''}</span><span>+${g} XP</span></div><div class="sum">`); } }
+      if (rx) { const g = gainXP(rx); lines = lines.replace('<div class="sum">', `<div><span>Round XP bonus${xpMult() > 1 ? ` (${xpMult()}× ${xpWhy()})` : ''}</span><span>+${g} XP</span></div><div class="sum">`); }
+      const rc = roundCut || course.ctp || course.range ? 0 : gainCanes(course.mini ? 3 : HOLES.length >= 18 ? 12 : HOLES.length >= 9 ? 6 : 4);
+      if (rc) lines = lines.replace('<div class="sum">', `<div><span>🍬 Round candy cane bonus</span><span>+${rc} · ${save.xmas.cc | 0} total</span></div><div class="sum">`); }
     $('earnBox').innerHTML = lines;
 
     const wasLocked = COURSES.filter(c => !isUnlocked(c)).map(c => c.id);
     save.coins += total; s.earnedTotal += total;
     if (!course.mini && !roundCut) { s.rounds++; s.strokesTotal += ts; s.parTotal += tp; if (rel < 0) s.underPar++;
       if (HOLES.length === 18 && HOLES.every((h, i) => scores[i] != null && scores[i] <= h.par)) s.bogeyFree = (s.bogeyFree | 0) + 1;
-      if (!course.ctp && !course.range && !(MP && MP.started) && !TEST) hcpPost(HOLES, scores); }
+      if (!course.ctp && !course.range && !(MP && MP.started) && !TEST) hcpPost(HOLES, scores);
+      setTimeout(() => { try { powerSync(); } catch (e) {} }, 2500); }   // (Dec 5 2026) Power Rankings
     if (!roundCut && !cupGuest) s.roundsBy[course.id] = (s.roundsBy[course.id] || 0) + 1;
-    if (!course.mini && !roundCut) { try { if (isTgivDay()) s.tgivRounds = (s.tgivRounds | 0) + 1; } catch (e) {} }   // (Nov 23 2026) Thanksgiving achievement   // a cup round on a locked course doesn't unlock it
+    if (!course.mini && !roundCut) { try { if (isTgivDay()) s.tgivRounds = (s.tgivRounds | 0) + 1; } catch (e) {} }
+    if (!roundCut && !course.ctp && !course.range && isXmas()) { s.xmasRounds = (s.xmasRounds | 0) + 1; if (evDay() === XMAS_DAY) s.xmasDayRounds = (s.xmasDayRounds | 0) + 1; }   // (Dec 5 2026) Christmas badges   // (Nov 23 2026) Thanksgiving achievement   // a cup round on a locked course doesn't unlock it
     let mastersLine = '';
     if (course.id === MASTERS_CID && !roundCut && HOLES.length >= course.holes.length && rel <= MASTERS_REL && !unlocked('masters')) {
       save.unlocks.masters = true; OUTFIT_PARTS.forEach(k => { const p = LOOK_PRESETS.find(x => x.lock === 'masters'); if (p.look[k]) grantC(k, p.look[k]); });
@@ -9209,8 +9550,9 @@
     let got = 0;
     if (ring) {
       const mult = (1 + 0.1 * Math.min(5, S.streak)) * (1 + RANGE_REUSE_PCT * (S.reuse || 0)), pay = Math.round(rangePay(ring, t.d) * mult);
-      got = Math.max(0, Math.min(pay, RANGE_DAY_CAP - day.earned)); if (got < pay) S.capped = true;
-      if (got) { save.coins += got; save.stats.earnedTotal += got; day.earned += got; S.earned += got; }
+      const byT = day.byT || (day.byT = {}), areaLeft = Math.max(0, RANGE_AREA_CAP - (byT[t.d] | 0));
+      got = Math.max(0, Math.min(pay, RANGE_DAY_CAP - day.earned, areaLeft)); if (got < pay) { if (areaLeft < pay && RANGE_DAY_CAP - day.earned >= pay) S.areaCapped = t.d; else S.capped = true; }
+      if (got) { save.coins += got; save.stats.earnedTotal += got; day.earned += got; S.earned += got; byT[t.d] = (byT[t.d] | 0) + got; }
       S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); S.hits++;
       if (ring === 3) { S.holed++; day.holed++; }
     } else S.streak = 0;
@@ -9224,7 +9566,7 @@
     else if (ring === 3) { showBanner('IN THE BUCKET!', `${t.d} yd target · ${shotD} yds${got ? ` · +${money(got)}` : ''}${streakTxt}`, 2.2); burst(170); sfx.cash(true); }
     else if (ring) { showRating(`${lbl}${streakTxt}`, col); sfx.cash(false); if (S.streak >= 3) burst(40); }
     else showRating(t ? `${shotD} YDS · ${Math.round(dist)} YDS FROM THE ${t.d}` : `${shotD} YDS`, '#ffffff');
-    if (ring) rangeFx.push({ x: ball.x, y: ball.y, z: terrainH(hole, ball.x, ball.y) + 1.2, text: got ? `+${money(got)}` : 'Daily range cap reached', col, t0: performance.now(), big: ring === 3 });
+    if (ring) rangeFx.push({ x: ball.x, y: ball.y, z: terrainH(hole, ball.x, ball.y) + 1.2, text: got ? `+${money(got)}` : day.earned >= RANGE_DAY_CAP ? 'Daily range cap reached' : `${t.d} yd target maxed (${money(RANGE_AREA_CAP)} a day)`, col, t0: performance.now(), big: ring === 3 });
     persist();
     state = 'rangeWait'; rangeT = ring === 3 ? 2.3 : pen ? 0.2 : 1.6;
   }
@@ -9258,7 +9600,8 @@
       + (S.longest ? `<div><span>Longest drive</span><span>${S.longest} yds</span></div>` : '')
       + `<div><span>Bucket</span><span>${S.reuse ? `reused ${S.reuse}/${RANGE_REUSE_MAX} (+${Math.round(S.reuse * RANGE_REUSE_PCT * 100)}%)` : 'fresh'}</span></div>`
       + `<div class="sum"><span>Range money today</span><span>${money(day.earned)} / ${money(RANGE_DAY_CAP)}</span></div>`
-      + (S.capped ? '<div style="color:#f3d7a8;font-size:12px;margin-top:6px">You hit today\'s range limit: the range pays again tomorrow (rounds still pay as usual).</div>' : '');
+      + (S.capped ? '<div style="color:#f3d7a8;font-size:12px;margin-top:6px">You hit today\'s range limit: the range pays again tomorrow (rounds still pay as usual).</div>'
+        : S.areaCapped ? `<div style="color:#f3d7a8;font-size:12px;margin-top:6px">One target area pays at most ${money(RANGE_AREA_CAP)} a day: switch targets to keep earning.</div>` : '');
     if (S.holed) { burst(120); sfx.perfect(); }
     $('rangeEnd').classList.remove('hidden');
     rangeS = null;
@@ -9273,7 +9616,7 @@
       <div class="sect">DRIVING RANGE <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.earned)} / ${money(RANGE_DAY_CAP)} today</span></div>
       <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(RANGE, 0)}')"></div>
         <div class="rtx">${RANGE_BALLS} balls · 8 targets from 50 to 270 yds. Drop one in a bucket for up to <b>${money(top)}</b>.<br>
-          ${d.earned >= RANGE_DAY_CAP ? 'Today\'s range money is maxed out: buckets are still free for practice.' : 'Free to play · earn up to ' + money(RANGE_DAY_CAP) + ' a day.'} ${d.holed || 0} in the bucket all-time.</div>
+          ${d.earned >= RANGE_DAY_CAP ? 'Today\'s range money is maxed out: buckets are still free for practice.' : 'Free to play · earn up to ' + money(RANGE_DAY_CAP) + ' a day, max ' + money(RANGE_AREA_CAP) + ' from any one target.'} ${d.holed || 0} in the bucket all-time.</div>
         <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;
   }
   function rangeMiniHtml() {
@@ -10204,7 +10547,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.11.20a', NEWS_NUM = '4.4';
+  const NEWS_VER = '2026.12.05a', NEWS_NUM = '4.5';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -10247,7 +10590,21 @@
   // (Nov 4 2026) Update 3.1
   // (Nov 13 2026) Update 4.1
   // (Nov 20 2026) Update 4.4
+  // (Dec 5 2026) Update 4.5
   const NEWS = [
+    ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>3× XP</b> on every hole and round, and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
+    ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
+    ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
+    ['chart', '<b>⚡ Power Rankings</b> (Stats tab): one global score from your most important stats vs the average Stryker, with a tip on exactly what to work on.'],
+    ['flag', '<b>🚩 Flagged holes</b> (Stats tab): your hardest and easiest holes, and each course page flags its hardest and easiest hole.'],
+    ['flag', '<b>The flag stays in</b> unless you take it out: it isn\'t pulled for you on putts any more.'],
+    ['club', '<b>Real-life club balance:</b> the free clubs hit average-golfer distances, Power upgrades are +3% a level and maxed-out clubs top out like a strong amateur.'],
+    ['flag', '<b>Harder holes:</b> Ott Fields is longer and tighter, and Stryke Links Crimson #2 is no longer a free eagle (longer, creek in front of a smaller green).'],
+    ['target', '<b>Driving Range:</b> each target pays at most $300 a day, so switch targets to keep earning.'],
+    ['shield', '<b>🐞 Report a bug</b> right from a round: tap REPORT BUG under your club.'],
+    ['star', '<b>Shorter course list:</b> the course rows are flatter, so there\'s less scrolling.'],
+  ];
+  const NEWS_44 = [
     ['trophy', '<b>The Stryke Level Pass</b> is at the top of the Awards tab. Rewards come every few levels now (not every level), and you <b>claim</b> each one (or hit Claim all): cash, free club upgrades, ball lines, club colours, designer outfits, free clubs and two new tour bags.'],
     ['star', '<b>⚡ 2× XP Fridays!</b> Every hole and round gives double XP on Fridays.'],
     ['star', '<b>New XP scale:</b> finish a hole 5 · par 10 · birdie 25 · eagle 75 · albatross 150 · hole in one 250.'],
@@ -10361,7 +10718,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['4.4', 'Nov 20, 2026', NEWS.map(n => n[1])],
+    ['4.5', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
     ['4.2', 'Nov 16, 2026', NEWS_42.map(n => n[1])],
     ['4.1', 'Nov 13, 2026', NEWS_41.map(n => n[1])],

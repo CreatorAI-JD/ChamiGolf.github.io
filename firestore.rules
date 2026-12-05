@@ -135,6 +135,23 @@ service cloud.firestore {
       allow delete: if isMe(uid) || isAdmin();
     }
 
+    // (Dec 5 2026) Power Rankings: one row per golfer with their career stat line; the game scores everyone against the average.
+    match /power/{uid} {
+      allow read: if true;
+      allow create, update: if isMe(uid) && notBanned()
+        && request.resource.data.keys().hasOnly(['name', 'uid', 'r', 'h', 'sc', 'bir', 'pob', 'dr', 'pf', 'pu', 'at', 't'])
+        && request.resource.data.uid == uid && okName(request.resource.data.name)
+        && request.resource.data.r is int && request.resource.data.r >= 0 && request.resource.data.h is int && request.resource.data.h >= 0
+        && request.resource.data.sc is number && request.resource.data.sc > -72 && request.resource.data.sc < 300
+        && request.resource.data.bir is number && request.resource.data.bir >= 0 && request.resource.data.bir <= 1
+        && request.resource.data.pob is number && request.resource.data.pob >= 0 && request.resource.data.pob <= 1
+        && request.resource.data.pf is number && request.resource.data.pf >= 0 && request.resource.data.pf <= 1
+        && (request.resource.data.dr == null || (request.resource.data.dr is number && request.resource.data.dr >= 0 && request.resource.data.dr < 450))
+        && (request.resource.data.pu == null || (request.resource.data.pu is number && request.resource.data.pu >= 0.5 && request.resource.data.pu < 6))
+        && recent(request.resource.data.at) && request.resource.data.t == request.time;
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
     // Daily Closest to the Pin: one row per golfer per day (their closest shot, in yards).
     function okShot(uid, day) {
       let d = request.resource.data;
