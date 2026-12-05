@@ -2718,12 +2718,30 @@
     const area = sp.pts.map(P), tee = P(sp.tee), pin = P(sp.cup);
     const walls = area.map((a, i) => ({ a, b: area[(i + 1) % area.length], th: 0 }))
       .concat((sp.walls || []).map(([ax, ay, bx, by]) => ({ a: P([ax, ay]), b: P([bx, by]), th: 0.18 })));
-    // castles: [x0, x1, y, gate centre x, gate width]: stone walls either side of a gate whose portcullis drops shut now and then
+    // castles: [x0, x1, y, gate centre x, gate width]: stone walls either side of a gate whose portcullis drops shut now and then.
+    // (Dec 5 2026) they sit up on a little platform (a ramp up, a flat top, a ramp down) and the towers are solid
+    const rampsX = [], castlePosts = [];
     const castles = (sp.castles || []).map(([xa, xb, y, gx, gw], i) => {
-      const l = { a: P([xa, y]), b: P([gx - gw / 2, y]), th: 0.3, castle: true }, r = { a: P([gx + gw / 2, y]), b: P([xb, y]), th: 0.3, castle: true };
+      const l = { a: P([xa, y]), b: P([gx - gw / 2, y]), th: 0.36, castle: true }, r = { a: P([gx + gw / 2, y]), b: P([xb, y]), th: 0.36, castle: true };
       walls.push(l, r);
+      const dirY = sp.castleDir && sp.castleDir[i] === -1 ? -1 : 1;
+      rampsX.push([y - 2.8 * dirY, y - 1.4 * dirY, 0.28 * dirY], [y + 1.4 * dirY, y + 2.8 * dirY, -0.28 * dirY]);
+      castlePosts.push(Object.assign(P([gx - gw / 2 - 0.36, y]), { r: 0.42, hide: true }), Object.assign(P([gx + gw / 2 + 0.36, y]), { r: 0.42, hide: true }));
       return { l, r, gate: { a: P([gx - gw / 2, y]), b: P([gx + gw / 2, y]), th: 0.12, ph: i * 1.3 + 0.4, open: 2.4, shut: 1.2 } };
     });
+    // bridges: [[points…], width]: a curved boardwalk across water with rails on both sides
+    const bridges = (sp.bridges || []).map(([pts, w]) => { const q = pts.map(P);
+      for (const sd of [-1, 1]) for (let i = 0; i < q.length - 1; i++) {
+        const a = q[i], b = q[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / L * sd * w / 2, ny = (b.x - a.x) / L * sd * w / 2;
+        // offset each end by the average normal of its two segments so the rails join smoothly
+        const nrm = (j) => { const p0 = q[Math.max(0, j - 1)], p1 = q[Math.min(q.length - 1, j + 1)], LL = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1; return { x: -(p1.y - p0.y) / LL * sd * w / 2, y: (p1.x - p0.x) / LL * sd * w / 2 }; };
+        const na = nrm(i), nb = nrm(i + 1);
+        walls.push({ a: { x: a.x + na.x, y: a.y + na.y }, b: { x: b.x + nb.x, y: b.y + nb.y }, th: 0.1, rail: true });
+      }
+      return { pts: q, w }; });
+    // loop funnels: walls that squeeze the lane into one channel through each loop, so there's only one way through
+    const loopWalls = (lp, W) => { const u = { x: lp.ux, y: lp.uy }, n = { x: -lp.uy, y: lp.ux }, C = 0.36, at = (s, a) => ({ x: lp.x + n.x * s + u.x * a, y: lp.y + n.y * s + u.y * a });
+      for (const sd of [-1, 1]) walls.push({ a: at(sd * C, -1.1), b: at(sd * C, 1.1), th: 0.14 }, { a: at(sd * W, -2.2), b: at(sd * C, -1.1), th: 0.14 }, { a: at(sd * C, 1.1), b: at(sd * W, 2.2), th: 0.14 }); };
     const aim = sp.aim ? P(sp.aim) : null;
     // the course gets harder as you go: steeper hills and slopes, faster windmills and slicker carpet on later holes
     const f = (n - 1) / (tot - 1), hillK = 1 + 0.9 * f, spinK = 1 + 1.0 * f;
@@ -2732,15 +2750,17 @@
       bounds: { x: 0, y: 0, w: x1 - x0 + 2 * M, h: y1 - y0 + 2 * M }, tee, pin, aim, area, walls,
       fairways: [], bunkers: [], trees: [], green: { x: pin.x, y: pin.y, rx: 0.4, ry: 0.4 },
       water: (sp.water || []).map(([x, y, rx, ry]) => Object.assign(P([x, y]), { rx, ry })),
-      posts: (sp.posts || []).map(([x, y, r]) => Object.assign(P([x, y]), { r })).concat((sp.pegs || []).map(([x, y, r]) => Object.assign(P([x, y]), { r, peg: true }))),
+      posts: (sp.posts || []).map(([x, y, r]) => Object.assign(P([x, y]), { r })).concat((sp.pegs || []).map(([x, y, r]) => Object.assign(P([x, y]), { r, peg: true })), castlePosts),
       mounds: (sp.mounds || []).map(([x, y, r, hh]) => Object.assign(P([x, y]), { r, h: hh * hillK })),
       tilt: sp.tilt ? { x: sp.tilt[0] * hillK, y: -sp.tilt[1] * hillK } : null,
       spinners: (sp.spin || []).map(([x, y, len, w], i) => Object.assign(P([x, y]), { len, w: w * spinK, ph: i * 0.9 })),
       // (Dec 5 2026) Gold Star Deluxe toys: ramps across the whole hole, vertical loops, castles with a moving portcullis
-      ramps: (sp.ramps || []).map(([ya, yb, rise]) => ({ ya: P([0, ya]).y, yb: P([0, yb]).y, rise })),
-      loops: (sp.loops || []).map(([x, y, r, dx, dy]) => { const d = [dx == null ? 0 : dx, dy == null ? 1 : dy], l = Math.hypot(d[0], d[1]) || 1;
-        return Object.assign(P([x, y]), { r: r || 0.55, ux: d[0] / l, uy: -d[1] / l }); }),
-      gates: castles.map(c => c.gate), castles, carpet: sp.carpet || null };
+      ramps: (sp.ramps || []).concat(rampsX, (sp.lifts || []).map(([y0, y1, hh]) => [y0, y1, hh])).map(([ya, yb, rise]) => ({ ya: P([0, ya]).y, yb: P([0, yb]).y, rise })),
+      loops: (sp.loops || []).map(([x, y, r, dx, dy, W]) => { const d = [dx == null ? 0 : dx, dy == null ? 1 : dy], l = Math.hypot(d[0], d[1]) || 1;
+        const lp = Object.assign(P([x, y]), { r: r || 0.55, ux: d[0] / l, uy: -d[1] / l }); if (W) loopWalls(lp, W); return lp; }),
+      lifts: (sp.lifts || []).map(([y0, y1, hh], i) => ({ ya: P([0, y0]).y, yb: P([0, y1]).y, h: hh, ph: i * 1.7 })),
+      sands: (sp.sands || []).map(([x, y, rx, ry]) => Object.assign(P([x, y]), { rx, ry })),
+      bridges, gates: castles.map(c => c.gate), castles, carpet: sp.carpet || null };
   }
   const MINI = { id: 'mini', mini: true, name: 'Gold Star Mini Golf', wind: 0,
     desc: '18 holes of putt-putt fun: bumpers, windmills, ponds, hills, a volcano and the Grand Gold Star finale. Thirteen par 2s and five tough par 3s (par 41), and it gets harder every hole: steeper hills, faster windmills and slicker carpet. Putter only!',
@@ -2748,31 +2768,69 @@
   MINI.par = MINI.holes.reduce((a, h) => a + h.par, 0); MINI.yds = MINI.holes.reduce((a, h) => a + h.yds, 0);
   // ================= (Dec 5 2026) Gold Star Deluxe: the second mini golf course =================
   // Nine holes on royal blue carpet with loops, castles (the portcullis drops shut every few seconds), plinko boards and ramps,
-  // finishing with a long par 5 that has a little of everything. Par 26.
+  // finishing with a long par 5 that has a little of everything.
   const pegRows = (ys, xs, r = 0.09) => ys.flatMap((y, j) => xs.map(x => [x + (j % 2 ? 0.45 : 0), y, r]));
+  // (Dec 5 2026, take 2) green carpet, wide loop tracks with walls funnelling you through, castles up on platforms, an elevator,
+  // steeper plinko boards with bigger pegs, a beach by the pond, and a curved boardwalk over water on the finale. Par 24.
   const MINI2_SPECS = [
-    { name: 'Loop-de-Loop', par: 2, pts: rect(-1.4, 0, 1.4, 14), tee: [0, 1.2], cup: [0, 12.4], loops: [[0, 6.5, 0.55]] },
-    { name: 'The Castle Gate', par: 2, pts: rect(-2, 0, 2, 13), tee: [0, 1.2], cup: [0, 11.2], castles: [[-2, 2, 6.6, 0, 0.85]] },
-    { name: 'Plinko', par: 3, pts: rect(-2.4, 0, 2.4, 16), tee: [0, 1.2], cup: [0, 14.6], ramps: [[0, 12, -1.3]],
-      pegs: pegRows([5.4, 6.9, 8.4, 9.9], [-1.8, -0.9, 0, 0.9, 1.8].map(x => x - 0.22)), walls: [[-1.2, 12.3, -1.2, 13.3], [1.2, 12.3, 1.2, 13.3]] },
-    { name: 'Castle Keep', par: 3, pts: [[-1.5, 0], [1.5, 0], [1.5, 8.5], [6.4, 8.5], [6.4, 12.4], [-1.5, 12.4]], tee: [0, 1.2], cup: [5.2, 10.4], aim: [0, 10.4],
-      castles: [[-1.5, 1.5, 5, 0, 0.75]], posts: [[3.2, 10.4, 0.24]] },
-    { name: 'Double Loop', par: 3, pts: rect(-1.4, 0, 1.4, 20), tee: [0, 1.2], cup: [0, 18.6], loops: [[0, 6, 0.5], [0, 12.8, 0.5]] },
-    { name: 'Plinko Palace', par: 3, pts: rect(-3, 0, 3, 17), tee: [0, 1.2], cup: [1.2, 15.6], ramps: [[0, 12.6, -1.45]],
-      pegs: pegRows([5, 6.4, 7.8, 9.2, 10.6], [-2.4, -1.5, -0.6, 0.3, 1.2, 2.1].map(x => x - 0.1)), water: [[-1.9, 15.2, 0.8, 0.8]] },
-    { name: 'Drawbridge', par: 2, pts: rect(-3.4, 0, 3.4, 14), tee: [0, 1.2], cup: [0, 12.6], water: [[-2.1, 8, 1.4, 1.2], [2.1, 8, 1.4, 1.2]],
-      castles: [[-3.4, 3.4, 10, 0, 0.8]] },
-    { name: 'Uphill Loop', par: 3, pts: rect(-1.4, 0, 1.4, 16), tee: [0, 1.2], cup: [0, 14.6], ramps: [[3, 7, 0.3]], loops: [[0, 10, 0.5]] },
-    { name: 'The Deluxe Finale', par: 5, pts: [[-1.5, 0], [1.5, 0], [1.5, 12], [6, 12], [6, 1], [9.4, 1], [9.4, 15.4], [-1.5, 15.4]], tee: [0, 1.2], cup: [7.7, 2.4], aim: [0, 13.7],
-      loops: [[0, 5.5, 0.5]], castles: [[6, 9.4, 9, 7.7, 0.8]], pegs: pegRows([7.2, 5.9, 4.6], [6.6, 7.5, 8.4]), posts: [[3.8, 13.7, 0.26]], water: [[6.8, 2.5, 0.45, 0.55]] },
+    { name: 'Loop-de-Loop', par: 2, pts: rect(-1.6, 0, 1.6, 14), tee: [0, 1.2], cup: [0, 12.4], loops: [[0, 6.5, 0.55, 0, 1, 1.6]] },
+    { name: 'The Castle Gate', par: 2, pts: rect(-2.2, 0, 2.2, 15), tee: [0, 1.2], cup: [0, 13.2], castles: [[-2.2, 2.2, 7.5, 0, 0.9]] },
+    { name: 'Plinko Elevator', par: 2, pts: rect(-1.6, 0, 1.6, 18), tee: [0, 1.2], cup: [0, 16.4], lifts: [[5, 6.2, 0.8]], ramps: [[7, 14, -1.7]],
+      pegs: pegRows([8.2, 9.6, 11, 12.4], [-1.15, -0.4, 0.35], 0.16) },
+    { name: 'Castle Keep', par: 2, pts: [[-1.6, 0], [1.6, 0], [1.6, 9], [6.6, 9], [6.6, 13], [-1.6, 13]], tee: [0, 1.2], cup: [5.3, 11], aim: [-0.6, 12.2],
+      castles: [[-1.6, 1.6, 4.6, 0, 0.85]], walls: [[-1.6, 11.2, 0.2, 13]], posts: [[3.4, 12.2, 0.2]] },
+    { name: 'Double Loop', par: 3, pts: [[-1.6, 0], [1.6, 0], [1.6, 8], [5.6, 8], [5.6, 20], [2.4, 20], [2.4, 11.2], [-1.6, 11.2]], tee: [0, 1.2], cup: [4, 18.4], aim: [0, 9.6],
+      loops: [[0, 4.4, 0.5, 0, 1, 1.6], [4, 14.6, 0.5, 0, 1, 1.6]], spin: [[2.1, 9.6, 0.8, 1.3]] },
+    { name: 'Plinko Palace', par: 3, pts: rect(-3, 0, 3, 18), tee: [0, 0.9], cup: [1.4, 16.4], ramps: [[0, 13, -2.2]],
+      pegs: pegRows([3.6, 5, 6.4, 7.8, 9.2, 10.6], [-2.4, -1.45, -0.5, 0.45, 1.4, 2.35].map(x => x - 0.2), 0.14),
+      water: [[-2.1, 15.7, 0.9, 1.1]], sands: [[-2.15, 15.8, 1.55, 1.75]] },
+    { name: 'Drawbridge', par: 2, pts: rect(-3.4, 0, 3.4, 16), tee: [0, 1.2], cup: [0, 14.6], water: [[-2.2, 5.6, 1.2, 1], [2.2, 5.6, 1.2, 1]],
+      castles: [[-3.4, 3.4, 10.4, 0, 0.85]] },
+    { name: 'Uphill Loop', par: 3, pts: rect(-1.6, 0, 1.6, 17), tee: [0, 1.2], cup: [0, 15.4], ramps: [[3, 7, 0.6]], loops: [[0, 10.5, 0.5, 0, 1, 1.6]] },
+    { name: 'The Deluxe Finale', par: 5, pts: [[-1.6, 0], [1.6, 0], [1.6, 8.5], [6.4, 8.5], [6.4, -3], [9.6, -3], [9.6, 18], [-1.6, 18]], tee: [0, 1.2], cup: [8, -1.8], aim: [0, 8.2],
+      loops: [[0, 4.6, 0.5, 0, 1, 1.6]], castles: [[6.4, 9.6, 5, 8, 0.85]], pegs: pegRows([1.4, 0.2], [7.1, 7.9, 8.7], 0.14),
+      water: [[4, 13.2, 5.4, 4.4]],
+      bridges: [[[[0, 8.4], [0.5, 11.4], [2.5, 14.2], [5.3, 14.7], [7.5, 12.6], [8, 9.6], [8, 8.4]], 1.15]],
+      walls: [[-1.6, 8.5, -0.58, 8.5], [0.58, 8.5, 1.6, 8.5], [6.4, 8.5, 7.42, 8.5], [8.58, 8.5, 9.6, 8.5]] },
   ];
   const MINI2 = { id: 'mini2', mini: true, name: 'Gold Star Deluxe', wind: 0,
-    desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, and a tough par 5 finale with a bit of everything. Par 26. Putter only!',
-    pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI2_SPECS.map((sp, i) => miniHole(Object.assign({ carpet: '#2f4fb5' }, sp), i + 1, MINI2_SPECS.length)) };
+    desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, an elevator and a par 5 finale over a curved boardwalk. Par 24. Putter only!',
+    pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI2_SPECS.map((sp, i) => miniHole(sp, i + 1, MINI2_SPECS.length)) };
   MINI2.par = MINI2.holes.reduce((a, h) => a + h.par, 0); MINI2.yds = MINI2.holes.reduce((a, h) => a + h.yds, 0);
   const MINIS = [MINI, MINI2], isMiniId = id => id === 'mini' || id === 'mini2';
   const MINI_PAY = { '-2': 60, '-1': 30, '0': 10 };
   let miniT = 0;   // clock for the spinning obstacles
+  // (Dec 5 2026) on a Deluxe bridge (within half its width of the boardwalk's centre line)
+  function onBridge(p, h) {
+    for (const br of (h.bridges || [])) for (let i = 0; i < br.pts.length - 1; i++) {
+      const a = br.pts[i], b = br.pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy || 1, t = clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / L2, 0, 1);
+      if (Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < br.w / 2 + 0.05) return true;
+    }
+    return false;
+  }
+  // (Dec 5 2026) ELEVATORS: a platform rides up a steep ramp and back. Roll onto it while it's down and it carries the ball
+  // up to the top deck; miss it and the ball just rolls back off the steep ramp. Cycle: 1.8s down, 1s up, 0.6s at the top, 1s down.
+  const LIFT_T = [1.8, 1.0, 0.6, 1.0], LIFT_P = LIFT_T.reduce((a, b) => a + b, 0);
+  function liftPhase(L) { let t = (miniT + L.ph) % LIFT_P; if (t < LIFT_T[0]) return { s: 'wait', f: 0 }; t -= LIFT_T[0];
+    if (t < LIFT_T[1]) return { s: 'rise', f: sm01(t / LIFT_T[1]) }; t -= LIFT_T[1]; if (t < LIFT_T[2]) return { s: 'top', f: 1 }; t -= LIFT_T[2]; return { s: 'down', f: 1 - sm01(t / LIFT_T[3]) }; }
+  const liftY = (L, f) => L.ya + (L.yb - L.ya) * (0.12 + 0.76 * f);   // where the platform's middle is, bottom (0) to top (1)
+  function liftCheck(dt) {
+    if (!hole || !hole.lifts || !hole.lifts.length) return false;
+    if (ball.lift) {
+      const L = ball.lift, ph = liftPhase(L); ball.vx = ball.vy = 0;
+      if (ph.s === 'rise') ball.y = liftY(L, ph.f);
+      else if (ph.s === 'top' || ph.s === 'down') { ball.lift = null; ball.y = L.yb - 0.25 * Math.sign(L.ya - L.yb); ball.vy = -1.6 * Math.sign(L.ya - L.yb); }
+      return true;
+    }
+    if ((ball.z || 0) > 0) return false;
+    for (const L of hole.lifts) {
+      const fwd = Math.sign(L.ya - L.yb), into = (L.ya - ball.y) * fwd;   // how far onto the lift ramp the ball has rolled
+      if (into < 0 || into > 0.55) continue;
+      if (liftPhase(L).s !== 'wait') continue;
+      ball.lift = L; ball.vx = ball.vy = 0; ball.y = liftY(L, 0); showRating('ELEVATOR!', '#FFE08A'); return true;
+    }
+    return false;
+  }
   const gateOpen = g => ((miniT + g.ph) % (g.open + g.shut)) < g.open;
   // (Dec 5 2026) LOOPS: roll into one fast enough and the ball rides all the way round and carries on (losing some speed);
   // too slow and it climbs part way, then rolls back out. Needs about 4.6 yd/s at the bottom of a normal loop.
@@ -2783,7 +2841,7 @@
     if (ball.loop) {
       const L = ball.loop; L.t += dt;
       const th = Math.min(L.full ? Math.PI * 2 : L.top, L.t * L.w), lp = L.lp;
-      ball.x = lp.x + lp.ux * L.dir * lp.r * Math.sin(th) * 0.35; ball.y = lp.y + lp.uy * L.dir * lp.r * Math.sin(th) * 0.35;
+      ball.x = lp.x + lp.ux * L.dir * lp.r * Math.sin(th) * 0.9; ball.y = lp.y + lp.uy * L.dir * lp.r * Math.sin(th) * 0.9;   // rides round the track
       ball.loopZ = lp.r * (1 - Math.cos(th)) * (L.full ? 1 : 1);
       if (L.full && th >= Math.PI * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x + lp.ux * L.dir * 0.12; ball.y = lp.y + lp.uy * L.dir * 0.12;
         ball.vx = lp.ux * L.dir * L.sp * 0.8; ball.vy = lp.uy * L.dir * L.sp * 0.8; ball.loopCd = 0.5; sfx.click && sfx.click(); showRating('LOOP-DE-LOOP!', '#FFE08A'); }
@@ -3739,7 +3797,8 @@
   // backpack straps and two stand legs. TOUR (staff) bag: a big round glossy bag that lies down on its side, no legs.
   function makeBag(m, tour) {
     const root = new THREE.Group(), bag = new THREE.Group(); root.add(bag);
-    const S = tour ? 1.32 : 1, TOP = tour ? 0.92 : 0.9;
+    // (Dec 5 2026) chunkier stand bag with bigger, rounder headcovers and a pom-pom: it read as skinny and toy-like before
+    const S = tour ? 1.32 : 1.2, TOP = tour ? 0.92 : 0.92;
     const A = tour ? 0 : -0.26; bag.rotation.x = A;
     const prof = (tour ? [[0, 0.012], [0.13, 0.012], [0.15, 0.03], [0.156, 0.08], [0.158, 0.3], [0.16, 0.6], [0.162, 0.86], [0.163, TOP]]
       : [[0, 0.012], [0.1, 0.012], [0.116, 0.035], [0.122, 0.1], [0.128, 0.35], [0.138, 0.62], [0.148, 0.84], [0.151, TOP]]).map(([x, y]) => new THREE.Vector2(x * S, y));
@@ -3790,15 +3849,15 @@
     tops.forEach(([x, z, h], i) => {
       const c = new THREE.Group(); c.position.set(x * k, top, z * k); c.rotation.set(-0.12 - i * 0.04, 0, (x > 0 ? -1 : x < 0 ? 1 : 0) * 0.18); bag.add(c);
       part(new THREE.CylinderGeometry(0.0065, 0.0065, h, 8), m.dark, 0, h / 2, 0, c);
-      const big = i === 1 ? 1.12 : i === 2 ? 0.88 : 1;
-      part(new THREE.CylinderGeometry(0.031, 0.029, 0.17, 24, 1, true), m.covers, 0, h + 0.06, 0, c);
-      part(new THREE.CylinderGeometry(0.034, 0.034, 0.035, 24, 1, true), m.covers, 0, h - 0.01, 0, c);
+      const big = (i === 1 ? 1.12 : i === 2 ? 0.9 : 1) * 1.3;
+      part(new THREE.CylinderGeometry(0.04, 0.037, 0.19, 24, 1, true), m.covers, 0, h + 0.06, 0, c);           // knit sock
+      part(new THREE.CylinderGeometry(0.044, 0.044, 0.04, 24, 1, true), m.trim, 0, h - 0.02, 0, c);            // ribbed band in the trim colour
       const side = x > 0 ? 1 : -1;
-      const hd = part(new THREE.SphereGeometry(1, 28, 18), m.covers, side * 0.042 * big, h + 0.19, 0.004, c);
-      hd.scale.set(0.074 * big, 0.062 * big, 0.064 * big); hd.rotation.z = -side * 0.35;
-      const nk = part(new THREE.SphereGeometry(1, 20, 12), m.covers, side * 0.012, h + 0.15, 0, c); nk.scale.set(0.042, 0.05, 0.04);
-      const tag = part(new THREE.PlaneGeometry(0.036, 0.036), m.tags[i].mat, side * 0.045 * big, h + 0.185, 0.064 * big + 0.004, c); tag.castShadow = false;
-      if (i === 1) part(new THREE.SphereGeometry(0.03, 14, 10), m.trim, side * 0.07, h + 0.255, 0, c);
+      const hd = part(new THREE.SphereGeometry(1, 28, 18), m.covers, side * 0.04 * big, h + 0.2, 0.004, c);
+      hd.scale.set(0.074 * big, 0.064 * big, 0.066 * big); hd.rotation.z = -side * 0.35;
+      const nk = part(new THREE.SphereGeometry(1, 20, 12), m.covers, side * 0.012, h + 0.155, 0, c); nk.scale.set(0.05, 0.06, 0.048);
+      const tag = part(new THREE.PlaneGeometry(0.05, 0.05), m.tags[i].mat, side * 0.045 * big, h + 0.2, 0.066 * big + 0.004, c); tag.castShadow = false;
+      if (i === 1) part(new THREE.SphereGeometry(0.042, 14, 10), m.trim, side * 0.06 * big, h + 0.28, 0, c);   // pom-pom on the driver
     });
     [[-0.1, 0.03, 0.12], [-0.05, 0.075, 0.15], [0.0, 0.09, 0.17], [0.05, 0.075, 0.14], [0.1, 0.035, 0.13], [-0.02, 0.02, 0.18]].forEach(([x, z, h], i) => {
       const c = new THREE.Group(); c.position.set(x * k, top, z * k); c.rotation.set(0.1 + (i % 2) * 0.06, i * 0.9, x * -1.2); bag.add(c);
@@ -4141,10 +4200,16 @@
       g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } g.fill();
     }
     g.restore();
+    for (const e of (h.sands || [])) { ell(g, e); g.fillStyle = '#e9d29a'; g.fill(); ell(g, e, -0.12); g.fillStyle = '#f2dfaa'; g.fill(); }   // (Dec 5 2026) beach sand
     for (const e of h.water) { ell(g, e, 0.15); g.fillStyle = '#e8e2d2'; g.fill(); ell(g, e); g.fillStyle = '#1d6fb8'; g.fill(); }
     // (Dec 5 2026) map/thumbnail marks for the Deluxe toys and bumpers: castle walls, gates, loops, posts and pegs
     for (const c of (h.castles || [])) { g.strokeStyle = '#8d867a'; g.lineWidth = 0.32; for (const w of [c.l, c.r]) { g.beginPath(); g.moveTo(w.a.x, w.a.y); g.lineTo(w.b.x, w.b.y); g.stroke(); }
       g.strokeStyle = '#2a2a2e'; g.lineWidth = 0.08; g.setLineDash([0.08, 0.08]); g.beginPath(); g.moveTo(c.gate.a.x, c.gate.a.y); g.lineTo(c.gate.b.x, c.gate.b.y); g.stroke(); g.setLineDash([]); }
+    for (const br of (h.bridges || [])) {   // boardwalk planks
+      g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#a06a3a'; g.lineWidth = br.w; g.beginPath(); br.pts.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke();
+      g.strokeStyle = 'rgba(60,30,10,.45)'; g.lineWidth = 0.04;
+      for (let i = 0; i < br.pts.length - 1; i++) { const a = br.pts[i], b2 = br.pts[i + 1], L = Math.hypot(b2.x - a.x, b2.y - a.y), nx = -(b2.y - a.y) / L, ny = (b2.x - a.x) / L;
+        for (let t = 0; t < L; t += 0.3) { const x = a.x + (b2.x - a.x) * t / L, y = a.y + (b2.y - a.y) * t / L; g.beginPath(); g.moveTo(x - nx * br.w / 2, y - ny * br.w / 2); g.lineTo(x + nx * br.w / 2, y + ny * br.w / 2); g.stroke(); } } }
     for (const lp of (h.loops || [])) { g.strokeStyle = '#F2C14E'; g.lineWidth = 0.12; g.beginPath(); g.moveTo(lp.x - lp.uy * 0.6, lp.y + lp.ux * 0.6); g.lineTo(lp.x + lp.uy * 0.6, lp.y - lp.ux * 0.6); g.stroke(); }
     for (const p of (h.posts || [])) { g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
     // rubber tee mat
@@ -4425,7 +4490,7 @@
       const stone = new THREE.MeshLambertMaterial({ color: 0xb9b2a6 }), dark = new THREE.MeshLambertMaterial({ color: 0x8d867a }), roof = new THREE.MeshLambertMaterial({ color: 0xB3122B });
       const iron = new THREE.MeshPhongMaterial({ color: 0x2a2a2e, specular: 0x666666, shininess: 40 }), flag = new THREE.MeshLambertMaterial({ color: 0xF2C14E, side: THREE.DoubleSide });
       disposables.push(stone, dark, roof, iron, flag);
-      const CH = 0.62;
+      const CH = 1.05;   // (Dec 5 2026) a big castle: tall enough that it can hide the hole, like real mini golf
       for (const c of h.castles) {
         for (const w of [c.l, c.r]) {
           const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
@@ -4437,27 +4502,38 @@
         }
         const g = c.gate;
         for (const q of [g.a, g.b]) {
-          const gy = terrainH(h, q.x, q.y), tw = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.0, 14), stone); tw.position.set(q.x, gy + 0.5, q.y); tw.castShadow = true;
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 14), roof); cone.position.set(q.x, gy + 1.25, q.y); cone.castShadow = true;
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), iron); pole.position.set(q.x, gy + 1.65, q.y);
-          const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.16), flag); fl.position.set(q.x + 0.14, gy + 1.76, q.y);
+          // the towers stand just outside the gate, over solid (invisible) bumpers so nothing goes through them
+          const gl0 = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) || 1, ox = (q === g.a ? -1 : 1) * (g.b.x - g.a.x) / gl0 * 0.36, oz = (q === g.a ? -1 : 1) * (g.b.y - g.a.y) / gl0 * 0.36;
+          const tx = q.x + ox, tz = q.y + oz, gy = terrainH(h, tx, tz), tw = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.44, 1.7, 16), stone); tw.position.set(tx, gy + 0.85, tz); tw.castShadow = true;
+          for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, bt = new THREE.Mesh(box, dark); bt.scale.set(0.14, 0.16, 0.14); bt.position.set(tx + Math.cos(a) * 0.36, gy + 1.78, tz + Math.sin(a) * 0.36); holeGroup.add(bt); }
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.75, 16), roof); cone.position.set(tx, gy + 2.2, tz); cone.castShadow = true;
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 6), iron); pole.position.set(tx, gy + 2.78, tz);
+          const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.2), flag); fl.position.set(tx + 0.17, gy + 2.9, tz);
           disposables.push(tw.geometry, cone.geometry, pole.geometry, fl.geometry); holeGroup.add(tw, cone, pole, fl);
         }
         // the arch over the gate and the portcullis (an iron grid that slides up when the gate opens)
         const gx = (g.a.x + g.b.x) / 2, gz = (g.a.y + g.b.y) / 2, gy = terrainH(h, gx, gz), gl = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y), ang = -Math.atan2(g.b.y - g.a.y, g.b.x - g.a.x);
-        const arch = new THREE.Mesh(box, stone); arch.scale.set(gl + 0.1, 0.22, 0.3); arch.position.set(gx, gy + CH + 0.05, gz); arch.rotation.y = ang; holeGroup.add(arch);
+        const arch = new THREE.Mesh(box, stone); arch.scale.set(gl + 0.1, CH - 0.78, 0.38); arch.position.set(gx, gy + 0.78 + (CH - 0.78) / 2 + 0.05, gz); arch.rotation.y = ang; holeGroup.add(arch);
         const pc = new THREE.Group(); pc.position.set(gx, 0, gz); pc.rotation.y = ang;
-        for (let i = 0; i < 5; i++) { const bar = new THREE.Mesh(box, iron); bar.scale.set(0.03, 0.5, 0.03); bar.position.set(-gl / 2 + gl * (i + 0.5) / 5, gy + 0.25, 0); pc.add(bar); }
-        for (const yy of [0.1, 0.3, 0.48]) { const bar = new THREE.Mesh(box, iron); bar.scale.set(gl, 0.03, 0.03); bar.position.set(0, gy + yy, 0); pc.add(bar); }
+        for (let i = 0; i < 6; i++) { const bar = new THREE.Mesh(box, iron); bar.scale.set(0.035, 0.74, 0.035); bar.position.set(-gl / 2 + gl * (i + 0.5) / 6, gy + 0.37, 0); pc.add(bar); }
+        for (const yy of [0.12, 0.38, 0.64]) { const bar = new THREE.Mesh(box, iron); bar.scale.set(gl, 0.03, 0.03); bar.position.set(0, gy + yy, 0); pc.add(bar); }
         const holder = new THREE.Group(); holder.add(pc); holeGroup.add(holder); g.mesh = holder;
       }
     }
-    // (Dec 5 2026) loops: a gold ring standing over the lane
+    // (Dec 5 2026) loops: a wide red track you can see the ball ride round (an open tube standing across the lane) with gold rails
+    const trackMat = new THREE.MeshLambertMaterial({ color: 0xB3122B, side: THREE.DoubleSide }); disposables.push(trackMat);
     for (const lp of (h.loops || [])) {
-      const geo = new THREE.TorusGeometry(lp.r + BALL_R, 0.045, 10, 40), m = new THREE.Mesh(geo, capMat); disposables.push(geo);
-      m.position.set(lp.x, terrainH(h, lp.x, lp.y) + lp.r + BALL_R, lp.y); m.rotation.y = Math.atan2(-lp.uy, lp.ux); m.castShadow = true; holeGroup.add(m);
-      const rail = new THREE.TorusGeometry(lp.r + BALL_R + 0.07, 0.02, 6, 40), m2 = new THREE.Mesh(rail, wallMat); disposables.push(rail);
-      m2.position.copy(m.position); m2.rotation.copy(m.rotation); holeGroup.add(m2);
+      const R0 = lp.r + BALL_R, TW = 0.62, gy = terrainH(h, lp.x, lp.y), g = new THREE.Group();
+      g.position.set(lp.x, gy + R0, lp.y); g.rotation.y = Math.atan2(-lp.uy, lp.ux); holeGroup.add(g);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 0.02, R0 + 0.02, TW, 44, 1, true), trackMat); tube.rotation.x = Math.PI / 2; tube.castShadow = true; g.add(tube);
+      for (const z of [-TW / 2, TW / 2]) { const rl = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.04, 0.045, 10, 44), capMat); rl.position.z = z; g.add(rl); disposables.push(rl.geometry); }
+      for (const z of [-TW / 2 - 0.08, TW / 2 + 0.08]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, R0 * 2 + 0.2, 10), capMat); st.position.set(0, 0.1, z); g.add(st); disposables.push(st.geometry); }
+      disposables.push(tube.geometry);
+    }
+    for (const L of (h.lifts || [])) {
+      const b = h.bounds, w = b.w * 0.98, pl = new THREE.Group(), deck = new THREE.Mesh(box, capMat); deck.scale.set(w, 0.08, 0.7); deck.position.y = 0.04; pl.add(deck);
+      const edge = new THREE.Mesh(box, wallMat); edge.scale.set(w, 0.16, 0.06); edge.position.set(0, 0.08, 0.36 * Math.sign(L.ya - L.yb)); pl.add(edge);
+      L.cx = b.x + b.w / 2; holeGroup.add(pl); L.mesh = pl;
     }
   }
   function buildMiniProps(h) {
@@ -4465,6 +4541,7 @@
     const box = new THREE.BoxGeometry(1, 1, 1);
     disposables.push(wallMat, capMat, box);
     const WH = 0.24;
+    const railMat = new THREE.MeshLambertMaterial({ color: 0x8a5a32 }), railCap = new THREE.MeshLambertMaterial({ color: 0xc89a62 }); disposables.push(railMat, railCap);
     for (const w of h.walls) {
       if (w.castle) continue;   // castle walls are built below, in stone
       const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
@@ -4477,16 +4554,17 @@
         const t0 = i / pieces, t1 = (i + 1) / pieces, L1 = L / pieces + th;
         const cx = w.a.x + dx * (t0 + t1) / 2 - uy * off, cy = w.a.y + dy * (t0 + t1) / 2 + ux * off;
         const gy = Math.min(terrainH(h, cx - ux * L1 / 2, cy - uy * L1 / 2), terrainH(h, cx + ux * L1 / 2, cy + uy * L1 / 2), terrainH(h, cx, cy));
-        const m = new THREE.Mesh(box, wallMat); m.scale.set(L1, WH + 0.1, th); m.position.set(cx, gy + (WH - 0.1) / 2, cy); m.rotation.y = -Math.atan2(uy, ux);
+        const m = new THREE.Mesh(box, w.rail ? railMat : wallMat); m.scale.set(L1, WH + 0.1, th); m.position.set(cx, gy + (WH - 0.1) / 2, cy); m.rotation.y = -Math.atan2(uy, ux);
         m.castShadow = true; m.receiveShadow = true;
-        const cap = new THREE.Mesh(box, capMat); cap.scale.set(L1, 0.035, th + 0.04); cap.position.set(cx, gy + WH + 0.017, cy); cap.rotation.y = m.rotation.y;
+        const cap = new THREE.Mesh(box, w.rail ? railCap : capMat); cap.scale.set(L1, 0.035, th + 0.04); cap.position.set(cx, gy + WH + 0.017, cy); cap.rotation.y = m.rotation.y;
         holeGroup.add(m, cap);
       }
     }
     const postMat = new THREE.MeshPhongMaterial({ color: 0xF2C14E, specular: 0xfff2c0, shininess: 60, emissive: 0x3a2400 });
     disposables.push(postMat);
     for (const p of h.posts) {
-      const geo = new THREE.CylinderGeometry(p.r, p.r, 0.32, 20); disposables.push(geo);
+      if (p.hide) continue;   // castle towers: solid, but drawn as towers
+      const geo = new THREE.CylinderGeometry(p.r, p.r, p.peg ? 0.26 : 0.32, 20); disposables.push(geo);
       const m = new THREE.Mesh(geo, postMat); m.position.set(p.x, terrainH(h, p.x, p.y) + 0.16, p.y); m.castShadow = true;
       const top = new THREE.Mesh(new THREE.CylinderGeometry(p.r * 0.75, p.r * 0.75, 0.04, 20), wallMat); top.position.set(0, 0.18, 0); m.add(top);
       disposables.push(top.geometry);
@@ -4526,7 +4604,7 @@
     };
     const near = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, t = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) / l2, 0, 1); return [a.x + dx * t, a.y + dy * t]; };
     for (const w of hole.walls) { const [qx, qy] = near(w.a, w.b); bounce(qx, qy, R + w.th / 2, 0.72); }
-    for (const p of hole.posts) bounce(p.x, p.y, R + p.r, p.peg ? 0.6 : 0.88);
+    for (const p of hole.posts) bounce(p.x, p.y, R + p.r, p.peg ? 0.6 : p.hide ? 0.5 : 0.88);
     for (const g of (hole.gates || [])) if (!gateOpen(g)) { const [qx, qy] = near(g.a, g.b); bounce(qx, qy, R + g.th / 2, 0.45); }
     for (const sp of hole.spinners) {
       const a = spinAng(sp), ux = Math.cos(a) * sp.len, uy = Math.sin(a) * sp.len;
@@ -4630,6 +4708,8 @@
       disposables.push(geo, mat);
       const m = new THREE.Mesh(geo, mat);
       m.rotation.x = -Math.PI / 2; m.position.set(e.x, 0.06, e.y); m.receiveShadow = true;
+      // (Dec 5 2026 fix) mini golf ponds sit IN the carpet (it already shows the water), not floating above the ground
+      if (h.mini) { m.position.y = terrainH(h, e.x, e.y) - 0.03; m.visible = false; }
       holeGroup.add(m);
     }
 
@@ -4776,7 +4856,7 @@
   const cardTok = (cid, arr) => `{${cid}:${packCard(arr)}}`;
 
   function terrainAt(p) {
-    if (hole.mini) return !inPoly(p, hole.area) ? 'oob' : hole.water.some(e => inEl(p, e)) ? 'water' : 'green';
+    if (hole.mini) return !inPoly(p, hole.area) ? 'oob' : onBridge(p, hole) ? 'green' : hole.water.some(e => inEl(p, e)) ? 'water' : (hole.sands || []).some(e => inEl(p, e)) ? 'sand' : 'green';
     const b = hole.bounds;
     if (p.x < b.x || p.y < b.y || p.x > b.x + b.w || p.y > b.y + b.h) return hole.water.some(e => inEl(p, e)) ? 'water' : 'oob';
     // (Nov 11 2026, 4.0) the green always wins: there's no sand on a putting surface (and clearGreens keeps bunkers off it)
@@ -5493,7 +5573,7 @@
   function roll(dt) {
     let sp = Math.hypot(ball.vx, ball.vy);
     const air = () => (ball.z || 0) > 0;
-    if (!air() && !ball.overCup && sp < 0.12 && !ball.loop) {
+    if (!air() && !ball.overCup && sp < 0.12 && !ball.loop && !ball.lift) {
       const t0 = terrainAt(ball);
       if (!steepFor(t0, slopePullAt(t0))) { ball.vx = ball.vy = 0; return stopped(); }
     }
@@ -5510,7 +5590,7 @@
         if (r !== 'cont') cupExit(r);
         continue;
       }
-      if (hole.mini && loopCheck(h)) continue;
+      if (hole.mini && (liftCheck(h) || loopCheck(h))) continue;
       ball.x += ball.vx * h; ball.y += ball.vy * h;
       if (ball.full && ball.rollCap) ball.rollD += Math.hypot(ball.vx, ball.vy) * h;   // every yard after landing counts toward the run-out
       if (hole.mini) miniCollide();
@@ -5574,6 +5654,8 @@
         if (over > 0) dec += over * (t === 'green' || t === 'fringe' ? 1.6 : 3.5) + over * over * 0.25;
       }
       const steep = (!hole.mini || !!(hole.ramps && hole.ramps.length)) && steepFor(t, pull);   // (Dec 5 2026) mini golf ramps keep a ball rolling too
+      // a ball wedged between pegs on a mini golf slope would creep forever: if it's barely moving for 1.5s, it settles
+      if (hole.mini) { ball.slowT = sp < 0.25 ? (ball.slowT || 0) + h : 0; if (ball.slowT > 1.5) { ball.slowT = 0; ball.vx = ball.vy = 0; return stopped(); } }
       if (steep) dec = Math.min(dec, pull * 0.6);   // on a steep bank gravity wins: it keeps rolling until the ground flattens out
       const ns = Math.max(0, sp - dec * h);
       if (ns < 0.12 && !steep && pull < DECEL[t] * dK(t) * 0.9) { ball.vx = ball.vy = 0; return stopped(); }
@@ -6426,7 +6508,8 @@
 
     if (hole && hole.mini) {
       for (const sp of hole.spinners) if (sp.mesh) sp.mesh.rotation.y = -spinAng(sp);
-      for (const g of (hole.gates || [])) if (g.mesh) { const want = gateOpen(g) ? 0.55 : 0; g.mesh.position.y += (want - g.mesh.position.y) * 0.25; }
+      for (const g of (hole.gates || [])) if (g.mesh) { const want = gateOpen(g) ? 0.75 : 0; g.mesh.position.y += (want - g.mesh.position.y) * 0.25; }
+      for (const L of (hole.lifts || [])) if (L.mesh) { const ph = liftPhase(L), y = liftY(L, ph.f); L.mesh.position.set(L.cx, terrainH(hole, L.cx, y) + 0.02, y); }
       if (hole.star) hole.star.rotation.y = time * 1.2;
     }
     if (flagMesh) {
@@ -8677,7 +8760,7 @@
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.004; turn.add(shadow);
     for (const z of [-1, 1]) { const tm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 10), new THREE.MeshPhongMaterial({ color: 0xB3122B, shininess: 60 }));
       tm.position.set(0.95, 0.04, z * 0.9); tm.scale.y = 0.8; turn.add(tm); }
-    const bag = makeBag(previewBagMats); bag.position.set(-0.85, 0, -0.55); bag.rotation.y = 0.5; turn.add(bag);
+    const bag = makeBag(previewBagMats); bag.position.set(-0.78, 0, -0.42); bag.rotation.y = 0.55; turn.add(bag);
     const bagT = makeBag(previewBagMats, true); bagT.position.set(-0.55, 0, -0.75); bagT.rotation.y = 0.35; bagT.visible = false; turn.add(bagT);
     applyLook(previewMats, save.look); applyBag(previewBagMats, save.gbag);
     prev3 = { r, sc, cam, g, ball, bag, bagT, turn, shadow, w: 0, h: 0 };
@@ -8778,7 +8861,7 @@
     const L = save.look;
     if (!partShown(gPart, L)) gPart = 'jacket';
     const presetCost = p => p.lock ? Infinity : (p.price || 0);
-    const cards = byCost(LOOK_PRESETS.map((p, i) => [p, i]), ([p]) => presetCost(p)).map(([p, i]) => {
+    const cards = byCost(LOOK_PRESETS.map((p, i) => [p, i]).filter(([p]) => p.lock !== 'xmas26' || unlocked('xmas26')), ([p]) => presetCost(p)).map(([p, i]) => {   // (Dec 5 2026) Christmas items only show once earned
       const k = p.look, locked = p.lock && !unlocked(p.lock), forSale = !locked && !presetOwned(p);
       return `<button class="pcard ${sameLook(L, k) ? 'on' : ''}${locked ? ' locked' : ''}" data-preset="${i}">${outfitIcon(k, locked ? `<b class="lk">${ico('lock')}</b>` : '')}` +
         `${p.name}<small>${locked ? 'LOCKED' : forSale ? money(p.price) : LOOK_NAME[k.style] + (k.legs === 'shorts' ? ' · shorts' : '')}</small></button>`;
@@ -8828,7 +8911,7 @@
   function bagPanel() {
     const G = save.gbag;
     const bagCost = p => p.lock ? 200000 : p.pass ? 100000 + p.pass : p.price ? p.price : p.award ? ((AWARDS.find(a => a.id === p.award) || {}).pay || 0) + 1 : 0;
-    const cards = byCost(BAG_PRESETS.map((p, i) => [p, i]), ([p]) => bagCost(p)).map(([p, i]) => {
+    const cards = byCost(BAG_PRESETS.map((p, i) => [p, i]).filter(([p]) => p.lock !== 'xmasBag' || bagOpen(p)), ([p]) => bagCost(p)).map(([p, i]) => {
       const k = p.bag, locked = !bagOpen(p);
       const tag = locked ? (p.price ? money(p.price) : p.pass ? 'PASS LV ' + p.pass : p.lock ? 'CHRISTMAS PASS' : 'LOCKED') : isTourBag(k) ? 'TOUR BAG' : 'STAND BAG';
       return `<button class="pcard ${sameLook(G, k) ? 'on' : ''}${locked && !p.price ? ' locked' : ''}" data-bpreset="${i}">${bagIcon(k, locked && !p.price ? `<b class="lk">${ico('lock')}</b>` : '')}${p.name}<small>${tag}</small></button>`;
