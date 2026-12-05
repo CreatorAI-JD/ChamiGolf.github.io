@@ -6904,7 +6904,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9593,30 +9593,40 @@
       const u = meUser(), p = myPowerStats(); if (!u || !p || p.h < POW_MIN_HOLES) return;
       loadPowerAvg().then(() => {
         const ps = powerScore(p, curAvg()).score, wk = powWeek(), key = JSON.stringify([u.uid, boardName(), p, ps, wk]); if (save.powKey === key) return;
-        fbDb.collection('power').doc(u.uid).set(Object.assign({ name: boardName(), uid: u.uid, ps, wk, at: Date.now(), t: serverTime() }, p))
-          .then(() => { save.powKey = key; persist(); powTop = null; if (tab === 'stats') renderPower(); }).catch(() => {});
+        const ref = fbDb.collection('power').doc(u.uid), base = Object.assign({ name: boardName(), uid: u.uid, at: Date.now(), t: serverTime() }, p);
+        ref.set(Object.assign({ ps, wk }, base)).catch(() => ref.set(base))   // (older published rules don't allow ps/wk yet)
+          .then(() => { save.powKey = key; persist(); powAll = null; powTop = null; if (tab === 'stats') renderPower(); }).catch(() => {});
       });
     } catch (e) {}
   }
   // the global top 10 only loads when you ask for it (it costs reads), plus your own rank in the 11th row
   let powTop = null, powTopAt = 0, powMyRank = null, powTopLoading = false;
+  // (Dec 5 2026 fix) the board is EVERY golfer who has ever posted a Power line (it never resets). Each golfer's score is worked
+  // out here from their saved stats against this week's average, so older entries (saved before scores were stored) count too.
+  let powAll = null;
   async function loadPowerTop() {
     if (!ONLINE || TEST || !fbDb || powTopLoading) return;
     powTopLoading = true; renderPower();
     try {
-      await loadBanList();
-      const wk = powWeek(), snap = await fbDb.collection('power').orderBy('ps', 'desc').limit(25).get();
-      powTop = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && hasRealName(r.name) && (r.r | 0) >= POW_MIN_ROUNDS && (r.h | 0) >= POW_MIN_HOLES && (r.at || 0) >= SEASON_START).slice(0, 10);
-      powTopAt = Date.now(); powMyRank = null;
-      const me = meUser() && meUser().uid, mine = myPowerStats();
-      if (me && mine && mine.h >= POW_MIN_HOLES && (mine.r | 0) >= POW_MIN_ROUNDS && !powTop.some(r => r.uid === me)) {
-        const myPs = powerScore(mine, curAvg()).score, q = fbDb.collection('power').where('ps', '>', myPs);
-        try { const c = await q.count().get(); powMyRank = c.data().count + 1; }
-        catch (e) { try { const s2 = await q.limit(400).get(); powMyRank = s2.size + 1; } catch (e2) {} }
+      await loadBanList(); await loadPowerAvg();
+      if (!powAll || Date.now() - powTopAt > 600e3) {
+        const snap = await fbDb.collection('power').orderBy('at', 'desc').limit(500).get();
+        powAll = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && hasRealName(r.name) && (r.h | 0) >= POW_MIN_HOLES && (r.at || 0) >= SEASON_START);
       }
+      const avg = curAvg(), me = meUser() && meUser().uid, mine = myPowerStats();
+      const ranked = powAll.filter(r => (r.r | 0) >= POW_MIN_ROUNDS || r.uid === me).map(r => Object.assign({}, r, { ps: powerScore(r, avg).score }));
+      // your own row always uses your latest stats
+      if (me && mine && mine.h >= POW_MIN_HOLES && (mine.r | 0) >= POW_MIN_ROUNDS) {
+        const i = ranked.findIndex(r => r.uid === me), row = Object.assign({ uid: me, name: boardName() }, mine, { ps: powerScore(mine, avg).score });
+        if (i >= 0) ranked[i] = row; else ranked.push(row);
+      }
+      ranked.sort((a, b) => b.ps - a.ps);
+      powTop = ranked.slice(0, 10); powTopAt = Date.now();
+      const at = ranked.findIndex(r => r.uid === me); powMyRank = at >= 0 ? at + 1 : null; powTotal = ranked.length;
     } catch (e) { powTop = powTop || []; }
     powTopLoading = false; if (tab === 'stats') renderPower();
   }
+  let powTotal = 0;
   function renderPower() {
     const box = document.getElementById('powerBox'); if (!box) return;
     if (TEST) { box.innerHTML = '<div class="empty">Test account: no Power Score.</div>'; return; }
@@ -9642,16 +9652,16 @@
     if (!ONLINE) board = '<div class="gnote">The global Power Rankings need the internet.</div>';
     else if (powTopLoading) board = '<div class="gnote">Loading the top 10…</div>';
     else if (!powTop) board = `<button class="main" data-powtop="1" style="width:100%">🏆 Show the global top 10</button>`;
-    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet this week. Finish 5 rounds with a leaderboard name to be the first!</div>';
+    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet. Finish 5 rounds with a leaderboard name to be the first!</div>';
     else {
       const rows = powTop.map((r, i) => { const t = powTier(r.ps | 0);
         return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.r | 0} rounds · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps | 0}</b></td></tr>`; }).join('');
       const meRow = mine && !powTop.some(r => r.uid === uid) ? `<tr class="me powYou"><td class="rk">${powMyRank ? powMyRank : '—'}</td><td>You<div style="font-size:11px;color:#c9a98a">${me.r} rounds · ${(me.sc > 0 ? '+' : '') + me.sc.toFixed(1)} per 18</div></td><td style="color:${powTier(mine.score)[2]};font-size:12px;font-weight:800">${powTier(mine.score)[1]}</td><td><b>${mine.score}</b></td></tr>` : '';
-      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
+      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table><div class="gnote" style="text-align:center">${powTotal} ranked golfers${powMyRank ? ` · you're #${powMyRank}` : ''}</div><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
     }
     box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS<span style="letter-spacing:.06em">500 = average Stryker</span></div>${card}${board}
       <details class="gfold" style="margin-top:10px"><summary>HOW IT WORKS</summary><div class="gnote" style="margin:0 0 12px">Only skill counts: scoring vs par per 18 holes (40%), birdie-or-better rate (20%), par-or-better rate (15%), putts per hole (15%) and perfect strikes (10%). Gear like driving distance doesn't.
-        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, updated every Monday${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average, about 750 is clearly better, 900+ is elite and 1,000 is basically impossible. Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_ROUNDS} rounds; it updates after every round.</div></details>`;
+        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, recalculated every Monday (the rankings themselves never reset)${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average, about 750 is clearly better, 900+ is elite and 1,000 is basically impossible. Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_ROUNDS} rounds; it updates after every round.</div></details>`;
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powtop]'); if (!b) return; e.stopPropagation(); ensureAudio(); sfx.click(); loadPowerTop(); }, true);
   // ================= (Dec 5 2026) Flagged holes: the easiest and hardest holes =================
