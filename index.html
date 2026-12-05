@@ -6904,7 +6904,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -7527,6 +7527,8 @@
     fbAuth.onAuthStateChanged(u => {
       if (acctReset) { acctReset = false; if (u && u.uid !== CREATOR_UID) { fbAuth.signOut(); return; } }
       onUser(u);
+      // (Dec 5 2026) post your Power Rankings line from your saved career stats as soon as you open the game (once your save has loaded)
+      if (u) setTimeout(() => { try { powerSync(); } catch (e) {} }, 8000);
     });
   } else setTimeout(() => { if (!checkedOnce) { checkedOnce = true; startupChecks(); } }, 0);
 
