@@ -2748,7 +2748,7 @@
   MINI.par = MINI.holes.reduce((a, h) => a + h.par, 0); MINI.yds = MINI.holes.reduce((a, h) => a + h.yds, 0);
   // ================= (Dec 5 2026) Gold Star Deluxe: the second mini golf course =================
   // Nine holes on royal blue carpet with loops, castles (the portcullis drops shut every few seconds), plinko boards and ramps,
-  // finishing with a long par 5 that has a little of everything. Par 25.
+  // finishing with a long par 5 that has a little of everything. Par 26.
   const pegRows = (ys, xs, r = 0.09) => ys.flatMap((y, j) => xs.map(x => [x + (j % 2 ? 0.45 : 0), y, r]));
   const MINI2_SPECS = [
     { name: 'Loop-de-Loop', par: 2, pts: rect(-1.4, 0, 1.4, 14), tee: [0, 1.2], cup: [0, 12.4], loops: [[0, 6.5, 0.55]] },
@@ -2767,7 +2767,7 @@
       loops: [[0, 5.5, 0.5]], castles: [[6, 9.4, 9, 7.7, 0.8]], pegs: pegRows([7.2, 5.9, 4.6], [6.6, 7.5, 8.4]), posts: [[3.8, 13.7, 0.26]], water: [[6.8, 2.5, 0.45, 0.55]] },
   ];
   const MINI2 = { id: 'mini2', mini: true, name: 'Gold Star Deluxe', wind: 0,
-    desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, and a tough par 5 finale with a bit of everything. Par 25. Putter only!',
+    desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, and a tough par 5 finale with a bit of everything. Par 26. Putter only!',
     pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI2_SPECS.map((sp, i) => miniHole(Object.assign({ carpet: '#2f4fb5' }, sp), i + 1, MINI2_SPECS.length)) };
   MINI2.par = MINI2.holes.reduce((a, h) => a + h.par, 0); MINI2.yds = MINI2.holes.reduce((a, h) => a + h.yds, 0);
   const MINIS = [MINI, MINI2], isMiniId = id => id === 'mini' || id === 'mini2';
@@ -4142,6 +4142,11 @@
     }
     g.restore();
     for (const e of h.water) { ell(g, e, 0.15); g.fillStyle = '#e8e2d2'; g.fill(); ell(g, e); g.fillStyle = '#1d6fb8'; g.fill(); }
+    // (Dec 5 2026) map/thumbnail marks for the Deluxe toys and bumpers: castle walls, gates, loops, posts and pegs
+    for (const c of (h.castles || [])) { g.strokeStyle = '#8d867a'; g.lineWidth = 0.32; for (const w of [c.l, c.r]) { g.beginPath(); g.moveTo(w.a.x, w.a.y); g.lineTo(w.b.x, w.b.y); g.stroke(); }
+      g.strokeStyle = '#2a2a2e'; g.lineWidth = 0.08; g.setLineDash([0.08, 0.08]); g.beginPath(); g.moveTo(c.gate.a.x, c.gate.a.y); g.lineTo(c.gate.b.x, c.gate.b.y); g.stroke(); g.setLineDash([]); }
+    for (const lp of (h.loops || [])) { g.strokeStyle = '#F2C14E'; g.lineWidth = 0.12; g.beginPath(); g.moveTo(lp.x - lp.uy * 0.6, lp.y + lp.ux * 0.6); g.lineTo(lp.x + lp.uy * 0.6, lp.y - lp.ux * 0.6); g.stroke(); }
+    for (const p of (h.posts || [])) { g.fillStyle = '#F2C14E'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
     // rubber tee mat
     g.fillStyle = '#145f28'; g.fillRect(h.tee.x - 0.7, h.tee.y - 0.45, 1.4, 0.9);
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 0.05; g.strokeRect(h.tee.x - 0.6, h.tee.y - 0.35, 1.2, 0.7);
@@ -4414,6 +4419,47 @@
 
   let holeGroup = null, flagMesh = null, pinGroup = null, pinT = 0, pinPulled = false, pinDir = { x: 1, y: 0 }, disposables = [];
   // mini golf props: walls (red with a gold cap) that follow the ground, gold bumpers, spinning sweepers and a gold star sign
+  // (Dec 5 2026) Gold Star Deluxe props: castles and loops
+  function buildDeluxeProps(h, box, wallMat, capMat) {
+    if (h.castles && h.castles.length) {
+      const stone = new THREE.MeshLambertMaterial({ color: 0xb9b2a6 }), dark = new THREE.MeshLambertMaterial({ color: 0x8d867a }), roof = new THREE.MeshLambertMaterial({ color: 0xB3122B });
+      const iron = new THREE.MeshPhongMaterial({ color: 0x2a2a2e, specular: 0x666666, shininess: 40 }), flag = new THREE.MeshLambertMaterial({ color: 0xF2C14E, side: THREE.DoubleSide });
+      disposables.push(stone, dark, roof, iron, flag);
+      const CH = 0.62;
+      for (const c of h.castles) {
+        for (const w of [c.l, c.r]) {
+          const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
+          const cx = (w.a.x + w.b.x) / 2, cy = (w.a.y + w.b.y) / 2, gy = terrainH(h, cx, cy), ang = -Math.atan2(dy, dx);
+          const m = new THREE.Mesh(box, stone); m.scale.set(L, CH, w.th); m.position.set(cx, gy + CH / 2, cy); m.rotation.y = ang; m.castShadow = true; m.receiveShadow = true; holeGroup.add(m);
+          const n = Math.max(2, Math.floor(L / 0.32));
+          for (let i = 0; i < n; i += 2) { const t = (i + 0.5) / n, b2 = new THREE.Mesh(box, dark); b2.scale.set(L / n, 0.14, w.th + 0.02);
+            b2.position.set(w.a.x + dx * t, gy + CH + 0.07, w.a.y + dy * t); b2.rotation.y = ang; holeGroup.add(b2); }
+        }
+        const g = c.gate;
+        for (const q of [g.a, g.b]) {
+          const gy = terrainH(h, q.x, q.y), tw = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.0, 14), stone); tw.position.set(q.x, gy + 0.5, q.y); tw.castShadow = true;
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 14), roof); cone.position.set(q.x, gy + 1.25, q.y); cone.castShadow = true;
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), iron); pole.position.set(q.x, gy + 1.65, q.y);
+          const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.16), flag); fl.position.set(q.x + 0.14, gy + 1.76, q.y);
+          disposables.push(tw.geometry, cone.geometry, pole.geometry, fl.geometry); holeGroup.add(tw, cone, pole, fl);
+        }
+        // the arch over the gate and the portcullis (an iron grid that slides up when the gate opens)
+        const gx = (g.a.x + g.b.x) / 2, gz = (g.a.y + g.b.y) / 2, gy = terrainH(h, gx, gz), gl = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y), ang = -Math.atan2(g.b.y - g.a.y, g.b.x - g.a.x);
+        const arch = new THREE.Mesh(box, stone); arch.scale.set(gl + 0.1, 0.22, 0.3); arch.position.set(gx, gy + CH + 0.05, gz); arch.rotation.y = ang; holeGroup.add(arch);
+        const pc = new THREE.Group(); pc.position.set(gx, 0, gz); pc.rotation.y = ang;
+        for (let i = 0; i < 5; i++) { const bar = new THREE.Mesh(box, iron); bar.scale.set(0.03, 0.5, 0.03); bar.position.set(-gl / 2 + gl * (i + 0.5) / 5, gy + 0.25, 0); pc.add(bar); }
+        for (const yy of [0.1, 0.3, 0.48]) { const bar = new THREE.Mesh(box, iron); bar.scale.set(gl, 0.03, 0.03); bar.position.set(0, gy + yy, 0); pc.add(bar); }
+        const holder = new THREE.Group(); holder.add(pc); holeGroup.add(holder); g.mesh = holder;
+      }
+    }
+    // (Dec 5 2026) loops: a gold ring standing over the lane
+    for (const lp of (h.loops || [])) {
+      const geo = new THREE.TorusGeometry(lp.r + BALL_R, 0.045, 10, 40), m = new THREE.Mesh(geo, capMat); disposables.push(geo);
+      m.position.set(lp.x, terrainH(h, lp.x, lp.y) + lp.r + BALL_R, lp.y); m.rotation.y = Math.atan2(-lp.uy, lp.ux); m.castShadow = true; holeGroup.add(m);
+      const rail = new THREE.TorusGeometry(lp.r + BALL_R + 0.07, 0.02, 6, 40), m2 = new THREE.Mesh(rail, wallMat); disposables.push(rail);
+      m2.position.copy(m.position); m2.rotation.copy(m.rotation); holeGroup.add(m2);
+    }
+  }
   function buildMiniProps(h) {
     const wallMat = new THREE.MeshLambertMaterial({ color: 0xB3122B }), capMat = new THREE.MeshLambertMaterial({ color: 0xF2C14E, emissive: 0x3a2400 });
     const box = new THREE.BoxGeometry(1, 1, 1);
@@ -4455,44 +4501,7 @@
       g.add(hub, bar, tip); holeGroup.add(g); sp.mesh = g;
     }
     // (Dec 5 2026) castles: stone walls with battlements, a tower each side of the gate and a portcullis that drops shut
-    if (h.castles && h.castles.length) {
-      const stone = new THREE.MeshLambertMaterial({ color: 0xb9b2a6 }), dark = new THREE.MeshLambertMaterial({ color: 0x8d867a }), roof = new THREE.MeshLambertMaterial({ color: 0xB3122B });
-      const iron = new THREE.MeshPhongMaterial({ color: 0x2a2a2e, specular: 0x666666, shininess: 40 }), flag = new THREE.MeshLambertMaterial({ color: 0xF2C14E, side: THREE.DoubleSide });
-      disposables.push(stone, dark, roof, iron, flag);
-      const CH = 0.62;
-      for (const c of h.castles) {
-        for (const w of [c.l, c.r]) {
-          const dx = w.b.x - w.a.x, dy = w.b.y - w.a.y, L = Math.hypot(dx, dy); if (L < 0.01) continue;
-          const cx = (w.a.x + w.b.x) / 2, cy = (w.a.y + w.b.y) / 2, gy = terrainH(h, cx, cy), ang = -Math.atan2(dy, dx);
-          const m = new THREE.Mesh(box, stone); m.scale.set(L, CH, w.th); m.position.set(cx, gy + CH / 2, cy); m.rotation.y = ang; m.castShadow = true; m.receiveShadow = true; holeGroup.add(m);
-          const n = Math.max(2, Math.floor(L / 0.32));
-          for (let i = 0; i < n; i += 2) { const t = (i + 0.5) / n, b2 = new THREE.Mesh(box, dark); b2.scale.set(L / n, 0.14, w.th + 0.02);
-            b2.position.set(w.a.x + dx * t, gy + CH + 0.07, w.a.y + dy * t); b2.rotation.y = ang; holeGroup.add(b2); }
-        }
-        const g = c.gate;
-        for (const q of [g.a, g.b]) {
-          const gy = terrainH(h, q.x, q.y), tw = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.0, 14), stone); tw.position.set(q.x, gy + 0.5, q.y); tw.castShadow = true;
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.5, 14), roof); cone.position.set(q.x, gy + 1.25, q.y); cone.castShadow = true;
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), iron); pole.position.set(q.x, gy + 1.65, q.y);
-          const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.16), flag); fl.position.set(q.x + 0.14, gy + 1.76, q.y);
-          disposables.push(tw.geometry, cone.geometry, pole.geometry, fl.geometry); holeGroup.add(tw, cone, pole, fl);
-        }
-        // the arch over the gate and the portcullis (an iron grid that slides up when the gate opens)
-        const gx = (g.a.x + g.b.x) / 2, gz = (g.a.y + g.b.y) / 2, gy = terrainH(h, gx, gz), gl = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y), ang = -Math.atan2(g.b.y - g.a.y, g.b.x - g.a.x);
-        const arch = new THREE.Mesh(box, stone); arch.scale.set(gl + 0.1, 0.22, 0.3); arch.position.set(gx, gy + CH + 0.05, gz); arch.rotation.y = ang; holeGroup.add(arch);
-        const pc = new THREE.Group(); pc.position.set(gx, 0, gz); pc.rotation.y = ang;
-        for (let i = 0; i < 5; i++) { const bar = new THREE.Mesh(box, iron); bar.scale.set(0.03, 0.5, 0.03); bar.position.set(-gl / 2 + gl * (i + 0.5) / 5, gy + 0.25, 0); pc.add(bar); }
-        for (const yy of [0.1, 0.3, 0.48]) { const bar = new THREE.Mesh(box, iron); bar.scale.set(gl, 0.03, 0.03); bar.position.set(0, gy + yy, 0); pc.add(bar); }
-        const holder = new THREE.Group(); holder.add(pc); holeGroup.add(holder); g.mesh = holder;
-      }
-    }
-    // (Dec 5 2026) loops: a gold ring standing over the lane
-    for (const lp of (h.loops || [])) {
-      const geo = new THREE.TorusGeometry(lp.r + BALL_R, 0.045, 10, 40), m = new THREE.Mesh(geo, capMat); disposables.push(geo);
-      m.position.set(lp.x, terrainH(h, lp.x, lp.y) + lp.r + BALL_R, lp.y); m.rotation.y = Math.atan2(-lp.uy, lp.ux); m.castShadow = true; holeGroup.add(m);
-      const rail = new THREE.TorusGeometry(lp.r + BALL_R + 0.07, 0.02, 6, 40), m2 = new THREE.Mesh(rail, wallMat); disposables.push(rail);
-      m2.position.copy(m.position); m2.rotation.copy(m.rotation); holeGroup.add(m2);
-    }
+    try { buildDeluxeProps(h, box, wallMat, capMat); } catch (e) { console.warn('deluxe props', e); }
     // gold star sign beside the tee
     const shape = new THREE.Shape(); starPts(0, 0, 0.55, 0.24).forEach(([x, y], i) => i ? shape.lineTo(x, -y) : shape.moveTo(x, -y)); shape.closePath();
     const sGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
