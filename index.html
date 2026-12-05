@@ -4521,12 +4521,13 @@
       }
     }
     // (Dec 5 2026) loops: a wide red track you can see the ball ride round (an open tube standing across the lane) with gold rails
-    const trackMat = new THREE.MeshLambertMaterial({ color: 0xB3122B, side: THREE.DoubleSide }); disposables.push(trackMat);
+    const trackMat = new THREE.MeshLambertMaterial({ color: 0xd21f3c, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }); disposables.push(trackMat);
     for (const lp of (h.loops || [])) {
       const R0 = lp.r + BALL_R, TW = 0.62, gy = terrainH(h, lp.x, lp.y), g = new THREE.Group();
       g.position.set(lp.x, gy + R0, lp.y); g.rotation.y = Math.atan2(-lp.uy, lp.ux); holeGroup.add(g);
-      const tube = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 0.02, R0 + 0.02, TW, 44, 1, true), trackMat); tube.rotation.x = Math.PI / 2; tube.castShadow = true; g.add(tube);
-      for (const z of [-TW / 2, TW / 2]) { const rl = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.04, 0.045, 10, 44), capMat); rl.position.z = z; g.add(rl); disposables.push(rl.geometry); }
+      // the track is a see-through ribbon with an opening at the bottom where the ball rolls in and out
+      const GAP = 0.5, tube = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 0.02, R0 + 0.02, TW * 0.8, 44, 1, true, GAP, Math.PI * 2 - GAP * 2), trackMat); tube.rotation.x = Math.PI / 2; g.add(tube);
+      for (const z of [-TW * 0.4, TW * 0.4]) { const rl = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.04, 0.04, 10, 44, Math.PI * 2 - GAP * 2), capMat); rl.position.z = z; rl.rotation.z = -Math.PI / 2 + GAP; g.add(rl); disposables.push(rl.geometry); }
       for (const z of [-TW / 2 - 0.08, TW / 2 + 0.08]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, R0 * 2 + 0.2, 10), capMat); st.position.set(0, 0.1, z); g.add(st); disposables.push(st.geometry); }
       disposables.push(tube.geometry);
     }
