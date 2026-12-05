@@ -4532,9 +4532,9 @@
       disposables.push(tube.geometry);
     }
     for (const L of (h.lifts || [])) {
-      const b = h.bounds, w = b.w * 0.98, pl = new THREE.Group(), deck = new THREE.Mesh(box, capMat); deck.scale.set(w, 0.08, 0.7); deck.position.y = 0.04; pl.add(deck);
+      const xs = h.area.map(q => q.x), ax = Math.min(...xs), bx = Math.max(...xs), w = (bx - ax) * 0.96, pl = new THREE.Group(), deck = new THREE.Mesh(box, capMat); deck.scale.set(w, 0.08, 0.7); deck.position.y = 0.04; pl.add(deck);
       const edge = new THREE.Mesh(box, wallMat); edge.scale.set(w, 0.16, 0.06); edge.position.set(0, 0.08, 0.36 * Math.sign(L.ya - L.yb)); pl.add(edge);
-      L.cx = b.x + b.w / 2; holeGroup.add(pl); L.mesh = pl;
+      L.cx = (ax + bx) / 2; holeGroup.add(pl); L.mesh = pl;
     }
   }
   function buildMiniProps(h) {
@@ -6988,7 +6988,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11135,7 +11135,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.05c', NEWS_NUM = '4.7';
+  const NEWS_VER = '2026.12.05f', NEWS_NUM = '4.8';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11178,8 +11178,13 @@
   // (Nov 4 2026) Update 3.1
   // (Nov 13 2026) Update 4.1
   // (Nov 20 2026) Update 4.4
-  // (Dec 5 2026) Update 4.7
+  // (Dec 5 2026) Update 4.8
   const NEWS = [
+    ['star', '<b>Gold Star Deluxe, rebuilt:</b> green carpet, real loop tracks with walls that funnel you in, big castles up on platforms (with solid towers), an <b>elevator</b> on Plinko, a pond with a beach on Plinko Palace, and a <b>curved boardwalk over water</b> on the par 5 finale. Par 24.'],
+    ['user', '<b>Golf bags</b> are chunkier, with bigger headcovers and a pom-pom.'],
+    ['gift', 'Christmas outfits, bags, balls and patterns only show once you\'ve earned them.'],
+  ];
+  const NEWS_47 = [
     ['star', '<b>✨ Gold Star Deluxe</b>: a second mini golf course with <b>loop-de-loops</b>, <b>castles</b> (the portcullis drops shut!), <b>plinko boards</b>, ramps and a tough par 5 finale. Switch courses on the mini golf page.'],
     ['target', '<b>Spin like a pool shot:</b> tap SPIN and drag the dot to where you strike the ball. Low = backspin, high = it runs out, left/right = it curves that way. Works on every club once your Pro Ball is level 7.'],
     ['club', '<b>Amateur to tour pro:</b> every club starts at amateur distance and Power upgrades take it to tour-pro numbers. A fully upgraded Thunder Driver carries about 295.'],
@@ -11322,7 +11327,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['4.7', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.8', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.7', 'Dec 5, 2026', NEWS_47.map(n => n[1])],
     ['4.6', 'Dec 5, 2026', NEWS_46.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
