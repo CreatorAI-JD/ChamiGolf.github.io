@@ -1358,7 +1358,7 @@
       <section id="tab-awards" class="hidden"><div id="awardsBody"></div></section>
       <section id="tab-stats" class="hidden">
         <!-- (Dec 5 2026) Stats is split into four views so nothing needs a long scroll -->
-        <div class="seg stSeg" id="stSeg"><button data-stv="me" class="on">MY STATS</button><button data-stv="power">⚡ POWER</button><button data-stv="holes">🚩 HOLES</button><button data-stv="how">HOW TO PLAY</button></div>
+        <div class="seg stSeg" id="stSeg"><button data-stv="me" class="on">MY STATS</button><button data-stv="power">⚡ POWER</button><button data-stv="how">HOW TO PLAY</button></div>
         <div data-stp="me">
           <div class="tiles" id="statTiles"></div>
           <div class="sect">BEST ROUNDS</div>
@@ -1367,7 +1367,6 @@
           <button class="reset" id="resetBtn">Reset all progress</button>
         </div>
         <div data-stp="power" class="hidden"><div id="powerBox"></div></div>
-        <div data-stp="holes" class="hidden"><div id="flagHoles"></div></div>
         <div data-stp="how" class="hidden"><div id="howBody"></div></div>
       </section>
     </div>
@@ -6943,8 +6942,7 @@
   }
   function renderCourse() {
     const c = course, open = isUnlocked(c), best = save.stats.bestBy[c.id], played = save.stats.roundsBy[c.id] || 0;
-    const cf = courseFlags(c);
-    const holes = c.holes.map((h, i) => `<div><span class="hm" style="background-image:url('${holeThumb(c, i)}')"></span>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}${cf && cf.hard === i ? ' <i class="hflag hard">🚩 HARDEST</i>' : cf && cf.easy === i ? ' <i class="hflag easy">⛳ EASIEST</i>' : ''}</span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`).join('');
+    const holes = c.holes.map((h, i) => `<div><span class="hm" style="background-image:url('${holeThumb(c, i)}')"></span>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}</span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`).join('');
     const bag = CLUBS.map(m => m.short).join(' · ');
     $('courseDetail').innerHTML = `<button class="back" data-cback="1">← All courses</button>
       <div class="cdname">${c.name}</div><div class="cddesc">${c.desc}</div>
@@ -9803,7 +9801,6 @@
       const b = s.bestBy[c.id];
       return `<div><span>${c.name}</span><b>${b == null ? (isUnlocked(c) ? 'Not played' : 'Locked') : `${c.par + b}(${fmtRel(b)})`}</b></div>`;
     }).join('');
-    try { $('flagHoles').innerHTML = flaggedHtml(); } catch (e) { $('flagHoles').innerHTML = ''; }
     try { renderPower(); } catch (e) {}
     setTimeout(() => { try { powerSync(); } catch (e) {} }, 800);
   }
@@ -10798,7 +10795,7 @@
   let admView = 'players', admCid = 'pines', admMode = 'daily';
   // Creator's Pick for the golfers who helped with the game. The creator's device hands these out on its own when exactly
   // one golfer in the player directory has that first name (otherwise use "Find a member" and tap 🎁).
-  const admTabs = [['players', '🔎 Find a member'], ['aces', '🎯 Holes in one'], ['reviews', '📋 Scorecard review'], ['flags', '🚩 Flags'], ['bans', '⛔ Bans'], ['boards', '🏆 Leaderboards']];
+  const admTabs = [['players', '🔎 Find a member'], ['holes', '⛳ Hole difficulty'], ['aces', '🎯 Holes in one'], ['reviews', '📋 Scorecard review'], ['flags', '🚩 Flags'], ['bans', '⛔ Bans'], ['boards', '🏆 Leaderboards']];
   let admFlagDocs = {};
   // One flagged round's scorecard: the card the flag carried (holes played so far), plus the final card of that round if it came in
   function admRoundCard(id) {
@@ -10945,6 +10942,8 @@
       .sort((a, b) => (String(a.n).startsWith(admQ) ? 0 : 1) - (String(b.n).startsWith(admQ) ? 0 : 1) || String(a.n).localeCompare(String(b.n))).slice(0, 60);
     admFound.forEach(p => { admGifted[p.uid] = d.gifts.includes(p.uid); });
   }
+  let admHoles = null, admHoleMin = 3;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-adm-holes-refresh]'); if (!b) return; e.stopPropagation(); admHoles = null; renderAdmin(); }, true);
   async function renderAdmin() {
     const box = $('adminBody');
     if (!isCreator()) { box.innerHTML = '<div class="empty">Creator only.</div>'; return; }
@@ -11006,6 +11005,28 @@
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;
+      } else if (admView === 'holes') {
+        // (Dec 5 2026) the easiest and hardest holes in the game, from every golfer's saved hole-by-hole scores (stats.hs)
+        if (!admHoles || Date.now() - admHoles.at > 600e3) {
+          await admSyncBans();
+          const snap = await fbDb.collection('users').orderBy('updated', 'desc').limit(600).get(), agg = {};
+          let players = 0;
+          snap.docs.forEach(d => { if (bannedSet.has(d.id)) return; let sv; try { sv = JSON.parse(d.data().data || '{}'); } catch (e) { return; }
+            const hs = sv && sv.stats && sv.stats.hs; if (!hs) return; players++;
+            for (const k in hs) { const r = hs[k]; if (!Array.isArray(r) || !r[0]) continue; const a = agg[k] || (agg[k] = { n: 0, sum: 0, who: 0 }); a.n += r[0]; a.sum += r[1]; a.who++; } });
+          admHoles = { at: Date.now(), agg, players, read: snap.size };
+        }
+        const rows = Object.entries(admHoles.agg).map(([k, a]) => { const [cid, hi] = k.split('.'), c = courseById(cid), h = c && c.id === cid && c.holes[+hi];
+            return h ? { c, hi: +hi, h, n: a.n, who: a.who, avg: a.sum / a.n } : null; }).filter(r => r && r.n >= admHoleMin);
+        rows.sort((a, b) => b.avg - a.avg);
+        const row = (r, hard) => `<div class="fh ${hard ? 'hard' : 'easy'}"><span class="fl">${hard ? '🚩' : '⛳'}</span><span class="ft"><b>${esc(r.c.name)} #${r.hi + 1}</b> <small>${esc(r.h.name || '')} · Par ${r.h.par} · ${r.h.yds} yds</small></span>
+          <em>${r.avg > 0 ? '+' : ''}${r.avg.toFixed(2)} avg · ${r.n} plays · ${r.who} golfers</em></div>`;
+        v.innerHTML = `<div class="tnote" style="text-align:left">Every hole's average score vs par across all golfers (from ${admHoles.players} golfers' saves, ${admHoles.read} read). Only holes played at least
+            <select id="admHoleMin">${[3, 10, 25, 50].map(n => `<option value="${n}"${n === admHoleMin ? ' selected' : ''}>${n}</option>`).join('')}</select> times. Scores started being recorded on Dec 5 2026, so it fills in as people play.
+            <button class="linkbtn" data-adm-holes-refresh="1">Refresh</button></div>
+          ${rows.length ? `<div class="fhBox"><div class="fhH">HARDEST 10 · highest average vs par</div>${rows.slice(0, 10).map(r => row(r, true)).join('')}
+            <div class="fhH">EASIEST 10 · lowest average vs par</div>${rows.slice(-10).reverse().map(r => row(r, false)).join('')}</div>` : '<div class="empty">Not enough hole scores yet.</div>'}`;
+        const sel = $('admHoleMin'); if (sel) sel.onchange = () => { admHoleMin = +sel.value; renderAdmin(); };
       } else if (admView === 'boards') {
         const list = COURSES.concat(MINIS);
         const rows = await fetchBoard(admCid, admMode === 'daily' ? etDay() : null, 25);
