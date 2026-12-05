@@ -7032,7 +7032,8 @@
   }
   // Stryke Links Gold (now 9 holes) and Stryke Links Black (now 18 holes) changed length on Oct 20 2026, so they got fresh boards.
   // (Oct 28 2026) 3C Par Three became 6 holes and TPC Saragosa 9, so they got fresh boards too.
-  const BOARD_ID = { clyellow: ['clyellow9', '2026-10-20'], clblack: ['clblack18', '2026-10-20'], par3: ['par3h6', '2026-10-28'], coast: ['coast9', '2026-10-28'] };
+  const BOARD_ID = { clyellow: ['clyellow9', '2026-10-20'], clblack: ['clblack18', '2026-10-20'], par3: ['par3h6', '2026-10-28'], coast: ['coast9', '2026-10-28'],
+    ott: ['ott2', '2026-12-05'] };   // (Dec 5 2026) Ott Fields got harder: fresh all-time and daily boards from today
   const boardId = (cid, day) => { const b = BOARD_ID[cid]; return b && !(day && day < b[1]) ? b[0] : cid; };
   const scoresRef = (cid, day) => day ? fbDb.collection('courses').doc(boardId(cid, day) + SEASON).collection('days').doc(day).collection('scores')
     : fbDb.collection('courses').doc(boardId(cid) + SEASON).collection('scores');
@@ -11535,7 +11536,8 @@
 
   // developer hook for automated testing (only with #sgdbg in the address; nothing changes for players)
   if (location.hash === '#sgdbg') window.__sg = { get hole() { return hole; }, get ball() { return ball; }, get state() { return state; }, get strokes() { return strokes; },
-    shoot, aim: a => { aimAng = a; }, startRound, courseById, get miniT() { return miniT; }, loadHole: i => loadHole(i) };
+    shoot, aim: a => { aimAng = a; }, startRound, courseById, get miniT() { return miniT; }, loadHole: i => loadHole(i),
+    setClub: i => setClub(i), get clubIdx() { return clubIdx; }, CLUBS, stockNow, terrainAt: p => terrainAt(p), distToPin: () => distToPin(), get holeIdx() { return holeIdx; } };
   // ================= Loop =================
   let last = performance.now(), acc = 0;
   const STEP = 1 / 120;
