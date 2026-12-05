@@ -408,6 +408,11 @@
   .mcard .mi{flex:1;min-width:0}
   .mcard .mn{font:700 16px Oswald,sans-serif;color:var(--gold-l);text-transform:uppercase}.mcard .mn small{font:600 12px Inter;color:#fff;opacity:.75;text-transform:none}
   .md{font-size:12px;color:#f3d7a8;line-height:1.35}
+  .mdist{font-size:12px;color:#f6dcb0;margin:2px 0 3px}.mdist b{color:#fff}
+  .mbars{display:grid;gap:3px;margin:5px 0 4px;max-width:260px}
+  .mbar{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;font:800 9.5px Inter;letter-spacing:.06em;text-transform:uppercase;color:#f3d7a8}
+  .mbar i{display:block;height:6px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}.mbar b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold-d),var(--gold-l))}
+  .howpick{font-size:12px;line-height:1.45;color:#f3e6d0;background:rgba(0,0,0,.25);border:1px solid rgba(242,193,78,.3);border-radius:12px;padding:8px 11px;margin-bottom:8px}.howpick b{color:var(--gold-l)}
   .dlt{display:inline-block;margin:4px 4px 0 0;padding:2px 7px;border-radius:999px;font:800 10px Inter;letter-spacing:.04em;background:rgba(255,255,255,.12)}
   .dlt.up{background:rgba(80,190,110,.25);color:#b9f5c8}.dlt.dn{background:rgba(255,90,90,.2);color:#ffc2c2}
   /* (Nov 19 2026) right column of the Clubs tab: Stats on top, the Driving Range card neatly under it */
@@ -475,8 +480,10 @@
   .model.on .mn{color:var(--gold-l)}
   .tagon{font:800 10px Inter;letter-spacing:.1em;color:var(--red-dd);background:var(--gold);border-radius:999px;padding:4px 9px;white-space:nowrap}
   button.ghost.sm{padding:6px 14px;font-size:14px}
+  /* (Dec 5 2026) a real practice-tee backdrop: sky with a low sun, distant hills, a tree line, a mown fairway and a flag */
   .gstage{position:relative;height:300px;border-radius:18px;overflow:hidden;border:2px solid rgba(242,193,78,.55);
-          background:radial-gradient(ellipse at 50% 85%,#4f9d48 0%,#2f6f30 45%,#3f8fd6 46%,#b9dcf3 100%)}
+          background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.28),rgba(0,0,0,0) 60%),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMax slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%232f7fd0'/><stop offset='.55' stop-color='%239fd0f2'/><stop offset='.62' stop-color='%23f3e6c6'/></linearGradient><radialGradient id='g' cx='.72' cy='.42' r='.35'><stop offset='0' stop-color='%23fff6d8' stop-opacity='.9'/><stop offset='1' stop-color='%23fff6d8' stop-opacity='0'/></radialGradient><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%237cc46a'/><stop offset='1' stop-color='%233f8b3c'/></linearGradient></defs><rect width='400' height='300' fill='url(%23s)'/><rect width='400' height='300' fill='url(%23g)'/><path d='M0 170 Q60 140 130 160 T260 150 T400 158 V300 H0Z' fill='%2385a9b8' opacity='.55'/><path d='M0 182 q10-22 20-4 q8-26 18-2 q12-30 22-4 q8-18 16 0 q12-28 24-2 q10-20 18 0 q12-34 26-4 q10-20 20 2 q12-26 22-2 q8-16 16 2 q14-32 26-2 q10-22 20 0 q12-28 22-2 q10-18 18 2 q12-30 24-2 q10-22 20 0 q12-26 22-2 q8-20 18 2 q14-28 26-2 q10-20 22 2 V300 H0Z' fill='%23356e3a'/><path d='M0 196 H400 V300 H0Z' fill='url(%23f)'/><path d='M0 196 L120 300 H175 L60 196Z M140 196 L235 300 H290 L200 196Z M280 196 L350 300 H400 V260 L340 196Z' fill='%23ffffff' opacity='.07'/><circle cx='330' cy='205' r='2' fill='%23fff'/><path d='M330 205 V176' stroke='%23fff' stroke-width='1.2'/><path d='M330 176 l10 3 -10 3z' fill='%23d81f3a'/></svg>") center bottom/cover no-repeat,#9fd0f2}
+  .gstage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 40px rgba(0,0,0,.35);border-radius:16px}
   #gPrev{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
   .gstage .spinHint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font:700 11px Inter;letter-spacing:.08em;color:#fff;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px;pointer-events:none}
   .nameRow{display:block;font:800 10px Inter;letter-spacing:.16em;color:var(--gold);margin:14px 2px 0;text-transform:uppercase}
@@ -543,6 +550,7 @@
   .pcard.on{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(255,224,138,.25);background:#6d0a1a}
   .pcard .mini{display:flex;flex-direction:column;width:46px;height:46px;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
   .pcard .mini i{flex:1;display:block}
+  .pcard .mini.oi{width:56px;height:56px;display:block}.pcard .mini.oi svg{display:block}
   .pcard .mini{position:relative}
   .pcard.locked{opacity:.75}
   .pcard.locked .mini{filter:grayscale(.6) brightness(.7)}
@@ -1790,35 +1798,47 @@
   const PUTTER = 7;
 
   // ================= Golfer looks =================
+  // (Dec 5 2026) NO MORE SUITS: real golf clothes. Every outfit is a top style (polo, quarter-zip, sweater vest or sweater),
+  // a fabric pattern, pants or shorts, and a hat (cap, visor, bucket or flat cap). Colour keys kept their old names so saves
+  // and bought colours carry over: jacket = the top, shirt = the collar (or the polo under a vest/sweater), tie = the accent
+  // (polo placket and sleeve rims, the quarter-zip's zip, the vest's trim), trim = the sweater's sleeve stripe.
+  const LOOK_DEF = { style: 'polo', legs: 'pants', hat: 'cap', hatc: '#B3122B', pat: '', patc: '' };
   const LOOK_PRESETS = [
-    { name: 'Classic Outfit', look: { style: 'suit', jacket: '#1f2c4d', shirt: '#ffffff', tie: '#B3122B', pants: '#1f2c4d', shoes: '#111111', trim: '#F2C14E', skin: '#e0ac7e', hair: '#3b2416' } },
-    { name: 'Red & Gold', price: 1500, look: { style: 'suit', jacket: '#B3122B', shirt: '#ffffff', tie: '#F2C14E', pants: '#1c1c22', shoes: '#111111' } },
-    { name: 'Clubhouse Sweater', lock: 'senior', look: { style: 'sweater', jacket: '#f4f1ea', trim: '#F2C14E', shirt: '#bcd6f2', tie: '#2747a8', pants: '#8a8d93', shoes: '#111111' } },
-    { name: 'Tour Pro Outfit', price: 1800, look: { style: 'suit', jacket: '#111113', shirt: '#ffffff', tie: '#09090a', pants: '#111113', shoes: '#0a0a0a' } },
-    { name: 'Gold Jacket', price: 4000, look: { style: 'suit', jacket: '#C9962B', shirt: '#ffffff', tie: '#B3122B', pants: '#1c1c22', shoes: '#111111' } },
-    { name: 'Green Jacket', lock: 'masters', look: { style: 'suit', jacket: '#1f5a34', shirt: '#ffffff', tie: '#1f5a34', pants: '#b9a47c', shoes: '#eeeeea' } },
+    { name: 'Stryke Classic', look: { style: 'polo', jacket: '#eeeeea', shirt: '#B3122B', tie: '#B3122B', pants: '#1f2c4d', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#B3122B', trim: '#F2C14E', pat: '', patc: '', skin: '#e0ac7e', hair: '#3b2416' } },
+    { name: 'Red & Gold', price: 1500, look: { style: 'polo', jacket: '#B3122B', shirt: '#F2C14E', tie: '#F2C14E', pants: '#111113', legs: 'pants', shoes: '#0a0a0a', hat: 'cap', hatc: '#111113', pat: '', patc: '' } },
+    { name: 'Summer Shorts', price: 1200, look: { style: 'polo', jacket: '#ef7a63', shirt: '#ffffff', tie: '#f2f2ee', pants: '#d8cfb8', legs: 'shorts', shoes: '#eeeeea', hat: 'visor', hatc: '#eeeeea', pat: '', patc: '' } },
+    { name: 'Sky Quarter-Zip', price: 1600, look: { style: 'quarter', jacket: '#6fb3e0', shirt: '#ffffff', tie: '#f2f2ee', pants: '#d8cfb8', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#eeeeea', pat: '', patc: '' } },
+    { name: 'Tour Blackout', price: 1800, look: { style: 'quarter', jacket: '#111113', shirt: '#111113', tie: '#f2f2ee', pants: '#3a3d42', legs: 'pants', shoes: '#0a0a0a', hat: 'cap', hatc: '#111113', pat: '', patc: '' } },
+    { name: 'Retro Stripe', price: 2000, look: { style: 'polo', jacket: '#eeeeea', shirt: '#1f2c4d', tie: '#1f2c4d', pants: '#b9a47c', legs: 'pants', shoes: '#4a2c17', hat: 'flat', hatc: '#b9a47c', pat: 'stripe', patc: '#1f2c4d' } },
+    { name: 'Links Vest', price: 2200, look: { style: 'vest', jacket: '#1f2c4d', shirt: '#bcd6f2', tie: '#f2f2ee', pants: '#8a8d93', legs: 'pants', shoes: '#4a2c17', hat: 'flat', hatc: '#1f2c4d', pat: '', patc: '' } },
+    { name: 'Gold Rush', price: 4000, look: { style: 'polo', jacket: '#C9962B', shirt: '#111113', tie: '#09090a', pants: '#eeeeea', legs: 'pants', shoes: '#eeeeea', hat: 'visor', hatc: '#eeeeea', pat: '', patc: '' } },
+    { name: 'Clubhouse Sweater', lock: 'senior', look: { style: 'sweater', jacket: '#f4f1ea', trim: '#F2C14E', shirt: '#bcd6f2', tie: '#2747a8', pants: '#8a8d93', legs: 'pants', shoes: '#111111', hat: 'flat', hatc: '#8a8d93', pat: '', patc: '' } },
+    { name: 'Champion\'s Green', lock: 'masters', look: { style: 'vest', jacket: '#1f5a34', shirt: '#ffffff', tie: '#F2C14E', pants: '#b9a47c', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#1f5a34', pat: '', patc: '' } },
     // (Nov 3 2026) the hardest outfit in the game: finish UNDER par on every course
-    { name: 'Stryke Legend Jacket', lock: 'chamiman', look: { style: 'suit', jacket: '#6b0f1e', shirt: '#F2C14E', tie: '#111113', pants: '#111113', shoes: '#111111' } },
-    // (Nov 19 2026) level-up outfits
-    // (Nov 20 2026) redesigned: each one has its own colour story instead of a shuffle of the shop colours
-    // (Nov 20 2026) designer outfits: pattern + contrast lapels + pocket square + buttons
-    { name: 'Range Rat', lock: 'lv10', look: { style: 'suit', jacket: '#2c4f73', shirt: '#ffffff', tie: '#B3122B', pants: '#cdb88f', shoes: '#6b4226', pat: 'check', patc: '#e9c766', lap: '#1d3550', sq: '#F2C14E', btn: 'gold' } },   // navy windowpane blazer, khakis
-    { name: 'Tour Elite', lock: 'lv25', look: { style: 'suit', jacket: '#3d2266', shirt: '#ffffff', tie: '#F2C14E', pants: '#18181c', shoes: '#111111', pat: 'pin', patc: '#c9a7ff', lap: '#111113', sq: '#F2C14E', btn: 'gold' } },   // purple pinstripe, black satin lapels
-    { name: 'Stryke Platinum', lock: 'lv50', look: { style: 'suit', jacket: '#b9c0ca', shirt: '#16181d', tie: '#B3122B', pants: '#24262c', shoes: '#16181d', pat: 'herring', patc: '#ffffff', lap: '#16181d', sq: '#B3122B', btn: '' } },   // silver herringbone, black lapels
+    { name: 'Stryke Legend', lock: 'chamiman', look: { style: 'quarter', jacket: '#6b0f1e', shirt: '#6b0f1e', tie: '#F2C14E', pants: '#111113', legs: 'pants', shoes: '#111111', hat: 'cap', hatc: '#6b0f1e', pat: 'pin', patc: '#F2C14E' } },
+    // level-up outfits
+    { name: 'Range Rat', lock: 'lv10', look: { style: 'polo', jacket: '#2c4f73', shirt: '#ffffff', tie: '#B3122B', pants: '#b9a47c', legs: 'shorts', shoes: '#4a2c17', hat: 'bucket', hatc: '#b9a47c', pat: 'stripe', patc: '#e9eef5' } },
+    { name: 'Tour Elite', lock: 'lv25', look: { style: 'vest', jacket: '#3d2266', shirt: '#ffffff', tie: '#F2C14E', pants: '#18181c', legs: 'pants', shoes: '#111111', hat: 'cap', hatc: '#3d2266', pat: 'argyle', patc: '#c9a7ff' } },
+    { name: 'Stryke Platinum', lock: 'lv50', look: { style: 'quarter', jacket: '#b9c0ca', shirt: '#b9c0ca', tie: '#B3122B', pants: '#24262c', legs: 'pants', shoes: '#16181d', hat: 'cap', hatc: '#16181d', pat: 'chev', patc: '#ffffff' } },
     // (Dec 5 2026) Christmas Pass tier 6
-    { name: 'Christmas Sweater', lock: 'xmas26', look: { style: 'sweater', jacket: '#1f5a34', trim: '#ffffff', shirt: '#ffffff', tie: '#B3122B', pants: '#1c1c22', shoes: '#111111' } },
-    { name: 'Hall of Fame', lock: 'lv100', look: { style: 'suit', jacket: '#d9a92e', shirt: '#111113', tie: '#B3122B', pants: '#111113', shoes: '#111111', pat: 'diamond', patc: '#fff2b8', lap: '#111113', sq: '#B3122B', btn: 'gold' } },   // gold diamond weave, black tux lapels
+    { name: 'Christmas Sweater', lock: 'xmas26', look: { style: 'sweater', jacket: '#1f5a34', trim: '#ffffff', shirt: '#ffffff', tie: '#B3122B', pants: '#1c1c22', legs: 'pants', shoes: '#111111', hat: 'cap', hatc: '#B3122B', pat: 'fair', patc: '#ffffff' } },
+    { name: 'Hall of Fame', lock: 'lv100', look: { style: 'polo', jacket: '#d9a92e', shirt: '#111113', tie: '#111113', pants: '#111113', legs: 'pants', shoes: '#111111', hat: 'cap', hatc: '#111113', pat: 'diamond', patc: '#fff2b8' } },
   ];
   LOOK_PRESETS.forEach(p => { if (p.price) p.price = salePrice(p.price); });
   const SWATCHES = {
     jacket: [['Off-white', '#f4f1ea'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Charcoal', '#3a3d42'], ['Gray', '#7d8088'], ['Red', '#B3122B'], ['Maroon', '#6b0f1e'],
-             ['Gold', '#C9962B'], ['Royal', '#2747a8'], ['Green', '#1f5a34'], ['Brown', '#5a3b24'], ['Tan', '#b9a47c'], ['White', '#eeeeea']],
+             ['Gold', '#C9962B'], ['Royal', '#2747a8'], ['Green', '#1f5a34'], ['Brown', '#5a3b24'], ['Tan', '#b9a47c'], ['White', '#eeeeea'],
+             ['Sky', '#6fb3e0'], ['Coral', '#ef7a63'], ['Lime', '#9fd356'], ['Pink', '#f2a7bf'], ['Teal', '#1f8a8a'], ['Lavender', '#b9a7e0']],
     shirt: [['White', '#ffffff'], ['Light blue', '#bcd6f2'], ['Pink', '#f3c4cf'], ['Lavender', '#cfc3ec'], ['Gray', '#c9c9c9'], ['Gold', '#F2C14E'],
             ['Red', '#B3122B'], ['Black', '#111113']],
     tie: [['Red', '#B3122B'], ['Gold', '#F2C14E'], ['Navy', '#1f2c4d'], ['Black', '#09090a'], ['Maroon', '#6b0f1e'], ['Green', '#1f5a34'],
           ['Purple', '#5b2a86'], ['Silver', '#b8bcc4'], ['Light blue', '#8fb8e6'], ['White', '#f2f2ee']],
     pants: [['Black', '#111113'], ['Navy', '#1f2c4d'], ['Charcoal', '#3a3d42'], ['Gray', '#8a8d93'], ['Khaki', '#b9a47c'], ['Brown', '#5a3b24'],
-            ['Red', '#B3122B'], ['White', '#eeeeea']],
+            ['Red', '#B3122B'], ['White', '#eeeeea'], ['Stone', '#d8cfb8'], ['Olive', '#5d6b3a'], ['Light gray', '#c4c6c9']],
+    patc: [['White', '#ffffff'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Red', '#B3122B'], ['Gold', '#F2C14E'], ['Sky', '#8fc8ee'], ['Pink', '#f3c4cf'],
+           ['Lavender', '#c9a7ff'], ['Green', '#2e8a4f'], ['Gray', '#9a9da3']],
+    hatc: [['White', '#eeeeea'], ['Black', '#111113'], ['Navy', '#1f2c4d'], ['Red', '#B3122B'], ['Maroon', '#6b0f1e'], ['Khaki', '#b9a47c'], ['Gray', '#8a8d93'],
+           ['Green', '#1f5a34'], ['Sky', '#6fb3e0'], ['Gold', '#C9962B']],
     shoes: [['Black', '#0a0a0a'], ['Brown', '#4a2c17'], ['White', '#eeeeea']],
     trim: [['Gold', '#F2C14E'], ['White', '#f2f2ee'], ['Red', '#B3122B'], ['Navy', '#1f2c4d'], ['Black', '#111113'], ['Silver', '#b8bcc4']],
     // (the clubhouse sweater's own colour is in the jacket list: Off-white)
@@ -1827,31 +1847,44 @@
   };
   // What each colour costs in the shop (by swatch name). Skin tone and hair are always free.
   const PRICES = {   // ranked by how clean and premium each colour looks: the classiest cost the most
-    jacket: { Gray: 300, Brown: 400, Tan: 500, Maroon: 700, Green: 900, Royal: 1100, Red: 1200, Charcoal: 1300, Navy: 1500, Black: 1800, White: 2200, 'Off-white': 2600, Gold: 3200 },
+    jacket: { Gray: 300, Brown: 400, Tan: 500, Maroon: 700, Green: 900, Royal: 1100, Red: 1200, Charcoal: 1300, Navy: 1500, Black: 1800, White: 2200, 'Off-white': 2600, Gold: 3200,
+              Sky: 900, Coral: 800, Lime: 700, Pink: 700, Teal: 1000, Lavender: 800 },
     shirt: { White: 0, Gray: 150, Pink: 200, Lavender: 250, Red: 300, Gold: 400, 'Light blue': 500, Black: 700 },
     tie: { Green: 150, 'Light blue': 200, Maroon: 250, White: 300, Purple: 400, Gold: 400, Red: 500, Black: 600, Navy: 700, Silver: 900 },
-    pants: { Brown: 150, Red: 200, Khaki: 300, Gray: 450, Charcoal: 600, Navy: 750, Black: 900, White: 1500 },
+    pants: { Brown: 150, Red: 200, Khaki: 300, Gray: 450, Charcoal: 600, Navy: 750, Black: 900, White: 1500, Stone: 400, Olive: 350, 'Light gray': 500 },
+    hatc: { White: 0, Gray: 150, Khaki: 200, Black: 300, Navy: 300, Red: 300, Maroon: 300, Green: 400, Sky: 400, Gold: 700 },
     shoes: { Black: 0, Brown: 400, White: 900 },
     trim: { Gold: 0, Red: 300, Navy: 400, Black: 500, White: 700, Silver: 1200 },
     'bag-trim': { Gold: 0, Red: 150, Navy: 200, Black: 250, White: 350, Silver: 600 },
     'bag-covers': { Gold: 0, Green: 150, Red: 200, Navy: 250, Black: 300, White: 400 },
   };
   for (const part in PRICES) for (const k in PRICES[part]) PRICES[part][k] = salePrice(PRICES[part][k]);
-  const LOOK_PARTS = [['style', 'Top'], ['jacket', 'Suit jacket'], ['trim', 'Sleeve stripe'], ['shirt', 'Shirt'], ['tie', 'Tie'], ['pants', 'Dress pants'],
-    ['shoes', 'Shoes'], ['skin', 'Skin tone'], ['hair', 'Hair']];
-  const STYLES = [['suit', 'Suit jacket'], ['sweater', 'Sweater']];
-  const partLabel = (k, look) => k === 'jacket' && look.style === 'sweater' ? 'Sweater' : (LOOK_PARTS.find(x => x[0] === k) || [k, k])[1];
+  const LOOK_PARTS = [['style', 'Top style'], ['jacket', 'Top'], ['shirt', 'Collar'], ['tie', 'Accent'], ['trim', 'Sleeve stripe'], ['pat', 'Pattern'],
+    ['legs', 'Pants or shorts'], ['pants', 'Pants'], ['hat', 'Hat'], ['hatc', 'Hat colour'], ['shoes', 'Shoes'], ['skin', 'Skin tone'], ['hair', 'Hair']];
+  const STYLES = [['polo', 'Polo'], ['quarter', 'Quarter-zip'], ['vest', 'Sweater vest'], ['sweater', 'Sweater']];
+  const LEGS = [['pants', 'Golf pants'], ['shorts', 'Golf shorts']];
+  const HATS = [['cap', 'Cap'], ['visor', 'Visor'], ['bucket', 'Bucket hat'], ['flat', 'Flat cap'], ['none', 'No hat']];
+  // patterns: [id, name, price] (bought once, then free on any top)
+  const PATTERNS = [['', 'Plain', 0], ['stripe', 'Stripes', 600], ['pin', 'Pinstripe', 800], ['check', 'Check', 900], ['chev', 'Chevron', 1200], ['argyle', 'Argyle', 1500],
+    ['diamond', 'Diamond', 2000], ['fair', 'Fair Isle', 0]].map(([i, n, p]) => [i, n, salePrice(p)]);
+  const LOOK_NAME = { polo: 'Polo', quarter: 'Quarter-zip', vest: 'Vest', sweater: 'Sweater' };
+  const partLabel = (k, look) => k === 'jacket' ? (LOOK_NAME[look.style] || 'Top')
+    : k === 'shirt' ? (look.style === 'vest' ? 'Polo underneath' : look.style === 'sweater' ? 'Shirt collar' : look.style === 'quarter' ? 'Inner collar' : 'Collar')
+    : k === 'tie' ? (look.style === 'quarter' ? 'Zip & cuffs' : look.style === 'vest' ? 'Vest trim' : 'Placket & sleeve rims')
+    : k === 'pants' && look.legs === 'shorts' ? 'Shorts' : (LOOK_PARTS.find(x => x[0] === k) || [k, k])[1];
   // Unlockable gear: name, how to earn it
   const MASTERS_REL = 0, MASTERS_CID = 'clblack';   // par or better on the hardest course
   const UNLOCKS = { senior: { name: 'Clubhouse Sweater', how: 'Hit it within 10 feet of the pin in the Daily Closest to the Pin challenge.' },
-    masters: { name: 'Green Jacket', how: 'Shoot par or better for a full round at Stryke Links Black, the hardest course.' },
-    chamiman: { name: 'Stryke Legend Jacket', how: 'The hardest unlock in the game: finish a full round UNDER par on every course.' },
+    masters: { name: 'Champion\'s Green', how: 'Shoot par or better for a full round at Stryke Links Black, the hardest course.' },
+    chamiman: { name: 'Stryke Legend', how: 'The hardest unlock in the game: finish a full round UNDER par on every course.' },
     lv10: { name: 'Range Rat', how: 'Reach level 10.' }, lv25: { name: 'Tour Elite', how: 'Reach level 25.' },
     lv50: { name: 'Stryke Platinum', how: 'Reach level 50.' }, lv100: { name: 'Hall of Fame', how: 'Reach level 100, the top level.' },
     xmas26: { name: 'Christmas Sweater', how: 'Christmas Pass tier 6 (Christmas event, Dec 7 to Christmas Day 2026).' } };
   const chamiManDone = () => COURSES.every(c => save.stats.bestBy[c.id] != null && save.stats.bestBy[c.id] < 0);
   const unlocked = id => !!(save.unlocks && save.unlocks[id]);
-  const partShown = (k, look) => (k !== 'trim' || look.style === 'sweater') && (k !== 'style' || unlocked('senior'));
+  const partShown = (k, look) => (k !== 'trim' || look.style === 'sweater') && (k !== 'tie' || look.style !== 'sweater') && (k !== 'hatc' || look.hat !== 'none');
+  const sweaterOK = () => unlocked('senior') || unlocked('xmas26');
+  const ownsPat = id => TEST || !id || id === 'fair' && unlocked('xmas26') || !!(save.ownedLook && save.ownedLook['pat:' + id]) || (PATTERNS.find(x => x[0] === id) || [0, 0, 1])[2] === 0 && id !== 'fair';
 
   // ================= Golf bag looks =================
   // Every bag but the Stryke Team bag is locked behind an achievement (see AWARDS).
@@ -1932,7 +1965,13 @@
   STARTER_BAG.forEach(id => { if (!save.owned.includes(id)) save.owned.push(id); });
   save.look = Object.assign({}, LOOK_PRESETS[0].look, save.look || {});
   save.unlocks = save.unlocks || {};
-  if (save.look.style !== 'sweater' || !save.unlocks.senior) save.look.style = 'suit';
+  // (Dec 5 2026) suits are gone: a suit becomes a polo in the same colours; old suit-only details are dropped
+  if (!STYLES.some(x => x[0] === save.look.style) || (save.look.style === 'sweater' && !(save.unlocks.senior || save.unlocks.xmas26))) save.look.style = 'polo';
+  ['lap', 'sq', 'btn'].forEach(k => delete save.look[k]);
+  if (['herring'].includes(save.look.pat)) save.look.pat = 'chev';
+  if (!LEGS.some(x => x[0] === save.look.legs)) save.look.legs = 'pants';
+  if (!HATS.some(x => x[0] === save.look.hat)) save.look.hat = 'cap';
+  if (!save.look.hatc) save.look.hatc = '#B3122B';
   save.gbag = Object.assign({}, BAG_PRESETS[0].bag, save.gbag && !('panel' in save.gbag) ? { panel: '' } : {}, save.gbag || {});
   if (save.gbag.logo === 'chaminade') save.gbag.logo = 'chami';   // (Nov 11 2026) logo id renamed
   save.awards = save.awards || {};
@@ -1954,7 +1993,7 @@
   // The Green Jacket's green and the Gold Jacket's gold (and anything close to them) can't be put on a jacket from the shop or
   // the colour mixer, so nobody can make a replica. You get them by earning the Green Jacket or buying the Gold Jacket outfit.
   // (Anyone who already bought one of those jacket colours before Oct 27 2026 keeps it.)
-  const RESERVED = [{ hex: '#1f5a34', name: 'Green Jacket' }, { hex: '#C9962B', name: 'Gold Jacket' }];
+  const RESERVED = [{ hex: '#1f5a34', name: 'Champion\'s Green' }, { hex: '#C9962B', name: 'Gold Rush' }];
   const colorDist = (a, b) => { const [r1, g1, b1] = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), [r2, g2, b2] = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
     const rm = (r1 + r2) / 2, dr = r1 - r2, dg = g1 - g2, db = b1 - b2; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
   const RESERVED_DIST = 90;   // "redmean" colour distance: about this close and it reads as the same jacket
@@ -1965,14 +2004,17 @@
   }
   const grantC = (part, hex) => { save.ownedLook[ckey(part, hex)] = 1; };
   // you keep whatever you're already wearing, plus the starter outfit and the Stryke Team bag
-  ['jacket', 'shirt', 'tie', 'pants', 'shoes', 'trim'].forEach(k => { grantC(k, LOOK_PRESETS[0].look[k]); if (save.look[k]) grantC(k, save.look[k]); });
+  ['jacket', 'shirt', 'tie', 'pants', 'shoes', 'trim', 'hatc'].forEach(k => { grantC(k, LOOK_PRESETS[0].look[k]); if (save.look[k]) grantC(k, save.look[k]); });
+  if (save.look.pat) save.ownedLook['pat:' + save.look.pat] = 1;   // a pattern you're already wearing (from a level outfit) stays yours
   ['trim', 'covers'].forEach(k => { grantC('bag-' + k, BAG_PRESETS[0].bag[k]); if (save.gbag[k]) grantC('bag-' + k, save.gbag[k]); });
-  const OUTFIT_PARTS = ['jacket', 'shirt', 'tie', 'pants', 'shoes', 'trim'];
-  const presetOwned = p => !p.price || OUTFIT_PARTS.every(k => p.look[k] == null || ownsC(k, p.look[k]));
+  const OUTFIT_PARTS = ['jacket', 'shirt', 'tie', 'pants', 'shoes', 'trim', 'hatc'];
+  const presetOwned = p => !p.price || (OUTFIT_PARTS.every(k => p.look[k] == null || ownsC(k, p.look[k])) && (!p.look.pat || ownsPat(p.look.pat)));
+  const grantPreset = p => { OUTFIT_PARTS.forEach(k => p.look[k] && grantC(k, p.look[k])); if (p.look.pat) save.ownedLook['pat:' + p.look.pat] = 1; };
   // the Green Jacket's colours stay yours once it's unlocked (its internal unlock id is still 'masters')
   if (save.unlocks.masters) OUTFIT_PARTS.forEach(k => { const p = LOOK_PRESETS.find(x => x.lock === 'masters'); if (p.look[k]) grantC(k, p.look[k]); });
   const grantChamiMan = () => { save.unlocks.chamiman = true; OUTFIT_PARTS.forEach(k => { const p = LOOK_PRESETS.find(x => x.lock === 'chamiman'); if (p.look[k]) grantC(k, p.look[k]); }); };
   if (save.unlocks.chamiman) grantChamiMan();
+  LOOK_PRESETS.forEach(p => { if (p.lock && unlocked(p.lock)) grantPreset(p); });   // (Dec 5 2026) earned outfits come with their pattern too
 
   // ================= Achievements =================
   // [id, icon, name, how, progress(stats) → [have, need], reward money]
@@ -2006,7 +2048,7 @@
     ['underpar10', '🔥', 'On Fire', 'Finish 10 rounds under par', s => [s.underPar, 10], 2500],
     ['explorer', '🗺️', 'Course Explorer', 'Finish a round on every course', s => [COURSES.filter(c => s.roundsBy[c.id]).length, COURSES.length], 1500],
     ['valley', '🌊', 'Valley Conqueror', 'Shoot even par or better at Deans Valley', s => [s.bestBy.valley != null && s.bestBy.valley <= 0 ? 1 : 0, 1], 5000],
-    ['masters', '🧥', 'Green Jacket', 'Shoot par or better at Stryke Links Black (unlocks the Green Jacket outfit)', s => [save.unlocks.masters ? 1 : 0, 1], 10000],
+    ['masters', '🧥', 'Green Jacket', 'Shoot par or better at Stryke Links Black (unlocks the Champion\'s Green outfit)', s => [save.unlocks.masters ? 1 : 0, 1], 10000],
     ['blackTees', '⚫', 'From the Tips', 'Finish a round at Stryke Links Black', s => [s.roundsBy.clblack || 0, 1], 1500],
     ['earn10k', '💰', 'Big Earner', 'Earn $10,000 in total', s => [s.earnedTotal, 10000], 0],
     ['earn100k', '🏦', 'Tour Money', 'Earn $100,000 in total', s => [s.earnedTotal, 100000], 0],
@@ -2042,7 +2084,7 @@
     ['maxclub', '🔧', 'Fully Loaded', 'Max out every upgrade on one club', s => [MODELS.some(m => save.owned.includes(m.id) && lvOf(m) >= MAX_LV) ? 1 : 0, 1], 3000],
     ['playall', '🧭', 'Grand Tour', 'Play a full round on every course, plus mini golf', s => [COURSES.filter(c => s.roundsBy[c.id]).length + (s.roundsBy.mini ? 1 : 0), COURSES.length + 1], 2500],
     ['evenall', '⚖️', 'Course Master', 'Shoot even par or better on every course', s => [COURSES.filter(c => s.bestBy[c.id] != null && s.bestBy[c.id] <= 0).length, COURSES.length], 10000],
-    ['chamiman', '🦸', 'Stryke Legend', 'Finish UNDER par on every course (unlocks the Stryke Legend Jacket)', s => [COURSES.filter(c => s.bestBy[c.id] != null && s.bestBy[c.id] < 0).length, COURSES.length], 25000],
+    ['chamiman', '🦸', 'Stryke Legend', 'Finish UNDER par on every course (unlocks the Stryke Legend outfit)', s => [COURSES.filter(c => s.bestBy[c.id] != null && s.bestBy[c.id] < 0).length, COURSES.length], 25000],
     ['sharp3', '🎯', 'Dart Thrower', 'Hit it within 3 feet in the Daily Closest to the Pin', s => [s.ctpBestFt != null && s.ctpBestFt <= 3 ? 1 : 0, 1], 1500],
     ['momo9', '🌪️', 'Unstoppable', 'Go 9 holes in a row at par or better (a full Momentum run)', s => [s.bestStreak | 0, 9], 1500],
     ['bogeyfree', '🧊', 'Ice Cold', 'Finish an 18-hole round without a bogey', s => [s.bogeyFree | 0, 1], 4000],
@@ -3195,6 +3237,14 @@
     m.headI = new THREE.MeshPhongMaterial({ color: 0xc9cdd3, specular: 0xffffff, shininess: 90 });
     m.styled = [];   // suit-only / sweater-only parts of every golfer built with these materials
     m.square = new THREE.MeshLambertMaterial({ color: 0xffffff });   // (Nov 20 2026) pocket square
+    // (Dec 5 2026) golf clothes: hat, socks, belt and a face
+    m.hatc = new THREE.MeshLambertMaterial({ color: 0xB3122B });
+    m.sock = new THREE.MeshLambertMaterial({ color: 0xf4f4f0 });
+    m.eyeW = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 60 });
+    m.eye = new THREE.MeshPhongMaterial({ color: 0x2a1c14, specular: 0x555555, shininess: 90 });
+    m.lip = new THREE.MeshLambertMaterial({ color: 0xa0574a });
+    m.buckle = new THREE.MeshPhongMaterial({ color: 0xd9dde2, specular: 0xffffff, shininess: 90 });
+    m.tagged = [];   // [mesh, look => visible?] for every style-, hat- or legs-only part
     return m;
   }
   // (Nov 20 2026) designer jackets: a woven pattern (pinstripe, windowpane check, herringbone or diamond), contrast lapels,
@@ -3207,23 +3257,30 @@
     if (kind === 'pin') { g.globalAlpha = 0.55; g.lineWidth = 1.6; for (let x = 4; x < 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); } }
     else if (kind === 'check') { g.globalAlpha = 0.5; g.lineWidth = 2; for (let x = 8; x < 128; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.moveTo(0, x); g.lineTo(128, x); g.stroke(); } }
     else if (kind === 'herring') { g.globalAlpha = 0.22; g.lineWidth = 2; for (let x = 0; x < 128; x += 16) for (let y = -16; y < 144; y += 8) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 6); g.lineTo(x + 16, y); g.stroke(); } }
+    else if (kind === 'stripe') { g.globalAlpha = 0.9; for (let y = 0; y < 128; y += 32) g.fillRect(0, y, 128, 12); }
+    else if (kind === 'chev') { g.globalAlpha = 0.45; g.lineWidth = 3; for (let y = -16; y < 160; y += 22) { g.beginPath(); for (let x = 0; x <= 128; x += 16) g.lineTo(x, y + ((x / 16) % 2 ? 8 : 0)); g.stroke(); } }
+    else if (kind === 'argyle') { g.globalAlpha = 0.55; g.beginPath(); g.moveTo(64, 0); g.lineTo(128, 64); g.lineTo(64, 128); g.lineTo(0, 64); g.closePath(); g.fill();
+      g.globalAlpha = 0.8; g.lineWidth = 1.5; g.strokeStyle = base === '#ffffff' ? '#111' : '#ffffff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 128); g.moveTo(128, 0); g.lineTo(0, 128); g.stroke(); }
+    else if (kind === 'fair') { g.globalAlpha = 0.95; g.lineWidth = 4;
+      g.fillRect(0, 14, 128, 6); g.fillRect(0, 108, 128, 6);
+      for (let x = 8; x < 128; x += 32) { const y = 64; g.beginPath(); for (let a = 0; a < 6; a++) { const r = a % 2 ? 7 : 16, an = a * Math.PI / 3; g.moveTo(x + 8, y); g.lineTo(x + 8 + Math.cos(an) * r, y + Math.sin(an) * r); } g.stroke(); }
+      for (let x = 0; x < 128; x += 16) { g.beginPath(); g.moveTo(x, 34); g.lineTo(x + 8, 26); g.lineTo(x + 16, 34); g.stroke(); g.beginPath(); g.moveTo(x, 94); g.lineTo(x + 8, 102); g.lineTo(x + 16, 94); g.stroke(); } }
     else if (kind === 'diamond') { g.globalAlpha = 0.3; g.lineWidth = 1.5; for (let i = -128; i < 256; i += 24) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.moveTo(i + 128, 0); g.lineTo(i, 128); g.stroke(); } }
     // a soft woven grain over everything
     g.globalAlpha = 0.06; g.fillStyle = '#000'; for (let y = 0; y < 128; y += 2) g.fillRect(0, y, 128, 1);
-    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 5); tx.anisotropy = 4;
+    const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(kind === 'fair' || kind === 'argyle' ? 4 : 5, kind === 'fair' ? 2 : kind === 'argyle' ? 3 : 5); tx.anisotropy = 4;
     return (patCache[key] = tx);
   }
   function applyLook(m, look) {
+    look = Object.assign({}, LOOK_DEF, look);
     for (const k in look) if (m[k] && m[k].color && k !== 'style') m[k].color.set(look[k]);
-    if (look.jacket) m.lapel.color.set(look.jacket).multiplyScalar(look.style === 'sweater' ? 0.86 : 0.72);
     const sw = look.style === 'sweater';
-    if (!sw && look.lap) m.lapel.color.set(look.lap);
-    const pat = !sw && look.pat && look.jacket ? jacketPattern(look.pat, look.jacket, look.patc || '#ffffff') : null;
+    if (look.jacket) m.lapel.color.set(look.jacket).multiplyScalar(sw ? 0.86 : 0.8);
+    const pat = look.pat && look.jacket ? jacketPattern(look.pat, look.jacket, look.patc || '#ffffff') : null;
     if (m.jacket.map !== pat) { m.jacket.map = pat; m.jacket.needsUpdate = true; }
     if (pat) m.jacket.color.set(0xffffff);
-    m.button.color.set(!sw && look.btn === 'gold' ? 0xF2C14E : 0x1a1a1a); m.button.metalness = look.btn === 'gold' ? 0.6 : 0;
-    if (look.sq) m.square.color.set(look.sq);
-    m.styled.forEach(g => { g.suit.forEach(o => o.visible = !sw); g.sweater.forEach(o => o.visible = sw); (g.sq || []).forEach(o => o.visible = !sw && !!look.sq); });
+    if (look.hair) m.hair.color.set(look.hair);
+    m.tagged.forEach(([o, f]) => { o.visible = !!f(look); });
   }
   function limb(a, b, r1, r2, mat) {
     const d = V3(0, 0, 0).subVectors(b, a), L = d.length();
@@ -3266,66 +3323,114 @@
     const BALL = new THREE.SphereGeometry(1, 20, 14);   // one smooth sphere, squashed into rounded body parts
     const blob = (mat, x, y, z, sx, sy, sz, parent) => { const o = part(BALL, mat, x, y, z, parent); o.scale.set(sx, sy, sz); return o; };
     m.belt = m.belt || new THREE.MeshPhongMaterial({ color: 0x1a1a1c, specular: 0x333333, shininess: 30 });
+    // (Dec 5 2026) golf clothes instead of suits: every style/hat/legs-only part is tagged and shown by applyLook
+    const T = (o, f) => { m.tagged.push([o, f]); return o; };
+    const ST = (...st) => l => st.includes(l.style), HAT = h => l => l.hat === h, LEG = g => l => (l.legs || 'pants') === g;
     for (const sx of [-1, 1]) {
       // legs with a soft athletic knee flex: thigh, knee, calf, then a rounded shoe
       const hip = V3(sx * 0.12, HIP_Y - 0.02, 0), knee = V3(sx * 0.14, 0.5, 0.075), ankle = V3(sx * 0.15, 0.09, 0.03);
-      root.add(limb(knee, hip, 0.068, 0.092, m.pants));
-      root.add(limb(ankle, knee, 0.05, 0.068, m.pants));
-      blob(m.pants, knee.x, knee.y, knee.z, 0.069, 0.069, 0.069, root);
+      const mid = hip.clone().lerp(knee, 0.62);
+      // pants: full thigh + calf. Shorts: a wider short leg that stops above the knee, then bare leg and a white sock
+      root.add(T(limb(knee, hip, 0.068, 0.092, m.pants), LEG('pants')));
+      root.add(T(limb(ankle, knee, 0.05, 0.068, m.pants), LEG('pants')));
+      T(blob(m.pants, knee.x, knee.y, knee.z, 0.069, 0.069, 0.069, root), LEG('pants'));
+      root.add(T(limb(mid, hip, 0.088, 0.098, m.pants), LEG('shorts')));
+      root.add(T(limb(knee, mid, 0.058, 0.07, m.skin), LEG('shorts')));
+      T(blob(m.skin, knee.x, knee.y, knee.z, 0.06, 0.062, 0.06, root), LEG('shorts'));
+      root.add(T(limb(ankle.clone().lerp(knee, 0.32), knee, 0.046, 0.058, m.skin), LEG('shorts')));
+      root.add(T(limb(ankle, ankle.clone().lerp(knee, 0.32), 0.05, 0.05, m.sock), LEG('shorts')));
       blob(m.shoes, sx * 0.15, 0.048, 0.085, 0.066, 0.048, 0.155, root);                 // shoe
       blob(m.shoes, sx * 0.15, 0.072, 0.02, 0.055, 0.04, 0.07, root);                    // heel / ankle collar
+      blob(m.sock, sx * 0.15, 0.03, 0.085, 0.068, 0.012, 0.158, root);                   // white midsole
     }
     const upper = new THREE.Group(); upper.position.y = HIP_Y; root.add(upper);          // turns in the swing
     blob(m.pants, 0, -0.01, 0, 0.215, 0.13, 0.15, upper);                                 // hips
+    // belt with a silver buckle (shows under a tucked-in polo or vest)
+    { const bt = part(new THREE.CylinderGeometry(0.218, 0.218, 0.04, 28, 1, true), m.belt, 0, 0.085, 0, upper); bt.scale.z = 0.7; T(bt, ST('polo', 'vest'));
+      T(part(new THREE.BoxGeometry(0.05, 0.034, 0.012), m.buckle, 0, 0.085, 0.153, upper), ST('polo', 'vest')); }
     const torso = new THREE.Group(); torso.rotation.x = TILT; upper.add(torso);           // bent over the ball
-    // (Nov 16 2026) smoother jacket: one turned (lathe) torso that tapers in at the waist, fills out at the chest and rolls
-    // over the shoulders, instead of a straight cylinder with a cap. Shirt, tie and lapels are soft rounded shapes, not boxes.
     const torsoProf = [[0, 0], [0.198, 0], [0.212, 0.06], [0.226, 0.2], [0.24, 0.38], [0.246, 0.5], [0.24, 0.58], [0.215, 0.64], [0.16, 0.685], [0.08, 0.705], [0, 0.71]]
       .map(([x, y]) => new THREE.Vector2(x, y));
     const chest = part(new THREE.LatheGeometry(torsoProf, 44), m.jacket, 0, 0.02, 0, torso); chest.scale.z = 0.62;
-    // soft shapes: a flat outline puffed out a few millimetres with rounded edges
     const soft = (pts, depth = 0.006) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); sh.closePath();
       const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, -depth / 2); return g; };
-    const front = y => 0.62 * (y < 0.38 ? 0.226 + (y - 0.2) * 0.078 : 0.246) + 0.002;   // how far the jacket's front sits out at that height
-    part(soft([[-0.07, 0.11], [0.07, 0.11], [0, -0.13]]), m.shirt, 0, 0.57, front(0.55), torso);                     // shirt: a clean V
-    part(soft([[-0.022, 0.03], [0.022, 0.03], [0.016, -0.012], [-0.016, -0.012]], 0.012), m.tie, 0, 0.635, front(0.6) + 0.004, torso);   // knot
-    part(soft([[-0.014, 0], [0.014, 0], [0.03, -0.25], [0, -0.285], [-0.03, -0.25]]), m.tie, 0, 0.62, front(0.5) + 0.006, torso);     // blade with a point
-    part(new THREE.CylinderGeometry(0.068, 0.078, 0.055, 18), m.shirt, 0, 0.7, 0.01, torso);   // collar
-    for (const sx of [-1, 1]) part(new THREE.SphereGeometry(0.088, 18, 12), m.jacket, sx * 0.205, 0.585, 0, torso);
-    // suit: lapels + buttons. Senior sweater: a cardigan with a deep V, button placket, ribbed hem and a crest on the chest.
-    const suit = [], sweater = [];
+    const front = y => 0.62 * (y < 0.38 ? 0.226 + (y - 0.2) * 0.078 : 0.246) + 0.002;
+    // ---- polo: a folded collar with two points, a 3-button placket in the accent colour ----
+    T(part(new THREE.CylinderGeometry(0.075, 0.088, 0.045, 22, 1, true), m.shirt, 0, 0.708, 0.008, torso), ST('polo', 'vest'));
     for (const sx of [-1, 1]) {
-      // lapel: wide at the collar with a notch, narrowing to the top button
-      const lp = part(soft([[0, 0.13], [sx * 0.055, 0.11], [sx * 0.07, 0.07], [sx * 0.05, 0.06], [sx * 0.03, -0.12], [0, -0.12]].map(([x, y]) => [x, y])), m.lapel, sx * 0.045, 0.49, front(0.5) + 0.003, torso);
-      lp.rotation.y = sx * 0.12; suit.push(lp);
-      const vt = part(soft([[-0.012, 0.135], [0.012, 0.135], [0.012, -0.135], [-0.012, -0.135]]), m.lapel, sx * 0.048, 0.5, front(0.5) + 0.003, torso); vt.rotation.z = sx * 0.28; sweater.push(vt);
+      const cp = T(part(soft([[0, 0.03], [sx * 0.06, 0.02], [sx * 0.045, -0.045]], 0.005), m.shirt, sx * 0.012, 0.675, 0.112, torso), ST('polo', 'vest'));
+      cp.rotation.x = -0.35; cp.rotation.y = sx * 0.25;
     }
-    for (const by of [0.3, 0.18]) suit.push(part(new THREE.SphereGeometry(0.014, 12, 8), m.button, 0, by, front(by) + 0.004, torso));
-    // pocket square peeking out of the left breast pocket (three little points)
-    const sq = [part(soft([[-0.035, 0], [-0.022, 0.03], [-0.008, 0.008], [0.004, 0.034], [0.018, 0.006], [0.032, 0.026], [0.036, 0]], 0.004), m.square, 0.12, 0.47, front(0.47) - 0.005, torso)];
-    sq[0].rotation.y = 0.35;
-    sweater.push(part(soft([[-0.012, 0.15], [0.012, 0.15], [0.012, -0.15], [-0.012, -0.15]]), m.lapel, 0, 0.2, front(0.2) + 0.002, torso));   // placket
-    for (const by of [0.33, 0.24, 0.15, 0.07]) sweater.push(part(new THREE.SphereGeometry(0.011, 10, 8), m.lapel, 0, by, front(by) + 0.008, torso));
-    const hem = part(new THREE.CylinderGeometry(0.207, 0.205, 0.07, 14, 1, true), m.lapel, 0, 0.055, 0, torso); hem.scale.z = 0.64; sweater.push(hem);
-    const crest = part(new THREE.PlaneGeometry(0.075, 0.075), m.crest, 0.1, 0.43, 0.141, torso); crest.rotation.y = 0.32; crest.castShadow = false; sweater.push(crest);
-    part(new THREE.CylinderGeometry(0.055, 0.06, 0.12, 10), m.skin, 0, 0.69, 0.01, torso);
-    const head = part(new THREE.SphereGeometry(0.12, 18, 14), m.skin, 0, 0.82, 0.02, torso); head.scale.set(0.95, 1.1, 1);
-    part(new THREE.SphereGeometry(0.022, 8, 6), m.skin, 0, 0.8, 0.135, torso);            // nose
-    for (const sx of [-1, 1]) blob(m.skin, sx * 0.114, 0.82, 0.01, 0.018, 0.034, 0.026, torso);   // ears
-    const hair = part(new THREE.SphereGeometry(0.128, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), m.hair, 0, 0.84, 0.0, torso);
-    hair.scale.set(0.97, 1.08, 1.04); hair.rotation.x = -0.35;
+    T(part(soft([[-0.016, 0.07], [0.016, 0.07], [0.016, -0.07], [-0.016, -0.07]], 0.004), m.tie, 0, 0.585, front(0.58) + 0.002, torso), ST('polo'));
+    for (const by of [0.62, 0.585, 0.55]) T(part(new THREE.SphereGeometry(0.007, 8, 6), m.shirt, 0, by, front(by) + 0.009, torso), ST('polo'));
+    // ---- quarter-zip: a tall stand collar and a zip down the chest with a pull ----
+    T(part(new THREE.CylinderGeometry(0.083, 0.094, 0.075, 24, 1, true), m.jacket, 0, 0.715, 0.008, torso), ST('quarter'));
+    T(part(new THREE.CylinderGeometry(0.084, 0.084, 0.012, 24, 1, true), m.tie, 0, 0.748, 0.008, torso), ST('quarter'));
+    T(part(soft([[-0.006, 0.09], [0.006, 0.09], [0.006, -0.09], [-0.006, -0.09]], 0.004), m.tie, 0, 0.555, front(0.55) + 0.003, torso), ST('quarter'));
+    T(part(new THREE.BoxGeometry(0.014, 0.028, 0.008), m.buckle, 0.008, 0.615, front(0.58) + 0.01, torso), ST('quarter'));
+    // ---- sweater vest: the polo underneath shows in a deep V with accent piping, plus a ribbed hem ----
+    T(part(soft([[-0.08, 0.12], [0.08, 0.12], [0, -0.12]]), m.shirt, 0, 0.575, front(0.56) + 0.001, torso), ST('vest', 'sweater'));
+    for (const sx of [-1, 1]) {
+      // piping along both edges of the V (top out wide, meeting at the point)
+      const vt = T(part(soft([[-0.009, 0.128], [0.009, 0.128], [0.009, -0.128], [-0.009, -0.128]]), m.tie, sx * 0.042, 0.575, front(0.56) + 0.005, torso), ST('vest')); vt.rotation.z = -sx * 0.33;
+      const sv = T(part(soft([[-0.012, 0.128], [0.012, 0.128], [0.012, -0.128], [-0.012, -0.128]]), m.lapel, sx * 0.044, 0.575, front(0.56) + 0.004, torso), ST('sweater')); sv.rotation.z = -sx * 0.33;
+    }
+    { const vh = T(part(new THREE.CylinderGeometry(0.207, 0.205, 0.06, 28, 1, true), m.tie, 0, 0.05, 0, torso), ST('vest')); vh.scale.z = 0.64; }
+    // ---- sweater: cardigan placket, buttons, ribbed hem and a small crest ----
+    T(part(soft([[-0.012, 0.15], [0.012, 0.15], [0.012, -0.15], [-0.012, -0.15]]), m.lapel, 0, 0.2, front(0.2) + 0.002, torso), ST('sweater'));
+    for (const by of [0.33, 0.24, 0.15, 0.07]) T(part(new THREE.SphereGeometry(0.011, 10, 8), m.lapel, 0, by, front(by) + 0.008, torso), ST('sweater'));
+    { const hem = T(part(new THREE.CylinderGeometry(0.207, 0.205, 0.07, 14, 1, true), m.lapel, 0, 0.055, 0, torso), ST('sweater')); hem.scale.z = 0.64; }
+    { const crest = T(part(new THREE.PlaneGeometry(0.075, 0.075), m.crest, 0.1, 0.43, 0.141, torso), ST('sweater')); crest.rotation.y = 0.32; crest.castShadow = false; }
+    T(part(new THREE.CylinderGeometry(0.068, 0.078, 0.05, 18), m.shirt, 0, 0.7, 0.01, torso), ST('sweater'));   // shirt collar under the sweater
+    // shoulders: the top's colour, or the polo's under a vest
+    for (const sx of [-1, 1]) {
+      T(part(new THREE.SphereGeometry(0.078, 18, 12), m.jacket, sx * 0.2, 0.58, 0, torso), ST('polo', 'quarter', 'sweater'));
+      T(part(new THREE.SphereGeometry(0.075, 18, 12), m.shirt, sx * 0.2, 0.58, 0, torso), ST('vest'));
+    }
+    // ---- head: neck, a rounder face with eyes, brows and a mouth, fuller hair ----
+    part(new THREE.CylinderGeometry(0.052, 0.06, 0.12, 12), m.skin, 0, 0.69, 0.01, torso);
+    const head = part(new THREE.SphereGeometry(0.12, 24, 18), m.skin, 0, 0.82, 0.02, torso); head.scale.set(0.95, 1.1, 1);
+    blob(m.skin, 0, 0.745, 0.06, 0.075, 0.05, 0.07, torso);                                  // jaw and chin
+    blob(m.skin, 0, 0.8, 0.14, 0.02, 0.026, 0.022, torso);                                 // nose
+    for (const sx of [-1, 1]) {
+      blob(m.skin, sx * 0.114, 0.82, 0.01, 0.018, 0.034, 0.026, torso);                     // ears
+      blob(m.eyeW, sx * 0.042, 0.835, 0.126, 0.019, 0.014, 0.008, torso);                    // eye whites
+      blob(m.eye, sx * 0.042, 0.834, 0.132, 0.0105, 0.0105, 0.005, torso);                  // irises
+      const br = blob(m.hair, sx * 0.043, 0.866, 0.124, 0.024, 0.006, 0.008, torso); br.rotation.z = sx * -0.12;   // brows
+      blob(m.hair, sx * 0.105, 0.8, 0.04, 0.012, 0.035, 0.02, torso);                      // sideburns
+    }
+    blob(m.lip, 0, 0.762, 0.128, 0.02, 0.005, 0.007, torso);                                // mouth
+    const hair = part(new THREE.SphereGeometry(0.129, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), m.hair, 0, 0.84, -0.004, torso);
+    hair.scale.set(0.98, 1.08, 1.05); hair.rotation.x = -0.42;
+    blob(m.hair, 0, 0.8, -0.075, 0.105, 0.1, 0.06, torso);                                  // back of the head
+    // ---- hats ----
+    const hg = new THREE.Group(); hg.position.set(0, 0.84, 0.01); hg.rotation.x = -0.18; torso.add(hg);
+    const brim = (r, sz, y, z, tilt) => { const b = part(new THREE.CylinderGeometry(r, r, 0.009, 24, 1, false, -Math.PI / 2, Math.PI), m.hatc, 0, y, z, hg); b.scale.z = sz; b.rotation.x = tilt; return b; };
+    { const d = part(new THREE.SphereGeometry(0.136, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), m.hatc, 0, 0.01, 0, hg); d.scale.set(1, 0.86, 1.06); T(d, HAT('cap'));
+      T(brim(0.1, 1.1, 0.012, 0.075, 0.12), HAT('cap')); T(part(new THREE.SphereGeometry(0.012, 8, 6), m.hatc, 0, 0.128, 0, hg), HAT('cap')); }
+    { const band = part(new THREE.CylinderGeometry(0.132, 0.134, 0.04, 24, 1, true), m.hatc, 0, 0.03, 0, hg); band.scale.z = 1.04; T(band, HAT('visor'));
+      T(brim(0.11, 1.15, 0.014, 0.08, 0.15), HAT('visor')); }
+    { T(part(new THREE.CylinderGeometry(0.11, 0.135, 0.1, 24), m.hatc, 0, 0.06, 0, hg), HAT('bucket'));
+      const b = part(new THREE.CylinderGeometry(0.2, 0.19, 0.01, 28), m.hatc, 0, 0.012, 0, hg); b.rotation.x = 0.05; T(b, HAT('bucket')); }
+    { const f = blob(m.hatc, 0, 0.055, 0.02, 0.145, 0.06, 0.16, hg); T(f, HAT('flat')); T(brim(0.075, 0.75, 0.035, 0.12, 0.25), HAT('flat')); }
+    // hair on top only shows bare-headed (or round the band of a visor)
+    T(hair, l => l.hat === 'none' || l.hat === 'visor');
 
     const pivot = new THREE.Group(); pivot.position.copy(SHOULDER); upper.add(pivot);    // arms + club swing from here
     for (const sx of [-1, 1]) {
       const a = V3(sx * 0.21, 0, 0), at = t => a.clone().lerp(HANDS, t), rr = t => 0.058 + (0.045 - 0.058) * t + 0.004;
-      pivot.add(limb(a, HANDS, 0.058, 0.045, m.jacket));
-      const cuff = limb(at(0.86), at(0.96), rr(0.86), rr(0.96), m.lapel); pivot.add(cuff); sweater.push(cuff);
-      // red, gold, red stripes around both sleeves
+      // long sleeves (quarter-zip, sweater) or short sleeves + bare forearms (polo, and the polo under a vest)
+      pivot.add(T(limb(a, HANDS, 0.058, 0.045, m.jacket), ST('quarter', 'sweater')));
+      pivot.add(T(limb(a, at(0.44), 0.066, 0.06, m.jacket), ST('polo')));
+      pivot.add(T(limb(a, at(0.44), 0.064, 0.058, m.shirt), ST('vest')));
+      pivot.add(T(limb(at(0.4), at(0.45), rr(0.4) + 0.008, rr(0.45) + 0.006, m.tie), ST('polo')));        // sleeve rim
+      pivot.add(T(limb(at(0.42), HANDS, 0.047, 0.04, m.skin), ST('polo', 'vest')));                        // forearm
+      pivot.add(T(limb(at(0.88), at(0.96), rr(0.88) + 0.002, rr(0.96) + 0.002, m.tie), ST('quarter')));      // cuff
+      pivot.add(T(limb(at(0.86), at(0.96), rr(0.86), rr(0.96), m.lapel), ST('sweater')));
       [[0.5, 0.545, m.stripe], [0.555, 0.61, m.trim], [0.62, 0.665, m.stripe]].forEach(([t0, t1, mt]) => {
-        const band = limb(at(t0), at(t1), rr(t0), rr(t1), mt); pivot.add(band); sweater.push(band);
+        pivot.add(T(limb(at(t0), at(t1), rr(t0), rr(t1), mt), ST('sweater')));
       });
     }
-    m.styled.push({ suit, sweater, sq });
     const gl = part(new THREE.SphereGeometry(0.055, 16, 12), m.glove, HANDS.x, HANDS.y, HANDS.z, pivot); gl.scale.set(0.9, 1.15, 0.9);
     const hinge = new THREE.Group(); hinge.position.copy(HANDS); pivot.add(hinge);      // wrist cock
     const clubs = {}, axis = {}, B = {};
@@ -5383,10 +5488,11 @@
   const TGIV_START = '2026-11-23', TGIV_END = '2026-11-29', TGIV_DAY = '2026-11-26';
   const isTgivWeek = () => { const d = etYMD(); return d >= TGIV_START && d <= TGIV_END; };
   const isTgivDay = () => etYMD() === TGIV_DAY;
-  // (Dec 5 2026) the Christmas event (Dec 7 – Christmas Day) is 3× XP every day (isXmas is a function declaration's neighbour below: guarded for start-up)
+  // (Dec 5 2026) the Christmas event (Dec 7 – Christmas Day) is 1.5× XP every day and 3× on Christmas Day (guarded: isXmas is defined further down)
   const xmasOn = () => { try { return isXmas(); } catch (e) { return false; } };
-  const xpMult = () => xmasOn() ? 3 : isTgivDay() ? 5 : (isTgivWeek() || isXPFriday()) ? 2 : 1;
-  const xpWhy = () => xmasOn() ? 'Christmas event' : isTgivDay() ? 'Thanksgiving' : isTgivWeek() ? 'Thanksgiving week' : 'Friday';
+  const xmasDayOn = () => { try { return evDay() === XMAS_DAY; } catch (e) { return false; } };
+  const xpMult = () => xmasOn() ? (xmasDayOn() ? 3 : 1.5) : isTgivDay() ? 5 : (isTgivWeek() || isXPFriday()) ? 2 : 1;
+  const xpWhy = () => xmasOn() ? (xmasDayOn() ? 'Christmas Day' : 'Christmas event') : isTgivDay() ? 'Thanksgiving' : isTgivWeek() ? 'Thanksgiving week' : 'Friday';
   function holeXP(strokes, par, mini) {
     if (mini) return strokes - par <= -1 ? 6 : 3;
     const d = strokes - par;
@@ -5473,7 +5579,7 @@
   function applyLvRewards() { return []; }
 
   // ================= (Dec 5 2026) Christmas event: Mon Dec 7 – Christmas Day (Dec 25) 2026, Eastern time =================
-  // · 3× XP on every hole and round for the whole event
+  // · 1.5× XP on every hole and round for the whole event, 3× on Christmas Day
   // · Candy canes 🍬: a temporary event currency earned while playing (they only count during the event and disappear after it)
   // · the Christmas Pass: a short, easy 12-tier pass unlocked with candy canes (claim each tier in the Awards tab)
   // · limited-time badges: earn them during their window or they're gone for good
@@ -5553,13 +5659,13 @@
     if (xmasSoon()) {
       const dl = daysLeftTo(XMAS_START);
       box.innerHTML = `<div class="xmasCard soon"><div class="xmT">🎄 CHRISTMAS EVENT <span>starts ${dl === 1 ? 'tomorrow' : dl ? `in ${dl} days` : 'today'}</span></div>
-        <div class="xmS">Monday Dec 7 to Christmas Day: <b>3× XP</b> on everything, <b>candy canes 🍬</b> on every hole, a mini <b>Christmas Pass</b> and the limited-time <b>1st Christmas Stryker</b> badge.</div></div>`;
+        <div class="xmS">Monday Dec 7 to Christmas Day: <b>1.5× XP</b> on everything (<b>3×</b> on Christmas Day), <b>candy canes 🍬</b> on every hole, a mini <b>Christmas Pass</b> and the limited-time <b>1st Christmas Stryker</b> badge.</div></div>`;
       return;
     }
     if (!isXmas()) { box.innerHTML = ''; return; }
     const T = xmasTier(), cc = save.xmas.cc | 0, maxed = T >= XPASS.length, into = maxed ? CANE_PER_TIER : cc - T * CANE_PER_TIER, ready = xpassReady().length, dl = daysLeftTo(XMAS_END);
     box.innerHTML = `<div class="xmasCard"><div class="xmT">🎄 CHRISTMAS EVENT <span>${dl ? `${dl} day${dl === 1 ? '' : 's'} left` : 'last day!'}</span></div>
-      <div class="xmS"><b>3× XP</b> on every hole and round · 🍬 <b>${cc}</b> candy canes · Pass tier <b>${T}/${XPASS.length}</b></div>
+      <div class="xmS"><b>${xpMult()}× XP</b> on every hole and round${xmasDayOn() ? ' (Christmas Day!)' : ' · 3× on Christmas Day'} · 🍬 <b>${cc}</b> candy canes · Pass tier <b>${T}/${XPASS.length}</b></div>
       <i class="xmBar"><u style="width:${Math.round(into / CANE_PER_TIER * 100)}%"></u></i>
       <button class="main sm" data-xopen="1">${ready ? `🎁 Claim ${ready} reward${ready === 1 ? '' : 's'}` : 'Open the Christmas Pass ›'}</button></div>`;
   }
@@ -5691,7 +5797,7 @@
         <div class="passT"><small>STRYKE LEVEL PASS</small><b>${v.max ? 'Max level!' : `Level ${v.L} → ${v.L + 1}`}</b><span>${v.max ? `${(save.xp | 0).toLocaleString()} XP` : `${v.into} / ${v.need} XP · ${v.need - v.into} to go`}</span></div>
         <button class="main sm passAll" data-claimall="1"${ready ? '' : ' disabled'}>${ready ? `Claim all (${ready})` : 'All claimed'}</button></div>
       <div class="lvBar"><u style="width:${where === 'pop' ? 0 : pct}%"></u><span>${v.max ? 'MAXED OUT' : pct + '%'}</span></div>
-      ${fri ? (xmasOn() ? '<div class="xpFri">🎄 <b>3× XP · CHRISTMAS EVENT</b>: every hole and round gives triple XP until Christmas Day</div>' : xpWhy() === 'Friday' ? '<div class="xpFri">⚡ <b>2× XP FRIDAY</b>: every hole and round gives double XP today</div>'
+      ${fri ? (xmasOn() ? (xmasDayOn() ? '<div class="xpFri">🎅 <b>3× XP · CHRISTMAS DAY</b>: every hole and round gives triple XP today</div>' : '<div class="xpFri">🎄 <b>1.5× XP · CHRISTMAS EVENT</b>: every hole and round gives 1.5× XP until Christmas Day, and 3× on Christmas Day</div>') : xpWhy() === 'Friday' ? '<div class="xpFri">⚡ <b>2× XP FRIDAY</b>: every hole and round gives double XP today</div>'
         : `<div class="xpFri">🦃 <b>${xpMult()}× XP · ${xpWhy().toUpperCase()}</b>: every hole and round gives ${xpMult() === 5 ? '5×' : 'double'} XP today${isTgivDay() ? '' : ' (5× on Thanksgiving Day)'}</div>`)
         : '<div class="xpFri dim">⚡ Fridays are <b>2× XP</b> days</div>'}
       ${(save.upTokens | 0) ? `<div class="lvNext">You have <b>${save.upTokens} free upgrade${save.upTokens === 1 ? '' : 's'}</b>: use them on any club in the Clubs tab.</div>` : ''}
@@ -5706,7 +5812,7 @@
   function showLevelPop() {
     const v = levelOf(save.xp), pct = v.max ? 100 : Math.round(v.into / v.need * 100);
     $('lvBody').innerHTML = passHtml('pop') + `<button class="ghost sm" data-gopass="1" style="width:100%;margin-top:10px">${ico('trophy')} Open in the Awards tab</button>
-      <div class="lvHow"><div class="lh2">HOW TO EARN XP${xpMult() === 5 ? ' · 5× TODAY' : xpMult() === 3 ? ' · 3× TODAY' : xpMult() === 2 ? ' · DOUBLE TODAY' : ''}</div>
+      <div class="lvHow"><div class="lh2">HOW TO EARN XP${xpMult() === 5 ? ' · 5× TODAY' : xpMult() === 3 ? ' · 3× TODAY' : xpMult() === 1.5 ? ' · 1.5× TODAY' : xpMult() === 2 ? ' · DOUBLE TODAY' : ''}</div>
         <div><span>Finish a hole (bogey or worse)</span><b>+5</b></div><div><span>Par</span><b>+10</b></div><div><span>Birdie</span><b>+25</b></div>
         <div><span>Eagle</span><b>+75</b></div><div><span>Albatross</span><b>+150</b></div><div><span>Hole in one</span><b>+250</b></div>
         <div><span>Finish a 9-hole round</span><b>+25</b></div><div><span>Finish an 18-hole round</span><b>+60</b></div><div><span>Mini golf hole (birdie 6)</span><b>+3</b></div></div>`;
@@ -6562,7 +6668,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.05b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8311,20 +8417,32 @@
     const r = new THREE.WebGLRenderer({ canvas: $('gPrev'), antialias: !SAVER, alpha: true });
     r.setPixelRatio(PR);
     const sc = new THREE.Scene();
-    sc.add(new THREE.HemisphereLight(0xeaf4ff, 0x40602f, 0.85));
-    const dl = new THREE.DirectionalLight(0xfff0d8, 0.75); dl.position.set(2.5, 4, 3); sc.add(dl);
+    sc.add(new THREE.HemisphereLight(0xeaf4ff, 0x40602f, 0.8));
+    const dl = new THREE.DirectionalLight(0xfff0d8, 0.8); dl.position.set(2.5, 4, 3); sc.add(dl);
+    const rim = new THREE.DirectionalLight(0xbfe0ff, 0.45); rim.position.set(-3, 2.5, -3); sc.add(rim);   // (Dec 5 2026) rim light so the golfer pops off the backdrop
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
     const turn = new THREE.Group(); sc.add(turn);
     const g = makeGolfer(previewMats); turn.add(g.root);
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.04, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
     ballMats.push(ball.material); applyBallLook();
     turn.add(ball);
-    const pad = new THREE.Mesh(new THREE.CircleGeometry(1.5, 40), new THREE.MeshLambertMaterial({ color: 0x5fb556 }));
+    // (Dec 5 2026) a round tee box with mowing stripes and a soft edge, a contact shadow and two tee markers
+    const padCv = document.createElement('canvas'); padCv.width = padCv.height = 256; { const g = padCv.getContext('2d');
+      const rg = g.createRadialGradient(128, 128, 60, 128, 128, 128); rg.addColorStop(0, '#6cc35f'); rg.addColorStop(0.82, '#5aae50'); rg.addColorStop(1, 'rgba(70,140,60,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'source-atop';
+      for (let x = 0; x < 256; x += 32) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x, 0, 16, 256); } }
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(padCv), transparent: true }));
     pad.rotation.x = -Math.PI / 2; turn.add(pad);
+    const shCv = document.createElement('canvas'); shCv.width = shCv.height = 128; { const g = shCv.getContext('2d'), rg = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(0,0,0,.42)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); }
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shCv), transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.004; turn.add(shadow);
+    for (const z of [-1, 1]) { const tm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 10), new THREE.MeshPhongMaterial({ color: 0xB3122B, shininess: 60 }));
+      tm.position.set(0.95, 0.04, z * 0.9); tm.scale.y = 0.8; turn.add(tm); }
     const bag = makeBag(previewBagMats); bag.position.set(-0.85, 0, -0.55); bag.rotation.y = 0.5; turn.add(bag);
     const bagT = makeBag(previewBagMats, true); bagT.position.set(-0.55, 0, -0.75); bagT.rotation.y = 0.35; bagT.visible = false; turn.add(bagT);
     applyLook(previewMats, save.look); applyBag(previewBagMats, save.gbag);
-    prev3 = { r, sc, cam, g, ball, bag, bagT, turn, w: 0, h: 0 };
+    prev3 = { r, sc, cam, g, ball, bag, bagT, turn, shadow, w: 0, h: 0 };
     return prev3;
   }
   let prevRot = 0.6, prevDirty = true, prevDrag = null;
@@ -8340,13 +8458,13 @@
     if (P.w !== w || P.h !== h) { prevDirty = true; P.r.setSize(w, h, false); P.cam.aspect = w / h; P.cam.updateProjectionMatrix(); P.w = w; P.h = h; }
     const kind = clubKind(CLUBS[0]), B = P.g.B[kind];
     const hs = hand();
-    P.g.root.position.set(0, 0, -B / 2 * hs); P.ball.position.set(0, 0.04, B / 2 * hs); P.g.root.scale.z = hs;
+    P.g.root.position.set(0, 0, -B / 2 * hs); P.ball.position.set(0, 0.04, B / 2 * hs); P.g.root.scale.z = hs; P.shadow.position.z = -B / 2 * hs + 0.05 * hs;
     if (P.paintFor !== CLUBS[0].id + clubColOf(CLUBS[0])) { P.paintFor = CLUBS[0].id + clubColOf(CLUBS[0]); paintClub(previewMats, CLUBS[0]); }
     // (update 2.4) the golfer stands still at address; drag the picture with your finger to spin it round
     P.turn.rotation.y = prevRot;
     { const tb = isTourBag(tryBag ? Object.assign({}, save.gbag, tryBag) : save.gbag); P.bag.visible = !tb; P.bagT.visible = tb; }
     poseGolfer(P.g, kind, 0, 0, 0);
-    P.cam.position.set(0, 1.3, 5.3); P.cam.lookAt(0, 0.8, 0);
+    P.cam.position.set(0, 1.25, 4.9); P.cam.lookAt(0, 0.82, 0);
     P.r.render(P.sc, P.cam);
   }
   // battery saver on/off (Golfer tab, or the LOW BATTERY button at the top of the home screen); the game reloads to switch it
@@ -8392,26 +8510,59 @@
     return `<div class="sect" style="margin-top:12px">MY COLOURS</div><div class="sw">` + mine.map(hex =>
       `<button data-col="${hex}" title="My colour ${hex}" aria-label="My colour ${hex}" class="${hex === String(cur || '').toLowerCase() ? 'on' : ''}" style="background:${hex}"></button>`).join('') + '</div>';
   }
+  // (Dec 5 2026) a little front-view drawing of each outfit for the outfit cards
+  let oiN = 0;
+  function outfitIcon(k, extra) {
+    const id = 'oi' + (++oiN), sk = k.skin || save.look.skin || '#e0ac7e', top = k.jacket, sl = k.style === 'vest' ? k.shirt : top, long = k.style === 'quarter' || k.style === 'sweater';
+    const pat = k.pat ? `<pattern id="${id}" width="4" height="4" patternUnits="userSpaceOnUse">${k.pat === 'stripe' ? `<rect width="4" height="1.4" fill="${k.patc}"/>`
+      : k.pat === 'pin' ? `<rect width=".5" height="4" fill="${k.patc}"/>` : k.pat === 'check' ? `<path d="M0 .3H4M.3 0V4" stroke="${k.patc}" stroke-width=".5"/>`
+      : k.pat === 'fair' ? `<path d="M0 2l1-1 1 1 1-1 1 1" stroke="${k.patc}" stroke-width=".6" fill="none"/>` : `<path d="M2 0l2 2-2 2-2-2z" fill="none" stroke="${k.patc}" stroke-width=".5"/>`}</pattern>` : '';
+    const fillTop = k.pat ? `url(#${id})` : top;
+    const legs = k.legs === 'shorts' ? `<rect x="13" y="26" width="6" height="6" fill="${k.pants}"/><rect x="21" y="26" width="6" height="6" fill="${k.pants}"/><rect x="14" y="32" width="4.4" height="5" fill="${sk}"/><rect x="21.6" y="32" width="4.4" height="5" fill="${sk}"/><rect x="14" y="35" width="4.4" height="1.6" fill="#fff"/><rect x="21.6" y="35" width="4.4" height="1.6" fill="#fff"/>`
+      : `<rect x="13" y="26" width="6" height="11" fill="${k.pants}"/><rect x="21" y="26" width="6" height="11" fill="${k.pants}"/>`;
+    const arms = long ? `<rect x="7" y="14" width="4.5" height="12" rx="2" fill="${fillTop}"/><rect x="28.5" y="14" width="4.5" height="12" rx="2" fill="${fillTop}"/><rect x="7" y="24" width="4.5" height="2" fill="${k.style === 'quarter' ? k.tie : k.trim || top}"/><rect x="28.5" y="24" width="4.5" height="2" fill="${k.style === 'quarter' ? k.tie : k.trim || top}"/>`
+      : `<rect x="7.5" y="18" width="3.6" height="8" rx="1.8" fill="${sk}"/><rect x="28.9" y="18" width="3.6" height="8" rx="1.8" fill="${sk}"/><rect x="7" y="14" width="4.6" height="6" rx="2" fill="${sl}"/><rect x="28.4" y="14" width="4.6" height="6" rx="2" fill="${sl}"/>`;
+    const neck = k.style === 'polo' ? `<path d="M16.5 13l3.5 3 3.5-3z" fill="${k.shirt}"/><rect x="19.4" y="15" width="1.2" height="4" fill="${k.tie}"/>`
+      : k.style === 'vest' ? `<path d="M16 13l4 7 4-7z" fill="${k.shirt}"/><path d="M16 13l4 7 4-7" stroke="${k.tie}" stroke-width=".8" fill="none"/>`
+      : k.style === 'quarter' ? `<rect x="16.5" y="11.6" width="7" height="2.6" rx="1" fill="${top}"/><rect x="19.5" y="12" width="1" height="7" fill="${k.tie}"/>`
+      : `<path d="M16.5 13l3.5 5 3.5-5z" fill="${k.shirt}"/>`;
+    const H = k.hatc || '#B3122B', hat = k.hat === 'visor' ? `<rect x="14.6" y="4.6" width="10.8" height="2" rx="1" fill="${H}"/><path d="M19 6.4h9l-2 1.4h-7z" fill="${H}"/>`
+      : k.hat === 'bucket' ? `<path d="M15.5 6.5 16.4 2.2h7.2l.9 4.3z" fill="${H}"/><rect x="12.5" y="6" width="15" height="1.6" rx=".8" fill="${H}"/>`
+      : k.hat === 'flat' ? `<ellipse cx="20" cy="4.6" rx="6" ry="3" fill="${H}"/><path d="M17 6.4h8l-1 1.3h-6z" fill="${H}"/>`
+      : k.hat === 'none' ? `<path d="M15 6.5a5 5 0 0 1 10 0c-1.6-1.6-8.4-1.6-10 0z" fill="${k.hair || save.look.hair || '#3b2416'}"/>`
+      : `<path d="M15 6.6a5 5 0 0 1 10 0z" fill="${H}"/><path d="M20 6.2h8.5l-1.6 1.6H20z" fill="${H}"/>`;
+    return `<span class="mini oi"><svg viewBox="0 0 40 40" width="100%" height="100%"><defs>${pat}</defs><rect width="40" height="40" fill="#cfe6f3"/><rect y="30" width="40" height="10" fill="#6cbf5f"/>
+      ${legs}<rect x="12.5" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/><rect x="21" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/>
+      ${arms}<rect x="11" y="13" width="18" height="14" rx="3" fill="${fillTop}"/>${k.style === 'vest' && !k.pat ? '' : ''}${neck}<rect x="18.4" y="10" width="3.2" height="3.5" fill="${sk}"/><circle cx="20" cy="8" r="4.6" fill="${sk}"/>${hat}</svg>${extra || ''}</span>`;
+  }
   function outfitPanel() {
     const L = save.look;
     if (!partShown(gPart, L)) gPart = 'jacket';
     const presetCost = p => p.lock ? Infinity : (p.price || 0);
     const cards = byCost(LOOK_PRESETS.map((p, i) => [p, i]), ([p]) => presetCost(p)).map(([p, i]) => {
       const k = p.look, locked = p.lock && !unlocked(p.lock), forSale = !locked && !presetOwned(p);
-      return `<button class="pcard ${sameLook(L, k) ? 'on' : ''}${locked ? ' locked' : ''}" data-preset="${i}"><span class="mini">` +
-        `<i style="background:${k.jacket}"></i><i style="background:linear-gradient(90deg,${k.shirt} 35%,${k.tie} 35% 65%,${k.shirt} 65%)"></i>` +
-        `${k.style === 'sweater' ? `<i style="background:linear-gradient(90deg,${k.jacket} 30%,#B3122B 30% 40%,${k.trim} 40% 60%,#B3122B 60% 70%,${k.jacket} 70%);flex:.35"></i>` : ''}<i style="background:${k.pants}"></i>` +
-        `${locked ? `<b class="lk">${ico('lock')}</b>` : ''}</span>${p.name}${locked ? '<small>LOCKED</small>' : forSale ? `<small>${money(p.price)}</small>` : ''}</button>`;
+      return `<button class="pcard ${sameLook(L, k) ? 'on' : ''}${locked ? ' locked' : ''}" data-preset="${i}">${outfitIcon(k, locked ? `<b class="lk">${ico('lock')}</b>` : '')}` +
+        `${p.name}<small>${locked ? 'LOCKED' : forSale ? money(p.price) : LOOK_NAME[k.style] + (k.legs === 'shorts' ? ' · shorts' : '')}</small></button>`;
     }).join('');
-    const lockNote = gReserved ? `<div class="locknote">${ico('lock')} That jacket colour belongs to the <b>${gReserved}</b> outfit. ${gReserved === 'Green Jacket' ? UNLOCKS.masters.how : 'Buy the Gold Jacket outfit above to wear it.'}</div>`
+    const lockNote = gReserved ? `<div class="locknote">${ico('lock')} That top colour belongs to the <b>${gReserved}</b> outfit. ${gReserved === 'Champion\'s Green' ? UNLOCKS.masters.how : 'Buy the Gold Rush outfit above to wear it.'}</div>`
       : gLockMsg ? `<div class="locknote">${ico('lock')} <b>${UNLOCKS[gLockMsg].name}</b> is locked. ${UNLOCKS[gLockMsg].how}${tryLook ? '<br>You\'re trying it on in the preview.' : ''}</div>` : '';
     const chips = LOOK_PARTS.filter(([k]) => partShown(k, L)).map(([k]) => {
-      const dot = k === 'style' ? '' : `<i style="background:${L[k]}"></i>`;
-      return `<button data-gpart="${k}" class="${k === gPart ? 'on' : ''}">${dot}${k === 'style' ? 'Top' : partLabel(k, L)}</button>`;
+      const dot = ['style', 'legs', 'hat', 'pat'].includes(k) ? '' : `<i style="background:${L[k]}"></i>`;
+      const nm = k === 'style' ? 'Style: ' + LOOK_NAME[L.style] : k === 'legs' ? 'Fit: ' + (L.legs === 'shorts' ? 'Shorts' : 'Pants') : k === 'hat' ? 'Hat: ' + (HATS.find(x => x[0] === L.hat) || HATS[0])[1] : k === 'pat' ? 'Pattern: ' + (PATTERNS.find(x => x[0] === (L.pat || '')) || PATTERNS[0])[1] : partLabel(k, L);
+      return `<button data-gpart="${k}" class="${k === gPart ? 'on' : ''}">${dot}${nm}</button>`;
     }).join('');
     let pane;
-    if (gPart === 'style') pane = `<div class="lh">Top<b>${L.style === 'sweater' ? 'Sweater' : 'Suit jacket'}</b></div><div class="opts">` +
-      STYLES.map(([v, n]) => `<button data-style="${v}" class="${L.style === v ? 'on' : ''}">${n}</button>`).join('') + '</div>';
+    if (gPart === 'style') pane = `<div class="lh">Top style<b>${LOOK_NAME[L.style]}</b></div><div class="opts">` +
+      STYLES.map(([v, n]) => { const lk = v === 'sweater' && !sweaterOK(); return `<button data-style="${v}" class="${L.style === v ? 'on' : ''}"${lk ? ' disabled' : ''}>${lk ? ico('lock') + ' ' : ''}${n}</button>`; }).join('') + '</div>'
+      + `<div class="gnote">${sweaterOK() ? 'Every style is free: your colours and pattern carry over.' : 'Polo, quarter-zip and sweater vest are free. The sweater comes with the Clubhouse Sweater (or Christmas Sweater) outfit.'}</div>`;
+    else if (gPart === 'legs') pane = `<div class="lh">Pants or shorts<b>${L.legs === 'shorts' ? 'Golf shorts' : 'Golf pants'}</b></div><div class="opts">` +
+      LEGS.map(([v, n]) => `<button data-legs="${v}" class="${L.legs === v ? 'on' : ''}">${n}</button>`).join('') + '</div><div class="gnote">Free. They use your pants colour.</div>';
+    else if (gPart === 'hat') pane = `<div class="lh">Hat<b>${(HATS.find(x => x[0] === L.hat) || HATS[0])[1]}</b></div><div class="opts">` +
+      HATS.map(([v, n]) => `<button data-hat="${v}" class="${L.hat === v ? 'on' : ''}">${n}</button>`).join('') + '</div><div class="gnote">Every hat style is free. Pick its colour under Hat colour.</div>';
+    else if (gPart === 'pat') pane = `<div class="lh">Pattern<b>${(PATTERNS.find(x => x[0] === (L.pat || '')) || PATTERNS[0])[1]}</b></div><div class="opts">` +
+      PATTERNS.filter(([v]) => v !== 'fair' || ownsPat('fair')).map(([v, n, pr]) => `<button data-pat="${v}" class="${(L.pat || '') === v ? 'on' : ''}">${n}${ownsPat(v) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('') + '</div>'
+      + `<div class="lh" style="margin-top:10px">Pattern colour<b>${swName(SWATCHES.patc, L.patc)}</b></div>` + swRow('data-patc', SWATCHES.patc, L.patc || '#ffffff', 'Pattern colour', null)
+      + '<div class="gnote">Buy a pattern once and wear it on any top. Pattern colours are free.</div>';
     else pane = `<div class="lh">${partLabel(gPart, L)}<b>${gPart === 'skin' ? '' : swName(SWATCHES[gPart], L[gPart])}</b></div>` +
       swRow('data-col', SWATCHES[gPart], L[gPart], partLabel(gPart, L), PRICES[gPart] ? gPart : null)
       + myColorsRow(gPart, L[gPart])
@@ -8621,7 +8772,7 @@
       applyLook(previewMats, Object.assign({}, save.look, { [gPart]: hex }));   // the preview golfer wears it right away
       const res = reservedFor(gPart, hex), box = document.getElementById('cp-look'); if (!box) return;
       const warn = box.querySelector('[data-cpwarn]'), use = box.querySelector('[data-cpuse]'), owned = ownsAny(gPart, hex);
-      if (warn) { warn.style.display = res ? '' : 'none'; warn.textContent = res ? `That's too close to the ${res.name}'s colour. ${res.name === 'Green Jacket' ? 'Earn the Green Jacket outfit to wear it.' : 'Buy the Gold Jacket outfit to wear it.'}` : ''; }
+      if (warn) { warn.style.display = res ? '' : 'none'; warn.textContent = res ? `That's too close to the ${res.name}'s colour. ${res.name === 'Champion\'s Green' ? 'Earn the Champion\'s Green outfit to wear it.' : 'Buy the Gold Rush outfit to wear it.'}` : ''; }
       if (use) { use.disabled = !!res; use.textContent = res ? 'Reserved colour' : owned ? 'Wear this colour' : `Try it on · ${money(priceOfAny(gPart, hex))}`; }
     }
   }
@@ -8650,14 +8801,23 @@
     else if (d.preset != null) {
       const pr = LOOK_PRESETS[+d.preset];
       if (pr.lock && !unlocked(pr.lock)) { gLockMsg = pr.lock; tryLook = pr.look; }
-      else if (pr.lock) { OUTFIT_PARTS.forEach(k => pr.look[k] && grantC(k, pr.look[k])); setLook(Object.assign({ pat: '', patc: '', lap: '', sq: '', btn: '' }, pr.look)); }   // earned outfits come with their colours (and designer details)
+      else if (pr.lock) { grantPreset(pr); setLook(Object.assign({}, LOOK_DEF, pr.look)); }   // earned outfits come with their colours (and designer details)
       else if (!presetOwned(pr)) pendingBuy = { kind: 'preset', title: `${pr.name} (full outfit)`, price: pr.price, swatch: pr.look.jacket,
-        grant: () => OUTFIT_PARTS.forEach(k => pr.look[k] && grantC(k, pr.look[k])), apply: () => setLook(Object.assign({ pat: '', patc: '', lap: '', sq: '', btn: '' }, pr.look)) };
-      else setLook(Object.assign({ pat: '', patc: '', lap: '', sq: '', btn: '' }, pr.look));
+        grant: () => grantPreset(pr), apply: () => setLook(Object.assign({}, LOOK_DEF, pr.look)) };
+      else setLook(Object.assign({}, LOOK_DEF, pr.look));
       if (pendingBuy) tryLook = pr.look;
     }
     else if (d.gpart) gPart = d.gpart;
-    else if (d.style) setLook({ style: d.style, trim: save.look.trim || '#F2C14E' });
+    else if (d.style) { if (d.style !== 'sweater' || sweaterOK()) setLook({ style: d.style, trim: save.look.trim || '#F2C14E' }); }
+    else if (d.legs) setLook({ legs: d.legs });
+    else if (d.hat) setLook({ hat: d.hat });
+    else if (d.patc) setLook({ patc: d.patc });
+    else if (d.pat != null && 'pat' in d) {
+      const pt = PATTERNS.find(x => x[0] === d.pat);
+      if (pt && !ownsPat(pt[0])) { pendingBuy = { kind: 'look', title: `${pt[1]} pattern`, price: pt[2], swatch: save.look.jacket,
+        grant: () => { save.ownedLook['pat:' + pt[0]] = 1; }, apply: () => setLook({ pat: pt[0], patc: save.look.patc || '#ffffff' }) }; tryLook = { pat: pt[0], patc: save.look.patc || '#ffffff' }; }
+      else if (pt) setLook({ pat: pt[0], patc: save.look.patc || '#ffffff' });
+    }
     else if (d.cpuse && cpLook && cpLook.part === gPart) {
       const part = gPart, col = cpLook.hex, res = reservedFor(part, col);
       if (res) { renderGolfer(); return; }
@@ -8890,19 +9050,34 @@
           : `<button class="main sm" data-up="${eq.id}" data-k="${k}"${save.coins < cost ? ' disabled' : ''}>${money(cost)}</button>`;
         return `<div class="trk"><div class="tn"><b>${name}</b><span class="pips">${pipRow(cur)}</span><small>${cur >= MAX_LV ? 'Maxed out' : !open ? `Bring the other stats to level ${cur + 1} first` : `Next: ${what[k]()}`}</small></div>${btn}</div>`;
       }).join('');
-      // (Nov 3 2026) small "best at" tags: the farthest hitter, slowest needle, biggest gold zone (and straightest misses) in this slot
-      const pool = MODELS.filter(m => m.slot === si), top = (f, hi) => { const v = pool.map(f), b = hi ? Math.max(...v) : Math.min(...v); return m => f(m) === b; };
-      const BEST = [[top(m => m.carry, true), 'Farthest hitter'], [top(m => m.speed, false), 'Slowest needle'], [top(m => m.zone, true), 'Biggest gold']]
-        .concat(pool[0].putter ? [] : [[top(m => m.curve, false), 'Straightest']]);
+      // (Dec 5 2026) clearer club shop: every model shows what it hits RIGHT NOW (its own upgrades) and fully upgraded, three simple
+      // bars (distance, easy to time, straight) compared with the other models in this slot, and plain-English tags. Upgrades belong
+      // to each club, so a brand-new club starts at level 0 (that's why a "longer" club can hit less than your upgraded one at first).
+      const pool = MODELS.filter(m => m.slot === si), ez = m => m.zone / m.speed, straight = m => 1 / (m.curve || 1);
+      const rng = f => { const v = pool.map(f); return [Math.min(...v), Math.max(...v)]; };
+      const R = { d: rng(m => m.carry), e: rng(ez), s: rng(straight) }, nrm = (v, [lo, hi]) => hi > lo ? 0.15 + 0.85 * (v - lo) / (hi - lo) : 0.6;
+      const top = (f, hi) => { const v = pool.map(f), b = hi ? Math.max(...v) : Math.min(...v); return m => f(m) === b; };
+      const BEST = [[top(m => m.carry, true), 'Longest'], [top(ez, true), 'Easiest to time']].concat(pool[0].putter ? [] : [[top(straight, true), 'Straightest']]);
       const bestTags = m => BEST.filter(([is]) => is(m)).map(([, t]) => `<span class="besttag">${t}</span>`).join('');
-      const others = pool.slice().sort((a, b) => a.price - b.price).map(m => {
+      const nowOf = m => Math.round(m.carry * distMult(m)), maxOf = m => Math.round(m.carry * distMultU(m, { p: MAX_LV, a: MAX_LV, c: MAX_LV })), unit = eq.putter ? ' yd roll' : ' yds';
+      const bar = (lbl, v) => `<div class="mbar"><span>${lbl}</span><i><b style="width:${Math.round(clamp(v, 0.08, 1) * 100)}%"></b></i></div>`;
+      const others = `<div class="howpick"><b>How to pick:</b> longer clubs have a faster needle and a smaller gold zone, so they're harder to time. "Easy to time" clubs have a slower needle and a bigger gold zone.
+          <br><b>Upgrades stay with each club:</b> a new club starts un-upgraded, so it can hit less than your upgraded one until you upgrade it.</div>`
+        + pool.slice().sort((a, b) => a.price - b.price).map(m => {
         const own = save.owned.includes(m.id), on = m.id === eq.id;
         const btn = on ? '<span class="tagon">IN BAG</span>'
           : own ? `<button class="ghost sm" data-eq="${m.id}">Equip</button>`
           : `<button class="main sm" data-buy="${m.id}"${save.coins < m.price ? ' disabled' : ''}>${money(m.price)}</button>`;
-        const dy = Math.round(m.carry * distMult(m)) - stockOf(eq);
-        const diff = on ? '' : `<span class="dlt ${dy > 0 ? 'up' : dy < 0 ? 'dn' : ''}">${dy > 0 ? '+' : ''}${dy} yds</span>${m.zone > eq.zone ? '<span class="dlt up">bigger gold</span>' : m.zone < eq.zone ? '<span class="dlt dn">smaller gold</span>' : ''}${m.speed < eq.speed ? '<span class="dlt up">slower needle</span>' : m.speed > eq.speed ? '<span class="dlt dn">faster needle</span>' : ''}`;
-        return `<div class="mcard${on ? ' on' : ''}">${clubIcon(m)}<div class="mi"><div class="mn">${m.name} <small>${Math.round(m.carry * distMult(m))}${m.putter ? ' yd roll' : ' yds'}</small></div>${bestTags(m) ? `<div>${bestTags(m)}</div>` : ''}${VALUE_RANK[m.id] ? `<div class="valtag v${VALUE_RANK[m.id]}">#${VALUE_RANK[m.id]} BEST VALUE</div>` : ''}<div class="md">${m.desc}</div><div>${diff}</div></div>${btn}</div>`;
+        const dNow = nowOf(m) - nowOf(eq), dMax = maxOf(m) - maxOf(eq);
+        const cmp = on ? '<span class="dlt">This is the club in your bag</span>'
+          : `<span class="dlt ${dNow > 0 ? 'up' : dNow < 0 ? 'dn' : ''}">${dNow === 0 ? 'Same distance' : `${dNow > 0 ? '+' : ''}${dNow} yds`} right now</span>`
+            + (dMax !== dNow ? `<span class="dlt ${dMax > 0 ? 'up' : dMax < 0 ? 'dn' : ''}">${dMax === 0 ? 'same' : `${dMax > 0 ? '+' : ''}${dMax} yds`} when both are fully upgraded</span>` : '')
+            + (ez(m) > ez(eq) * 1.03 ? '<span class="dlt up">easier to time</span>' : ez(m) < ez(eq) * 0.97 ? '<span class="dlt dn">harder to time</span>' : '');
+        return `<div class="mcard${on ? ' on' : ''}">${clubIcon(m)}<div class="mi"><div class="mn">${m.name}</div>
+          <div class="mdist">Hits <b>${nowOf(m)}${unit}</b> now${(upOf(m).p | 0) ? ' (upgraded)' : ''} · <b>${maxOf(m)}</b> fully upgraded</div>
+          ${bestTags(m) || VALUE_RANK[m.id] ? `<div>${bestTags(m)}${VALUE_RANK[m.id] ? `<span class="valtag v${VALUE_RANK[m.id]}">#${VALUE_RANK[m.id]} BEST VALUE</span>` : ''}</div>` : ''}
+          <div class="mbars">${bar(m.putter ? 'Roll' : 'Distance', nrm(m.carry, R.d))}${bar('Easy to time', nrm(ez(m), R.e))}${m.putter ? '' : bar('Straight', nrm(straight(m), R.s))}</div>
+          <div class="md">${m.desc}</div><div>${cmp}</div></div>${btn}</div>`;
       }).join('');
       const curCol = clubColOf(eq);
       const cols = CLUB_COLORS.map(([n, hex, pr]) => {
@@ -8992,7 +9167,7 @@
       const [h, n] = a.prog(st$()), done = hasAward(a.id), bag = BAG_PRESETS.find(p => p.award === a.id);
       const pct = Math.min(100, Math.round(Math.min(h, n) / n * 100));
       const prog = n > 1 ? `${Math.min(h, n).toLocaleString()} / ${n.toLocaleString()}` : (done ? 'Done' : 'Not yet');
-      const reward = [a.pay ? money(a.pay) : '', bag ? `${bag.name} bag` : '', a.id === 'stiff' ? 'Clubhouse Sweater' : '', a.id === 'chamiman' ? 'Stryke Legend Jacket' : ''].filter(Boolean).join(' · ');
+      const reward = [a.pay ? money(a.pay) : '', bag ? `${bag.name} bag` : '', a.id === 'stiff' ? 'Clubhouse Sweater' : '', a.id === 'chamiman' ? 'Stryke Legend outfit' : '', a.id === 'masters' ? 'Champion\'s Green outfit' : ''].filter(Boolean).join(' · ');
       return `<div class="aw${done ? ' done' : ''}"><div class="ai">${done ? a.icon : ico('lock')}</div><div class="ab"><div class="an">${a.name}</div><div class="ad">${a.how}</div>
         <div class="ap"><i><b style="width:${done ? 100 : pct}%"></b></i><span>${prog}</span></div>${reward ? `<div class="ar">Reward: ${reward}</div>` : ''}</div></div>`;
     };
@@ -9382,7 +9557,7 @@
     let mastersLine = '';
     if (course.id === MASTERS_CID && !roundCut && HOLES.length >= course.holes.length && rel <= MASTERS_REL && !unlocked('masters')) {
       save.unlocks.masters = true; OUTFIT_PARTS.forEach(k => { const p = LOOK_PRESETS.find(x => x.lock === 'masters'); if (p.look[k]) grantC(k, p.look[k]); });
-      mastersLine = ' · GREEN JACKET UNLOCKED!'; burst(220);
+      mastersLine = ' · CHAMPION\'S GREEN OUTFIT UNLOCKED!'; burst(220);
     }
     let line, rank = 0;
     // keep the last 15 scorecards (they go up with a ban so the creator can double-check it)
@@ -9393,7 +9568,7 @@
       bumpDaily({ rounds: 1 });
       const best = s.bestBy[course.id];
       if (best == null || rel < best) { line = best == null ? 'First round here!' : 'New course best!'; s.bestBy[course.id] = rel; }
-      if (!unlocked('chamiman') && chamiManDone()) { grantChamiMan(); mastersLine += ' · STRYKE LEGEND JACKET UNLOCKED!'; burst(260); }
+      if (!unlocked('chamiman') && chamiManDone()) { grantChamiMan(); mastersLine += ' · STRYKE LEGEND OUTFIT UNLOCKED!'; burst(260); }
       else line = `Course best: ${fmtRel(best)}`;
       rank = recordScore(rel, ts);
       if (rank) line += ` · Leaderboard #${rank}`;
@@ -10547,7 +10722,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.05a', NEWS_NUM = '4.5';
+  const NEWS_VER = '2026.12.05b', NEWS_NUM = '4.6';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -10592,7 +10767,7 @@
   // (Nov 20 2026) Update 4.4
   // (Dec 5 2026) Update 4.5
   const NEWS = [
-    ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>3× XP</b> on every hole and round, and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
+    ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
     ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
     ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
     ['chart', '<b>⚡ Power Rankings</b> (Stats tab): one global score from your most important stats vs the average Stryker, with a tip on exactly what to work on.'],
@@ -10601,6 +10776,10 @@
     ['club', '<b>Real-life club balance:</b> the free clubs hit average-golfer distances, Power upgrades are +3% a level and maxed-out clubs top out like a strong amateur.'],
     ['flag', '<b>Harder holes:</b> Ott Fields is longer and tighter, and Stryke Links Crimson #2 is no longer a free eagle (longer, creek in front of a smaller green).'],
     ['target', '<b>Driving Range:</b> each target pays at most $300 a day, so switch targets to keep earning.'],
+    ['user', '<b>👕 No more suits!</b> Real golf clothes: <b>polos, quarter-zips, sweater vests</b> and sweaters, <b>golf shorts</b>, and <b>hats</b> (cap, visor, bucket hat, flat cap). Your colours carry over.'],
+    ['user', '<b>New outfits</b>: Summer Shorts, Sky Quarter-Zip, Tour Blackout, Retro Stripe, Links Vest and Gold Rush, and every level outfit was redesigned. Buy <b>patterns</b> (stripes, argyle, chevron and more) once and wear them on any top.'],
+    ['star', '<b>Better-looking golfer</b>: a real face (eyes, brows, mouth), a belt and buckle, socks with shorts, and a new practice-tee backdrop in the Golfer tab.'],
+    ['club', '<b>Easier club shopping</b>: every club shows what it hits <b>right now</b> and <b>fully upgraded</b>, with simple bars for distance, easy to time and straight. Upgrades stay with each club, so a new club starts un-upgraded.'],
     ['shield', '<b>🐞 Report a bug</b> right from a round: tap REPORT BUG under your club.'],
     ['star', '<b>Shorter course list:</b> the course rows are flatter, so there\'s less scrolling.'],
   ];
@@ -10718,7 +10897,7 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['4.5', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['4.6', 'Dec 5, 2026', NEWS.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
     ['4.2', 'Nov 16, 2026', NEWS_42.map(n => n[1])],
