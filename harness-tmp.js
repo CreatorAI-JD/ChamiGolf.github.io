@@ -191,10 +191,11 @@ const LOOK_DEF = { style: 'polo', legs: 'pants', hat: 'cap', hatc: '#B3122B', pa
     T(part(soft([[-0.006, 0.09], [0.006, 0.09], [0.006, -0.09], [-0.006, -0.09]], 0.004), m.tie, 0, 0.555, front(0.55) + 0.003, torso), ST('quarter'));
     T(part(new THREE.BoxGeometry(0.014, 0.028, 0.008), m.buckle, 0.008, 0.615, front(0.58) + 0.01, torso), ST('quarter'));
     // ---- sweater vest: the polo underneath shows in a deep V with accent piping, plus a ribbed hem ----
-    T(part(soft([[-0.075, 0.1], [0.075, 0.1], [0, -0.13]]), m.shirt, 0, 0.56, front(0.55) + 0.001, torso), ST('vest', 'sweater'));
+    T(part(soft([[-0.08, 0.12], [0.08, 0.12], [0, -0.12]]), m.shirt, 0, 0.54, front(0.54) + 0.001, torso), ST('vest', 'sweater'));
     for (const sx of [-1, 1]) {
-      const vt = T(part(soft([[-0.008, 0.135], [0.008, 0.135], [0.008, -0.135], [-0.008, -0.135]]), m.tie, sx * 0.04, 0.51, front(0.5) + 0.004, torso), ST('vest')); vt.rotation.z = sx * 0.28;
-      const sv = T(part(soft([[-0.012, 0.135], [0.012, 0.135], [0.012, -0.135], [-0.012, -0.135]]), m.lapel, sx * 0.048, 0.5, front(0.5) + 0.003, torso), ST('sweater')); sv.rotation.z = sx * 0.28;
+      // piping along both edges of the V (top out wide, meeting at the point)
+      const vt = T(part(soft([[-0.009, 0.128], [0.009, 0.128], [0.009, -0.128], [-0.009, -0.128]]), m.tie, sx * 0.042, 0.54, front(0.54) + 0.005, torso), ST('vest')); vt.rotation.z = -sx * 0.33;
+      const sv = T(part(soft([[-0.012, 0.128], [0.012, 0.128], [0.012, -0.128], [-0.012, -0.128]]), m.lapel, sx * 0.044, 0.54, front(0.54) + 0.004, torso), ST('sweater')); sv.rotation.z = -sx * 0.33;
     }
     { const vh = T(part(new THREE.CylinderGeometry(0.207, 0.205, 0.06, 28, 1, true), m.tie, 0, 0.05, 0, torso), ST('vest')); vh.scale.z = 0.64; }
     // ---- sweater: cardigan placket, buttons, ribbed hem and a small crest ----
@@ -205,8 +206,8 @@ const LOOK_DEF = { style: 'polo', legs: 'pants', hat: 'cap', hatc: '#B3122B', pa
     T(part(new THREE.CylinderGeometry(0.068, 0.078, 0.05, 18), m.shirt, 0, 0.7, 0.01, torso), ST('sweater'));   // shirt collar under the sweater
     // shoulders: the top's colour, or the polo's under a vest
     for (const sx of [-1, 1]) {
-      T(part(new THREE.SphereGeometry(0.088, 18, 12), m.jacket, sx * 0.205, 0.585, 0, torso), ST('polo', 'quarter', 'sweater'));
-      T(part(new THREE.SphereGeometry(0.084, 18, 12), m.shirt, sx * 0.205, 0.585, 0, torso), ST('vest'));
+      T(part(new THREE.SphereGeometry(0.078, 18, 12), m.jacket, sx * 0.2, 0.58, 0, torso), ST('polo', 'quarter', 'sweater'));
+      T(part(new THREE.SphereGeometry(0.075, 18, 12), m.shirt, sx * 0.2, 0.58, 0, torso), ST('vest'));
     }
     // ---- head: neck, a rounder face with eyes, brows and a mouth, fuller hair ----
     part(new THREE.CylinderGeometry(0.052, 0.06, 0.12, 12), m.skin, 0, 0.69, 0.01, torso);
@@ -220,7 +221,7 @@ const LOOK_DEF = { style: 'polo', legs: 'pants', hat: 'cap', hatc: '#B3122B', pa
       const br = blob(m.hair, sx * 0.043, 0.866, 0.124, 0.024, 0.006, 0.008, torso); br.rotation.z = sx * -0.12;   // brows
       blob(m.hair, sx * 0.105, 0.8, 0.04, 0.012, 0.035, 0.02, torso);                      // sideburns
     }
-    blob(m.lip, 0, 0.768, 0.13, 0.026, 0.006, 0.008, torso);                                // mouth
+    blob(m.lip, 0, 0.762, 0.128, 0.02, 0.005, 0.007, torso);                                // mouth
     const hair = part(new THREE.SphereGeometry(0.129, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), m.hair, 0, 0.84, -0.004, torso);
     hair.scale.set(0.98, 1.08, 1.05); hair.rotation.x = -0.42;
     blob(m.hair, 0, 0.8, -0.075, 0.105, 0.1, 0.06, torso);                                  // back of the head
