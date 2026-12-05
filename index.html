@@ -159,6 +159,7 @@
   #sheet .hint{text-align:center;font-size:12px;color:#f3d7a8;margin-bottom:12px}
   .bag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
   .miniSw{display:flex;gap:8px;margin:0 0 8px}.miniSw button{flex:1}
+  .admCompose{flex-basis:100%;margin-top:8px}.admCompose textarea{width:100%}
   .bugBtn{display:block;margin:12px auto 0;padding:7px 16px;border-radius:999px;border:1.5px solid rgba(242,193,78,.6);background:rgba(0,0,0,.25);color:#f3d7a8;font:800 12px Inter,sans-serif;letter-spacing:.04em;cursor:pointer}
   .bag button{background:var(--red-dd);border:2px solid rgba(242,193,78,.45);border-radius:14px;color:#fff;padding:10px 4px;cursor:pointer}
   .bag button.on{border-color:var(--gold-l);background:#6d0a1a;box-shadow:0 0 0 2px rgba(255,224,138,.25)}
@@ -7541,7 +7542,7 @@
     catch (er) { note.textContent = 'Couldn\'t send. Check the Wi-Fi and try again.'; }
     fbSending = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.target && (e.target.id === 'fbMsg' || e.target.id === 'fbName' || e.target.id === 'bugMsg')) e.stopPropagation(); }, true);
+  document.addEventListener('keydown', e => { if (e.target && (e.target.id === 'fbMsg' || e.target.id === 'fbName' || e.target.id === 'bugMsg' || e.target.id === 'admMsgTxt')) e.stopPropagation(); }, true);
   // (Dec 5 2026) Report a bug from the club picker: goes into the same feedback sheet as a "Bug", with where it happened added
   const bugWhere = () => { try { return `${course ? fixName(course.name) : ''}${hole && !course.range ? ` · Hole ${(holeIdx | 0) + 1}` : ''}${hole && !course.range ? ` · Stroke ${strokes + 1}` : ''} · ${CLUBS[clubIdx] ? CLUBS[clubIdx].name : ''} · v${GAME_VER}`; } catch (e) { return 'v' + GAME_VER; } };
   ['bugBtn', 'bugPill'].forEach(id => $(id).addEventListener('click', e => {
@@ -10973,11 +10974,15 @@
           <div class="mplist" style="margin-top:10px">${admFound == null ? '<div class="empty">Type any part of a name to give them Creator\'s Pick, send them a message or ban them.</div>'
             // (Nov 9 2026) one Options menu per member: message, recent scorecards, gift a badge (and ban)
             : rows.length ? rows.map(p => `<div class="mpli" style="flex-wrap:wrap"><div class="nm"><b>${admGifted[p.uid] ? '🎁 ' : ''}${pName(p.uid, p.name)}</b><small>${p.g ? 'Code' : 'Guest'} · ${p.at ? 'joined ' + fmtDate(p.at) : ''} · ID ${esc(p.uid.slice(0, 6))}</small></div>
+              <button class="${admCompose === p.uid ? 'main' : 'ghost'} sm" data-adm-compose="${p.uid}">✉️ Message</button>
               <button class="${admMenu === p.uid ? 'main' : 'ghost'} sm" data-adm-menu="${p.uid}" aria-expanded="${admMenu === p.uid}">Options ${admMenu === p.uid ? '▴' : '▾'}</button>
+              ${admCompose === p.uid ? `<div class="admCompose"><textarea id="admMsgTxt" class="fbIn" rows="3" maxlength="500" placeholder="Message to ${esc(p.name || 'this golfer')} (pops up next time they open the game)"></textarea>
+                <div style="display:flex;gap:8px;margin-top:6px"><button class="main sm" data-adm-send="${p.uid}" data-n="${esc(p.name || '')}">Send</button><button class="ghost sm" data-adm-compose="${p.uid}">Cancel</button><span id="admMsgNote" style="font-size:12px;align-self:center"></span></div></div>` : ''}
               ${admMenu === p.uid ? `<div class="admMenu"><button class="ghost sm" data-adm-msg="${p.uid}" data-n="${esc(p.name || '')}">✉️ Send message</button><button class="ghost sm" data-adm-cards="${p.uid}" data-n="${esc(p.name || '')}">📋 Recent scorecards</button><button class="${admGifted[p.uid] ? 'ghost' : 'main'} sm" data-adm-gift="${p.uid}" data-n="${esc(p.name || '')}">🎁 ${admGifted[p.uid] ? 'Change badge ✓' : 'Gift a badge'}</button><button class="ghost sm" data-adm-ban="${p.uid}" data-n="${esc(p.name || '')}">⛔ Ban</button></div>` : ''}</div>`).join('')
             : `<div class="empty">No golfers with "${esc(admQ)}" in their name.</div>`}</div>
           <div class="tnote">🎁 = Creator's Pick, for golfers who helped make the game or had a suggestion added. Everyone who has played with a name is in the list; new golfers are added when they pick a name.</div>`;
         const qi = $('admQ'); if (qi && !admQ) qi.focus();
+        const mt = $('admMsgTxt'); if (mt) mt.focus();
       } else if (admView === 'aces') {
         // every hole in one from the last 3 days (banned golfers left out), with each golfer's career total from their ace flags
         await admSyncBans();
@@ -11060,6 +11065,15 @@
   }
   // banning also wipes their scores from every board (all-time, today and today's Closest to the Pin)
   // (Nov 5 2026) a private message that pops up for one golfer the next time they're on the home screen
+  let admCompose = null;
+  // (Dec 5 2026) send from the in-panel message box (no browser pop-up, which iPads can block)
+  async function admSend(uid, name) {
+    const ta = $('admMsgTxt'), note = $('admMsgNote'), t = ta ? ta.value.trim() : '';
+    if (!t) { if (note) note.textContent = 'Type a message first.'; return; }
+    if (note) note.textContent = 'Sending…';
+    try { await notesRef(uid).add({ text: t.slice(0, 500), at: Date.now(), t: serverTime() }); if (ta) ta.value = ''; if (note) note.textContent = `✅ Sent to ${name || 'this golfer'}.`; }
+    catch (e) { if (note) note.textContent = e && e.code === 'permission-denied' ? 'Not allowed: publish the Firestore rules first.' : 'Could not send. Try again.'; }
+  }
   async function admMsg(uid, name) {
     const t = prompt(`Message to ${name || 'this golfer'}. It pops up for them next time they open the game (up to 500 characters):`, '');
     if (t == null || !t.trim()) return;
@@ -11098,7 +11112,9 @@
       else if (d.admRefresh) { await admLoadDir(true); if (admQ) await admSearch(admQ); }
       else if (d.admMode) admMode = d.admMode;
       else if (d.admBan) await admBan(d.admBan, d.n);
-      else if (d.admMsg) { await admMsg(d.admMsg, d.n); return; }
+      else if (d.admMsg) { admCompose = d.admMsg; admMenu = null; }
+      else if (d.admCompose) { admCompose = admCompose === d.admCompose ? null : d.admCompose; }
+      else if (d.admSend) { await admSend(d.admSend, d.n); return; }
       else if (d.admUnban) { if (!confirm('Unban this golfer?')) return; await fbDb.collection('bans').doc(d.admUnban).delete(); delete admSwept[d.admUnban]; try { localStorage.setItem(SWEPT_KEY, JSON.stringify(admSwept)); } catch (e) {} await admSyncBans(true); }
       else if (d.admDismiss) await fbDb.collection('flags').doc(d.admDismiss).delete();
       else if (d.admClearflags) {
