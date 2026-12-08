@@ -1470,6 +1470,17 @@
 </div>
 
 <!-- ===== Continue later (Nov 2 2026) ===== -->
+<div id="puttOv" class="overlay hidden">
+  <div class="card" style="max-width:460px;width:calc(100% - 24px)">
+    <h2>Putting Green</h2>
+    <div class="sub">Set up the green before you start. It's flat unless you add a slope.</div>
+    <div class="sect" style="margin-top:12px">SLOPE</div>
+    <div class="opts" id="puttSlope"><button data-ps="0">Flat</button><button data-ps="1">Gentle</button><button data-ps="2">Medium</button><button data-ps="3">Severe</button></div>
+    <div class="sect" style="margin-top:12px">WHICH WAY</div>
+    <div class="opts" id="puttDir" style="flex-wrap:wrap"><button data-pd="up">Uphill</button><button data-pd="down">Downhill</button><button data-pd="right">Breaks right</button><button data-pd="left">Breaks left</button><button data-pd="mix">Mixed</button></div>
+    <div class="btns" style="margin-top:14px"><button class="main" id="puttGo">Start putting</button><button class="ghost" id="puttCancel">Cancel</button></div>
+  </div>
+</div>
 <div id="pauseOv" class="overlay hidden">
   <div class="card" style="max-width:440px;width:calc(100% - 24px)">
     <h2>Take a break?</h2>
@@ -4002,7 +4013,7 @@
   function placeTeeBag() {
     teeBagStand.visible = teeBagTour.visible = false;
     teeBag = isTourBag(save.gbag) ? teeBagTour : teeBagStand;
-    if (hole.mini) { teeBag.visible = false; return; }
+    if (hole.mini || hole.putt) { teeBag.visible = false; return; }   // (Dec 7 2026) no bag on the Putting Green: it was in the way
     const dx = Math.cos(aimAng), dz = Math.sin(aimAng), hs = hand(), bx = ball ? ball.x : hole.tee.x, bz = ball ? ball.y : hole.tee.y;
     const side = 1.7, back = 2.1;   // the golfer's side of the ball (same side the golfer stands), and back toward the camera
     const x = bx + dz * side * hs - dx * back, z = bz - dx * side * hs - dz * back;
@@ -4530,6 +4541,11 @@
     // green: an overall tilt plus a gentle roll across it, both zero at the hole
     const br = (BREAK[course.id] == null ? 0.02 : BREAK[course.id]) * (0.55 + 0.45 * r()), ga = r() * Math.PI * 2, wa = r() * Math.PI * 2;
     T.gs = { sx: Math.cos(ga) * br, sy: Math.sin(ga) * br, A: br * 0.9, kx: Math.cos(wa) * 0.42, ky: Math.sin(wa) * 0.42, ph: r() * 6.283 };
+    if (h.putt) {   // (Dec 7 2026) Putting Green: flat unless the golfer picked a slope (and which way it runs) before starting
+      const ps = puttSet(), k = [0, 0.012, 0.024, 0.04][ps.s] || 0, A = h.gA, L = Math.hypot(A.x - h.tee.x, A.y - h.tee.y) || 1, ux = (A.x - h.tee.x) / L, uy = (A.y - h.tee.y) / L;
+      const dir = ps.d === 'up' ? [ux, uy] : ps.d === 'down' ? [-ux, -uy] : ps.d === 'right' ? [uy, -ux] : ps.d === 'left' ? [-uy, ux] : [Math.cos(ga), Math.sin(ga)];
+      T.gs = { sx: dir[0] * k, sy: dir[1] * k, A: ps.d === 'mix' ? k * 0.9 : 0, kx: Math.cos(wa) * 0.42, ky: Math.sin(wa) * 0.42, ph: r() * 6.283 };
+    }
     return T;
   }
   function rawH(h, x, y) {
@@ -7235,7 +7251,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9724,7 +9740,7 @@
     if (b.dataset.sel != null) { clubSel = +b.dataset.sel; clubColBuy = null; sfx.click(); renderClubs(); return; }
     if (b.dataset.stats) { statsOpen = !statsOpen; sfx.click(); renderClubs(); return; }
     if (b.dataset.range) { ensureAudio(); sfx.click(); startRange(); return; }
-    if (b.dataset.putt) { ensureAudio(); sfx.click(); startPutt(); return; }
+    if (b.dataset.putt) { ensureAudio(); sfx.click(); puttSetup(); return; }
     if (b.dataset.back) { const c = courseById(clubsReturn); clubsReturn = null; openCourse(c); return; }
     if (b.dataset.ccol != null) {
       const eq = CLUBS[clubSel], hex = b.dataset.ccol, cc = CLUB_COLORS.find(x => x[1] === hex);
@@ -10458,13 +10474,30 @@
     sfx.rattle && sfx.rattle(0.5);
     rangeDone(hole.pin.t, true, Math.round(Math.hypot(ball.x - prev.x, ball.y - prev.y)), false, false);
   }
+  // (Dec 7 2026) Putting Green set-up: slope (flat, gentle, medium, severe) and which way it runs, picked before you start
+  function puttSet() { const p = (typeof save !== 'undefined' && save && save.puttSet) || {}; return { s: [0, 1, 2, 3].includes(p.s) ? p.s : 0, d: ['up', 'down', 'right', 'left', 'mix'].includes(p.d) ? p.d : 'up' }; }
+  function puttSetup() {
+    if (banned()) { showBanned(); return; }
+    const draw = () => { const p = puttSet();
+      document.querySelectorAll('#puttSlope button').forEach(b => b.classList.toggle('on', +b.dataset.ps === p.s));
+      document.querySelectorAll('#puttDir button').forEach(b => { b.classList.toggle('on', b.dataset.pd === p.d); b.disabled = p.s === 0; b.style.opacity = p.s === 0 ? 0.45 : ''; }); };
+    draw(); $('puttOv').classList.remove('hidden'); puttSetup.draw = draw;
+  }
+  $('puttOv').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (e.target.id === 'puttOv') { $('puttOv').classList.add('hidden'); return; } if (!b) return;
+    ensureAudio(); sfx.click();
+    if (b.dataset.ps != null) { save.puttSet = Object.assign(puttSet(), { s: +b.dataset.ps }); persist(); puttSetup.draw(); }
+    else if (b.dataset.pd) { save.puttSet = Object.assign(puttSet(), { d: b.dataset.pd }); persist(); puttSetup.draw(); }
+    else if (b.id === 'puttGo') { $('puttOv').classList.add('hidden'); startPutt(); }
+    else if (b.id === 'puttCancel') $('puttOv').classList.add('hidden');
+  });
   function startPutt() {
     if (banned()) { showBanned(); return; }
     rangeS = { left: PUTT_BALLS, shots: 0, hits: 0, holed: 0, earned: 0, streak: 0, bestStreak: 0, closest: null, longest: 0, capped: false, reuse: 0, putt: true };
     rangeChain = null; rangeFx = []; rangeManual = false; $('rangeEnd').classList.add('hidden');
     startRound(PUTTG);
     firstShot = false;
-    showBanner('Putting Green', `${PUTT_BALLS} balls · 9 cups from 6 to 60 ft · aim at a cup and roll it in`, 2.6);
+    { const p = puttSet(); showBanner('Putting Green', `${PUTT_BALLS} balls · 9 cups from 6 to 60 ft · ${p.s ? `${['', 'gentle', 'medium', 'severe'][p.s]} slope, ${({ up: 'uphill', down: 'downhill', right: 'breaking right', left: 'breaking left', mix: 'mixed breaks' })[p.d]}` : 'flat green'}`, 2.6); }
   }
   function rangeNext() {
     if (!rangeS) return;
@@ -10523,7 +10556,7 @@
     $('rangeEnd').classList.remove('hidden');
     rangeS = null;
   }
-  $('rangeAgain').addEventListener('click', () => { ensureAudio(); sfx.click(); if (lastPuttGreen) startPutt(); else startRange(true); });
+  $('rangeAgain').addEventListener('click', () => { ensureAudio(); sfx.click(); if (lastPuttGreen) { $('rangeEnd').classList.add('hidden'); puttSetup(); } else startRange(true); });
   $('rangeHome').addEventListener('click', () => { ensureAudio(); sfx.click(); rangeChain = null; lastPuttGreen = false; showHome(); setTab('clubs'); });
   function renderRangeCard() {
     const box = $('rangeCard'); if (!box) return;
@@ -10538,7 +10571,7 @@
       <div class="gcard rangeG">
       <div class="sect">PUTTING GREEN <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.puttEarned | 0)} / ${money(PUTT_DAY_CAP)} today</span></div>
       <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div>
-        <div class="rtx">${PUTT_BALLS} balls · 9 cups from 6 to 60 ft, each with its own break. Hole one for up to <b>${money(puttPay(3, 60))}</b>, and good lags pay a little.<br>
+        <div class="rtx">${PUTT_BALLS} balls · 9 cups from 6 to 60 ft, flat or sloped (you pick). Hole one for up to <b>${money(puttPay(3, 60))}</b>, and good lags pay a little.<br>
           Free to play · earn up to ${money(PUTT_DAY_CAP)} a day.</div>
         <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;
   }
@@ -10553,7 +10586,7 @@
       <div class="rmS">${PUTT_BALLS} balls · 9 cups, 6 to 60 ft · free<br><b>${money(d.puttEarned | 0)}</b> / ${money(PUTT_DAY_CAP)} today</div>
       <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;   // (Dec 7 2026) right under the range, at the top of the Clubs tab
   }
-  $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-putt]')) { ensureAudio(); sfx.click(); startPutt(); return; } if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
+  $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-putt]')) { ensureAudio(); sfx.click(); puttSetup(); return; } if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
   $('ctpHome').addEventListener('click', () => { ensureAudio(); sfx.click(); showHome(); setTab('ctp'); });
   const DIFF_NAMES = ['', 'Easy', 'Medium', 'Hard', 'Very hard', 'Brutal'];
   const stars = n => '★'.repeat(n) + '<span style="opacity:.3">' + '★'.repeat(5 - n) + '</span>';
@@ -11539,7 +11572,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07g', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.07h', NEWS_NUM = '5.1';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11592,7 +11625,7 @@
     ['club', '<b>Club details:</b> every club got a little touch: alignment marks on the woods, grooves and a gold badge on the irons and wedges, and a gold insert on the putter.'],
     ['club', '<b>New-look golf bag</b> on the tee: a fuller shape, bigger logo, and it stands behind you (on the right side for lefties too) so you can read it.'],
     ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
-    ['flag', '<b>New: the Putting Green</b> (top of the Clubs tab, under the Driving Range): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
+    ['flag', '<b>New: the Putting Green</b> (top of the Clubs tab, under the Driving Range): 30 balls and nine cups from 6 to 60 feet. It\'s flat, or pick a slope and which way it runs before you start. Hole putts and lag it close to earn a little cash.'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
     ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
   ];
