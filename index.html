@@ -3854,7 +3854,8 @@
     }
     if (b.logo === 'chami' || b.logo === 'chaminade') {   // ('chaminade' = the old name, from older saves)
       g.save(); g.translate(W / 2, H * 0.5); g.rotate(-Math.PI / 2);
-      g.font = `700 ${b.panel ? 38 : 46}px Oswald, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `700 ${b.panel ? 46 : 60}px Oswald, Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';   // (Dec 7 2026) bigger, with an outline, so it reads from the tee
+      g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeText('STRYKE GOLF', 0, 2);
       stitchText(g, 'STRYKE GOLF', b.panel ? '#F2C14E' : b.trim.toLowerCase() === b.body.toLowerCase() ? '#ffffff' : b.trim);
       g.restore();
     }
@@ -3889,7 +3890,8 @@
     const S = tour ? 1.32 : 1.2, TOP = tour ? 0.92 : 0.92;
     const A = tour ? 0 : -0.26; bag.rotation.x = A;
     const prof = (tour ? [[0, 0.012], [0.13, 0.012], [0.15, 0.03], [0.156, 0.08], [0.158, 0.3], [0.16, 0.6], [0.162, 0.86], [0.163, TOP]]
-      : [[0, 0.012], [0.1, 0.012], [0.116, 0.035], [0.122, 0.1], [0.128, 0.35], [0.138, 0.62], [0.148, 0.84], [0.151, TOP]]).map(([x, y]) => new THREE.Vector2(x * S, y));
+      // (Dec 7 2026) the stand bag was tapered like a cone: now it's a fat, nearly straight tube with a rounded base, like a real bag
+      : [[0, 0.012], [0.118, 0.012], [0.138, 0.03], [0.146, 0.08], [0.149, 0.3], [0.151, 0.6], [0.152, 0.84], [0.153, TOP]]).map(([x, y]) => new THREE.Vector2(x * S, y));
     const bodyGeo = new THREE.LatheGeometry(prof, 56), bp = bodyGeo.attributes.position, buv = bodyGeo.attributes.uv;
     for (let i = 0; i < bp.count; i++) buv.setY(i, clamp((bp.getY(i) - 0.06) / (TOP - 0.06), 0, 1));
     buv.needsUpdate = true;
@@ -3982,15 +3984,19 @@
   let teeBag = teeBagStand;
   applyBag(playerBagMats, save.gbag);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => applyBag(playerBagMats, save.gbag));
-  // set the bag down on the tee box, just to the golfer's side, logo turned toward the camera
+  // set the bag down on the tee box
+  // (Dec 7 2026) it now stands BEHIND the golfer, between them and the camera, on the side they stand (so it swaps for lefties),
+  // with the logo turned straight at the camera so you can read it. Before, it sat out in front where you couldn't see the words.
   function placeTeeBag() {
     teeBagStand.visible = teeBagTour.visible = false;
     teeBag = isTourBag(save.gbag) ? teeBagTour : teeBagStand;
     if (hole.mini) { teeBag.visible = false; return; }
-    const dx = Math.cos(aimAng), dz = Math.sin(aimAng), hs = hand();
-    const x = hole.tee.x + dz * 2.3 * hs + dx * 1.6, z = hole.tee.y - dx * 2.3 * hs + dz * 1.6;
+    const dx = Math.cos(aimAng), dz = Math.sin(aimAng), hs = hand(), bx = ball ? ball.x : hole.tee.x, bz = ball ? ball.y : hole.tee.y;
+    const side = 1.7, back = 2.1;   // the golfer's side of the ball (same side the golfer stands), and back toward the camera
+    const x = bx + dz * side * hs - dx * back, z = bz - dx * side * hs - dz * back;
     teeBag.position.set(x, surfY(x, z), z);
-    teeBag.rotation.y = Math.atan2(-dx, -dz) + 0.5;
+    const cx = bx - dx * 7, cz = bz - dz * 7;   // roughly where the camera sits behind the ball
+    teeBag.rotation.y = Math.atan2(cx - x, cz - z) + (isTourBag(save.gbag) ? 0 : hs * 0.25);
     teeBag.visible = true;
   }
 
@@ -6396,7 +6402,11 @@
     const ccGot = course.range || course.ctp ? 0 : gainCanes(caneForHole(strokes, hole.par, !!course.mini));
     // (Dec 5 2026) every hole's score is remembered per hole, for the Flagged Holes (easiest / hardest) section in Stats
     if (!course.mini && !course.range && !course.ctp && !(MP && MP.started) && !TEST) { const hi = course.holes.indexOf(hole);
-      if (hi >= 0) { const hs = st.hs || (st.hs = {}), k = course.id + '.' + hi, r = hs[k] || (hs[k] = [0, 0]); r[0]++; r[1] += d; } }
+      if (hi >= 0) { const hs = st.hs || (st.hs = {}), k = course.id + '.' + hi, r = hs[k] || (hs[k] = [0, 0]); r[0]++; r[1] += d;
+        // (Dec 7 2026) the flagged holes reset every day: today's scores are kept by day (the last 3 days, so the creator panel
+        // can still pick up yesterday's and save it to the archive file)
+        const dd = etDay(), hd = st.hsd || (st.hsd = {}), t = hd[dd] || (hd[dd] = {}), q = t[k] || (t[k] = [0, 0]); q[0]++; q[1] += d;
+        Object.keys(hd).sort().slice(0, -3).forEach(x => delete hd[x]); } }
     if (!course.mini && !course.range && d <= -1 && hole.pinZone != null) { if (hole.pinZone === 2) save.stats.backPinBirdies = (save.stats.backPinBirdies | 0) + 1; else if (hole.pinZone === 0) save.stats.frontPinBirdies = (save.stats.frontPinBirdies | 0) + 1; }
     const mate = MP && MP.remote ? MP.remote : '';
     const moTxt = mo ? ` · Momentum +${mo}%` : hadMo ? ' · Momentum lost' : streak === MO_START - 1 ? ' · 1 more for Momentum' : '';
@@ -7213,7 +7223,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9835,7 +9845,7 @@
   // (Monday, Eastern time) and shared through meta/powerAvg. How far above or below average you are (in typical spreads)
   // is weighted, then squeezed through an S-curve: the average golfer scores 500, clearly better ~750, elite ~900, and 1000
   // can't quite be reached. Golfers with few holes are pulled toward 500 until they've played enough for the numbers to mean much.
-  const POW_MIN_HOLES = 27, POW_MIN_ROUNDS = 5;
+  const POW_MIN_HOLES = 9, POW_MIN_ROUNDS = 5;   // (Dec 7 2026) 9 holes gets you ranked (was 27 holes and 5 rounds); 5 rounds is only for the weekly average
   const POW_STATS = [
     // key, label, weight, typical spread, lower is better?, format
     ['sc', 'Scoring vs par (per 18)', 0.4, 6, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
@@ -9931,9 +9941,9 @@
         powAll = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && hasRealName(r.name) && (r.h | 0) >= POW_MIN_HOLES && (r.at || 0) >= SEASON_START);
       }
       const avg = curAvg(), me = meUser() && meUser().uid, mine = myPowerStats();
-      const ranked = powAll.filter(r => (r.r | 0) >= POW_MIN_ROUNDS || r.uid === me).map(r => Object.assign({}, r, { ps: powerScore(r, avg).score }));
+      const ranked = powAll.map(r => Object.assign({}, r, { ps: powerScore(r, avg).score }));
       // your own row always uses your latest stats
-      if (me && mine && mine.h >= POW_MIN_HOLES && (mine.r | 0) >= POW_MIN_ROUNDS) {
+      if (me && mine && mine.h >= POW_MIN_HOLES) {
         const i = ranked.findIndex(r => r.uid === me), row = Object.assign({ uid: me, name: boardName() }, mine, { ps: powerScore(mine, avg).score });
         if (i >= 0) ranked[i] = row; else ranked.push(row);
       }
@@ -9949,9 +9959,9 @@
     if (TEST) { box.innerHTML = '<div class="empty">Test account: no Power Score.</div>'; return; }
     if (!powAvg && ONLINE && !powAvgLoading) loadPowerAvg().then(a => { if (a && tab === 'stats') renderPower(); });
     const avg = curAvg(), me = myPowerStats(), uid = meUser() && meUser().uid;
-    const ready = me && me.h >= POW_MIN_HOLES && (me.r | 0) >= POW_MIN_ROUNDS, mine = ready ? powerScore(me, avg) : null;
+    const ready = me && me.h >= POW_MIN_HOLES, mine = ready ? powerScore(me, avg) : null;
     let card;
-    if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Finish ${Math.max(0, POW_MIN_ROUNDS - ((me && me.r) | 0))} more round${POW_MIN_ROUNDS - ((me && me.r) | 0) === 1 ? '' : 's'} (and ${POW_MIN_HOLES}+ holes) to get your Power Score.</span></div></div>`;
+    if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Play ${Math.max(1, POW_MIN_HOLES - ((me && me.h) | 0))} more hole${POW_MIN_HOLES - ((me && me.h) | 0) === 1 ? '' : 's'} to get your Power Score.</span></div></div>`;
     else {
       const t = powTier(mine.score), real = mine.parts.filter(x => !x.none), worst = real.slice().sort((a, b) => a.w * a.d - b.w * b.d)[0], best = real.slice().sort((a, b) => b.w * b.d - a.w * a.d)[0];
       const S = k => POW_STATS.find(x => x[0] === k), f = k => S(k)[5];
@@ -9969,7 +9979,7 @@
     if (!ONLINE) board = '<div class="gnote">The global Power Rankings need the internet.</div>';
     else if (powTopLoading) board = '<div class="gnote">Loading the top 10…</div>';
     else if (!powTop) board = `<button class="main" data-powtop="1" style="width:100%">🏆 Show the global top 10</button>`;
-    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet. Finish 5 rounds with a leaderboard name to be the first!</div>';
+    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet. Play 9 holes with a leaderboard name to be the first!</div>';
     else {
       const rows = powTop.map((r, i) => { const t = powTier(r.ps | 0);
         return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.r | 0} rounds · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps | 0}</b></td></tr>`; }).join('');
@@ -9991,7 +10001,7 @@
     return L + (h.water || []).length * 0.35 + (h.bunkers || []).length * 0.07 + (h.par === 3 ? 0 : (38 - fw) / 30) + (14 - g) / 12;
   }
   function holeEst(c, i) {
-    const h = c.holes[i], prior = 0.25 + holeRating(h) * 0.4, r = ((save.stats.hs || {})[c.id + '.' + i]) || [0, 0];
+    const h = c.holes[i], prior = 0.25 + holeRating(h) * 0.4, r = (((save.stats.hsd || {})[etDay()] || {})[c.id + '.' + i]) || [0, 0];   // (Dec 7 2026) today's plays only
     return { c, i, h, n: r[0], avg: r[0] ? r[1] / r[0] : null, est: (r[1] + 2 * prior) / (r[0] + 2) };
   }
   // (Dec 5 2026) the hardest/easiest hole on each course: published by the creator panel from everyone's scores (meta/holeFlags);
@@ -9999,21 +10009,21 @@
   let HOLE_FLAGS = null;
   try { HOLE_FLAGS = JSON.parse(localStorage.getItem('sg-holeflags') || 'null'); } catch (e) {}
   function loadHoleFlags() {
-    try { if (!ONLINE || !fbDb) return; fbDb.collection('meta').doc('holeFlags').get().then(d => { if (!d.exists) return; HOLE_FLAGS = d.data();
+    try { if (!ONLINE || !fbDb) return; fbDb.collection('meta').doc('holeFlags').get().then(d => { if (!d.exists) return; HOLE_FLAGS = Object.assign({}, d.data()); delete HOLE_FLAGS.hist;
       try { localStorage.setItem('sg-holeflags', JSON.stringify(HOLE_FLAGS)); } catch (e) {} }).catch(() => {}); } catch (e) {}
   }
-  const flagsFor = c => { const p = HOLE_FLAGS && HOLE_FLAGS.c && HOLE_FLAGS.c[c.id]; return p && p.hard != null ? p : courseFlags(c); };
+  const flagsFor = c => { const p = HOLE_FLAGS && HOLE_FLAGS.day === etDay() && HOLE_FLAGS.c && HOLE_FLAGS.c[c.id]; return p && p.hard != null ? p : courseFlags(c); };   // (Dec 7 2026) only today's flags count
   const holeFlagOf = (c, i) => { const f = c && flagsFor(c); return !f ? '' : f.hard === i ? 'hard' : f.easy === i ? 'easy' : ''; };
   const courseFlags = c => { if (!c || c.mini || c.range || c.ctp || c.holes.length < 3) return null; const all = c.holes.map((h, i) => holeEst(c, i)).sort((a, b) => a.est - b.est); return { easy: all[0].i, hard: all[all.length - 1].i }; };
   function flaggedHtml() {
     const all = COURSES.filter(c => isUnlocked(c)).flatMap(c => c.holes.map((h, i) => holeEst(c, i))).sort((a, b) => a.est - b.est);
     if (all.length < 6) return '';
     const row = (x, hard) => `<div class="fh ${hard ? 'hard' : 'easy'}"><span class="fl">${hard ? '🚩' : '⛳'}</span><span class="ft"><b>${esc(x.c.name)} #${x.i + 1}</b> <small>${esc(x.h.name || '')} · Par ${x.h.par} · ${x.h.yds} yds</small></span>
-      <em>${x.n >= 1 ? `${x.avg > 0 ? '+' : ''}${x.avg.toFixed(1)} avg · ${x.n} play${x.n === 1 ? '' : 's'}` : 'not played yet'}</em></div>`;
+      <em>${x.n >= 1 ? `${x.avg > 0 ? '+' : ''}${x.avg.toFixed(1)} avg · ${x.n} play${x.n === 1 ? '' : 's'}` : 'not played today'}</em></div>`;
     const hard = all.slice(-3).reverse(), easy = all.slice(0, 3);
     return `<div class="sect">🚩 FLAGGED HOLES</div><div class="fhBox"><div class="fhH">HARDEST · where you drop the most shots</div>${hard.map(x => row(x, true)).join('')}
       <div class="fhH">EASIEST · your best birdie chances</div>${easy.map(x => row(x, false)).join('')}
-      <div class="gnote">From how each hole is built, then more and more from your own scores as you play it (your average vs par on that hole).</div></div>`;
+      <div class="gnote">Starts fresh every day: from how each hole is built, then more and more from your own scores on it today (your average vs par).</div></div>`;
   }
   // (Dec 5 2026) Stats sub-views
   let stView = 'me';
@@ -11226,7 +11236,17 @@
       .sort((a, b) => (String(a.n).startsWith(admQ) ? 0 : 1) - (String(b.n).startsWith(admQ) ? 0 : 1) || String(a.n).localeCompare(String(b.n))).slice(0, 60);
     admFound.forEach(p => { admGifted[p.uid] = d.gifts.includes(p.uid); });
   }
-  let admHoles = null, admHoleMin = 3;
+  let admHoles = null, admHoleMin = 3, admHoleDay = null;
+  // (Dec 7 2026) every day's hole averages are kept in an archive (this device, plus the last 7 days in meta/holeFlags) that you
+  // can download as a file; the flags themselves start fresh every day
+  const holeArch = () => { try { return JSON.parse(localStorage.getItem('sg-holedays') || '{}') || {}; } catch (e) { return {}; } };
+  const aggN = a => Object.values(a || {}).reduce((t, x) => t + (x.n || 0), 0);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-adm-holes-dl]'); if (!b) return; e.stopPropagation();
+    const arch = holeArch(), out = { game: 'Stryke Golf', saved: new Date().toISOString(), note: 'Every hole\'s plays (n), total vs par (sum) and golfers (who), by day (Eastern time)', days: {} };
+    Object.keys(arch).sort().forEach(day => { out.days[day] = {}; Object.entries(arch[day]).forEach(([k, a]) => { const [cid, hi] = k.split('.'), c = courseById(cid), h = c && c.id === cid && c.holes[+hi];
+      out.days[day][k] = Object.assign({ course: c && c.id === cid ? c.name : cid, hole: +hi + 1, name: h ? h.name : '', par: h ? h.par : null, avg: a.n ? +(a.sum / a.n).toFixed(3) : null }, a); }); });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' })), A = document.createElement('a');
+    A.href = url; A.download = `stryke-hole-stats-${etDay()}.json`; document.body.appendChild(A); A.click(); A.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }, true);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-adm-holes-refresh]'); if (!b) return; e.stopPropagation(); admHoles = null; renderAdmin(); }, true);
   async function renderAdmin() {
     const box = $('adminBody');
@@ -11297,28 +11317,39 @@
         // (Dec 5 2026) the easiest and hardest holes in the game, from every golfer's saved hole-by-hole scores (stats.hs)
         if (!admHoles || Date.now() - admHoles.at > 600e3) {
           await admSyncBans();
-          const snap = await fbDb.collection('users').orderBy('updated', 'desc').limit(600).get(), agg = {};
+          const snap = await fbDb.collection('users').orderBy('updated', 'desc').limit(600).get(), aggD = {};
           let players = 0;
           snap.docs.forEach(d => { if (bannedSet.has(d.id)) return; let sv; try { sv = JSON.parse(d.data().data || '{}'); } catch (e) { return; }
-            const hs = sv && sv.stats && sv.stats.hs; if (!hs) return; players++;
-            for (const k in hs) { const r = hs[k]; if (!Array.isArray(r) || !r[0]) continue; const a = agg[k] || (agg[k] = { n: 0, sum: 0, who: 0 }); a.n += r[0]; a.sum += r[1]; a.who++; } });
-          admHoles = { at: Date.now(), agg, players, read: snap.size };
+            const hsd = sv && sv.stats && sv.stats.hsd; if (!hsd) return; players++;
+            for (const day in hsd) { const agg = aggD[day] || (aggD[day] = {});
+              for (const k in hsd[day]) { const r = hsd[day][k]; if (!Array.isArray(r) || !r[0]) continue; const a = agg[k] || (agg[k] = { n: 0, sum: 0, who: 0 }); a.n += r[0]; a.sum += r[1]; a.who++; } } });
+          // save every day we can see into the archive (a day is only replaced by a fuller read of it)
+          const arch = holeArch(); try { const old = (await fbDb.collection('meta').doc('holeFlags').get()).data(); Object.entries((old && old.hist) || {}).forEach(([day, a]) => { if (aggN(a) > aggN(arch[day])) arch[day] = a; }); } catch (e) {}
+          Object.entries(aggD).forEach(([day, a]) => { if (aggN(a) >= aggN(arch[day])) arch[day] = a; });
+          try { localStorage.setItem('sg-holedays', JSON.stringify(arch)); } catch (e) {}
+          admHoles = { at: Date.now(), aggD, arch, players, read: snap.size };
         }
-        const rows = Object.entries(admHoles.agg).map(([k, a]) => { const [cid, hi] = k.split('.'), c = courseById(cid), h = c && c.id === cid && c.holes[+hi];
+        const today = etDay(), vDay = admHoleDay || today, agg = (vDay === today ? admHoles.aggD[today] : admHoles.arch[vDay]) || {};
+        const days = [...new Set([today].concat(Object.keys(admHoles.arch)))].sort().reverse();
+        const rows = Object.entries(agg).map(([k, a]) => { const [cid, hi] = k.split('.'), c = courseById(cid), h = c && c.id === cid && c.holes[+hi];
             return h ? { c, hi: +hi, h, n: a.n, who: a.who, avg: a.sum / a.n } : null; }).filter(r => r && r.n >= admHoleMin);
         rows.sort((a, b) => b.avg - a.avg);
         const row = (r, hard) => `<div class="fh ${hard ? 'hard' : 'easy'}"><span class="fl">${hard ? '🚩' : '⛳'}</span><span class="ft"><b>${esc(r.c.name)} #${r.hi + 1}</b> <small>${esc(r.h.name || '')} · Par ${r.h.par} · ${r.h.yds} yds</small></span>
           <em>${r.avg > 0 ? '+' : ''}${r.avg.toFixed(2)} avg · ${r.n} plays · ${r.who} golfers</em></div>`;
-        v.innerHTML = `<div class="tnote" style="text-align:left">Every hole's average score vs par across all golfers (from ${admHoles.players} golfers' saves, ${admHoles.read} read). Only holes played at least
-            <select id="admHoleMin">${[3, 10, 25, 50].map(n => `<option value="${n}"${n === admHoleMin ? ' selected' : ''}>${n}</option>`).join('')}</select> times. Scores started being recorded on Dec 5 2026, so it fills in as people play.
-            <button class="linkbtn" data-adm-holes-refresh="1">Refresh</button></div>
+        v.innerHTML = `<div class="tnote" style="text-align:left">Every hole's average score vs par across all golfers <b>for one day</b> (it starts fresh every day; from ${admHoles.players} golfers' saves, ${admHoles.read} read).
+            Day: <select id="admHoleDay">${days.map(d => `<option value="${d}"${d === vDay ? ' selected' : ''}>${d === today ? 'Today' : d}</option>`).join('')}</select>
+            Only holes played at least
+            <select id="admHoleMin">${[3, 10, 25, 50].map(n => `<option value="${n}"${n === admHoleMin ? ' selected' : ''}>${n}</option>`).join('')}</select> times.
+            <button class="linkbtn" data-adm-holes-refresh="1">Refresh</button> · <button class="linkbtn" data-adm-holes-dl="1">⬇ Download every day (file)</button></div>
           ${rows.length ? `<div class="fhBox"><div class="fhH">HARDEST 10 · highest average vs par</div>${rows.slice(0, 10).map(r => row(r, true)).join('')}
             <div class="fhH">EASIEST 10 · lowest average vs par</div>${rows.slice(-10).reverse().map(r => row(r, false)).join('')}</div>` : '<div class="empty">Not enough hole scores yet.</div>'}`;
         const sel = $('admHoleMin'); if (sel) sel.onchange = () => { admHoleMin = +sel.value; renderAdmin(); };
+        const dsel = $('admHoleDay'); if (dsel) dsel.onchange = () => { admHoleDay = dsel.value === today ? null : dsel.value; renderAdmin(); };
         // publish each course's hardest and easiest hole for everyone (a course needs 3+ holes with 3+ plays each)
         const byC = {}; rows.forEach(r => (byC[r.c.id] = byC[r.c.id] || []).push(r));
         const pub = {}; for (const cid in byC) { const L = byC[cid]; if (L.length < 3) continue; L.sort((a, b) => b.avg - a.avg); pub[cid] = { hard: L[0].hi, easy: L[L.length - 1].hi }; }
-        if (Object.keys(pub).length) fbDb.collection('meta').doc('holeFlags').set({ c: pub, at: Date.now() }).then(() => { HOLE_FLAGS = { c: pub }; }).catch(() => {});
+        if (vDay === today) { const hist = {}; Object.keys(admHoles.arch).sort().slice(-7).forEach(d => { hist[d] = admHoles.arch[d]; });   // today's flags, plus the last week of the archive
+          fbDb.collection('meta').doc('holeFlags').set({ c: pub, day: today, at: Date.now(), hist }).then(() => { HOLE_FLAGS = { c: pub, day: today }; }).catch(() => {}); }
       } else if (admView === 'boards') {
         const list = COURSES.concat(MINIS);
         const rows = await fetchBoard(admCid, admMode === 'daily' ? etDay() : null, 25);
@@ -11515,6 +11546,9 @@
     ['star', '<b>🌊 New mini golf course: Cliffside Links.</b> Nine holes modelled on a famous clifftop course by the Pacific: the ocean all round, a stone bridge over the chasm, cypress trees, sea rocks, a lighthouse and the lodge. Find it on the mini golf page.'],
     ['flag', '<b>Move your ball on the tee:</b> before your first shot, use the ◀ TEE ▶ buttons to slide the ball left or right along the tee box (real golf and mini golf).'],
     ['ball', '<b>The ball really rolls now</b> (watch a ball design turn), and mini golf putts roll out quicker, like real carpet.'],
+    ['chart', '<b>Power Rankings for everyone:</b> you no longer need 5 rounds. Play 9 holes and you\'re on the list.'],
+    ['flag', '<b>Flagged holes start fresh every day</b>, so the hardest and easiest holes are always today\'s.'],
+    ['club', '<b>New-look golf bag</b> on the tee: a fuller shape, bigger logo, and it stands behind you (on the right side for lefties too) so you can read it.'],
     ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
   ];
   const NEWS_51 = [
