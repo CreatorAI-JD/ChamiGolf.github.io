@@ -7087,7 +7087,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11389,6 +11389,8 @@
     ['flag', '<b>New: the Putting Green</b> (Clubs tab, under Practice): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
     ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
+  ];
+  const NEWS_50 = [
     ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
     ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
     ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
@@ -11530,7 +11532,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['5.0', 'Dec 5, 2026', NEWS.map(n => n[1])],
+    ['5.1', 'Dec 7, 2026', NEWS.map(n => n[1])],
+    ['5.0', 'Dec 5, 2026', NEWS_50.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
     ['4.2', 'Nov 16, 2026', NEWS_42.map(n => n[1])],
