@@ -1814,7 +1814,7 @@
   const LOOK_SALE = 0.7, salePrice = n => n > 0 ? flatPrice(n * LOOK_SALE) : 0;
   // Club head colours (bought once, then any club can wear them). Chrome is the default.
   const CLUB_COLORS = [['Stock', '', 0], ['Black', '#1d1d22', 600], ['Gunmetal', '#53575e', 900], ['Red', '#B3122B', 1200], ['Navy', '#1f2c4d', 1200],
-    ['Green', '#1f5a34', 1500], ['Copper', '#b8733a', 2000], ['White', '#f2f2ee', 2500], ['Gold', '#e5b740', 5000]].map(([n, h, p]) => [n, h, salePrice(p)]);
+    ['Green', '#1f5a34', 1500], ['Pink', '#ff5fa2', 1500], ['Copper', '#b8733a', 2000], ['White', '#f2f2ee', 2500], ['Gold', '#e5b740', 5000]].map(([n, h, p]) => [n, h, salePrice(p)]);
   const modelById = id => MODELS.find(m => m.id === id);
   // (Nov 3 2026) #1 / #2 / #3 BEST VALUE in every club slot: how much better than the free starter club, per dollar.
   // Distance counts for long clubs; wedges (short game) and putters are judged on timing, gold zone, straightness and spin.
@@ -2449,21 +2449,30 @@
       pal: CL_PAL,
       // (Dec 5 2026) Crimson #2 (Cross Bunkers) was far too easy to eagle: it's 45 yds longer now, the second fairway is narrow,
       // a creek crosses in front of a smaller green and bunkers guard both sides, so going for it in two is a real gamble
-      holes: bethHoles(BB, [1]).concat([BB(4, 'Cross Bunkers', 5, 562, { p: [[0, 0], [0, 240], [-60, 360], [-50, 562]], fw: [[0.07, 0.5, 38], [0.66, 0.9, 28]], g: [11, 14],
-        wt: [['g-30', 0, 6, 34]], bk: [['v2+20', 0, 6, 30], ['g-8', -14, 6, 7], ['g-6', 14, 6, 7], ['g+9', 0, 5, 10], ['v1', 28, 10, 8]], wd: [['v1+20', -64, 22, 6]] })], bethHoles(BB, [5, 8, 15, 18])) },
+      // (Dec 7 2026) flagged holes: #1, #2 and #6 were averaging better than -0.6. #1 is longer and narrower with a second greenside
+      // bunker, #2 is longer again with a tighter second fairway, and #6 (The Squeeze) is longer with a thinner fairway and a smaller green
+      holes: [BB(1, 'The Turn', 4, 470, { p: [[0, 0], [0, 270], [70, 470]], fw: [[0.07, 0.93, 32]], g: [12, 15],
+          bk: [['v1+15', -24, 9, 7], ['v1+5', 22, 8, 6], ['g-14', 16, 7, 6], ['g-8', -15, 6, 7]], wd: [['v1-50', 55, 24, 5]] }),
+        BB(4, 'Cross Bunkers', 5, 590, { p: [[0, 0], [0, 250], [-60, 380], [-50, 590]], fw: [[0.07, 0.48, 34], [0.68, 0.9, 24]], g: [10, 13],
+        wt: [['g-30', 0, 6, 36]], bk: [['v2+20', 0, 6, 30], ['g-8', -14, 6, 7], ['g-6', 14, 6, 7], ['g+9', 0, 5, 10], ['v1', 28, 10, 8], ['v1+10', -26, 8, 6]], wd: [['v1+20', -64, 22, 6]] })]
+        .concat(bethHoles(BB, [5, 8, 15]), [BB(18, 'The Squeeze', 4, 455, { fw: [[0.08, 0.93, 26]], g: [11, 14],
+          bk: [[0.55, -20, 14, 7], [0.62, 20, 14, 7], ['g-14', -15, 7, 8], ['g-14', 15, 7, 8], ['g+8', 0, 5, 9]] })]) },
     { id: 'founders', name: 'Founders Park', unlock: 'pines', teeCol: '#c0392b', desc: 'A historic old parkland nine in full autumn colour: big oaks and maples, a mill pond, a cobblestone creek and the town green.', wind: 9,
       pal: { outer: '#4f6b2c', rough: '#5f8a36', fairEdge: '#6ea544', fair: '#7cbf55', fringe: '#72b44f', green: '#93d77f', sand: '#f3e6c4', sandRim: '#7a6236',
              tee: '#82c763', far: 0x6a5a2a, sky: ['#5b8fc9', '#c9dcec', '#f6efe2'], fog: 0xe9dcc4, sun: 0xffe0b0, leaves: [0xc0561e, 0xd9952b, 0x9c2f1c], style: 'round' },
       holes: [
-        FNP(1, 'Liberty Bell', 4, 380, { bk: [[0.55, 24, 10, 7], ['g-12', -15, 6, 8]] }),
+        // (Dec 7 2026) flagged holes #1, #3 and #9 played far too easy: longer, narrower, and water/sand where the birdies came from
+        FNP(1, 'Liberty Bell', 4, 430, { fw: [[0.07, 0.93, 30]], g: [12, 14], bk: [[0.55, 22, 10, 7], [0.6, -22, 9, 6], ['g-12', -15, 6, 8], ['g-6', 15, 5, 7]] }),
         FNP(2, 'Charter Oak', 3, 165, { fw: [['g-40', 'g-13', 28]], cl: [['g-22', 14, 1, 12]], bk: [['g+4', -15, 5, 7]] }),
-        FNP(3, 'Constitution', 5, 520, { p: [[0, 0], [0, 280], [70, 520]], fw: [[0.07, 0.94, 44]], bk: [['v1', -28, 10, 7], ['g-14', 15, 7, 8]], wd: [['v1-40', 62, 24, 6]] }),
+        FNP(3, 'Constitution', 5, 580, { p: [[0, 0], [0, 290], [70, 580]], fw: [[0.07, 0.55, 34], [0.66, 0.94, 28]], g: [11, 14], wt: [['g-26', -6, 12, 18]],
+          bk: [['v1', -26, 10, 7], ['v1+90', 20, 6, 24], ['g-14', 15, 7, 8], ['g+8', -10, 5, 6]], wd: [['v1-40', 62, 24, 6]] }),
         FNP(4, 'Old Mill Pond', 4, 360, { wt: [['g-26', 0, 12, 30]], bk: [['g+8', 14, 5, 6]] }),
         FNP(5, 'The Signers', 4, 410, { p: [[0, 0], [0, 250], [-60, 410]], bk: [['v1+5', 26, 10, 7], ['g-10', -15, 6, 8]], wd: [['v1-40', -60, 22, 5]] }),
         FNP(6, 'Town Green', 3, 140, { fw: [['g-34', 'g-13', 26]], g: [15, 17], bk: [['g-12', -9, 5, 4], ['g-12', 9, 5, 4], ['g+12', 0, 5, 7]] }),
         FNP(7, 'Cobblestone Creek', 4, 395, { wt: [[0.62, 0, 5, 40]], bk: [[0.42, -24, 10, 6], ['g-10', 15, 6, 8]] }),
         FNP(8, 'Lamplighter', 3, 185, { fw: [['g-44', 'g-13', 28]], wt: [[0.5, -28, 44, 12]], bk: [['g-2', 16, 5, 8]] }),
-        FNP(9, 'Founders Way', 5, 505, { p: [[0, 0], [0, 240], [50, 360], [40, 505]], fw: [[0.07, 0.5, 44], [0.62, 0.95, 38]], bk: [['v2+20', 0, 6, 28], ['g-12', -15, 6, 8]], wd: [['v1-20', -60, 22, 5]] }),
+        FNP(9, 'Founders Way', 5, 565, { p: [[0, 0], [0, 260], [50, 400], [40, 565]], fw: [[0.07, 0.48, 34], [0.64, 0.95, 28]], g: [11, 14], wt: [['g-48', 0, 5, 40]],
+          bk: [['v2+20', 0, 6, 28], ['g-12', -15, 6, 8], ['g-8', 15, 5, 7]], wd: [['v1-20', -60, 22, 5]] }),
       ] },
     { id: 'ott', name: 'Ott Fields', unlock: 'pines', teeCol: '#e08a1e', desc: 'Nine straight, narrow holes cut through open farm fields: hay bales, a split-rail creek and the whole hole in view from the tee. Keep it in the short grass, because out of bounds is never far.', wind: 11,
       pal: { outer: '#6b7a34', rough: '#7c9440', fairEdge: '#86a84a', fair: '#9ccc5a', fringe: '#90bd52', green: '#a8e07a', sand: '#f1e2b8', sandRim: '#7d6a3a',
@@ -2472,7 +2481,9 @@
         OF(1, 'Barn Door', 4, 360, { bk: [[0.6, 20, 9, 6], ['g-10', -13, 5, 6]] }),
         OF(2, 'Hay Bales', 4, 385, { bk: [[0.5, -19, 8, 6], [0.62, 19, 8, 6], ['g-10', 13, 5, 6]] }),
         OF(3, 'Corn Row', 3, 165, { fw: [['g-34', 'g-13', 24]], bk: [['g-8', -13, 5, 6], ['g-8', 13, 5, 6]] }),
-        OF(4, 'The Long Field', 5, 520, { fw: [[0.07, 0.95, 36]], bk: [[0.45, 19, 9, 6], [0.72, -19, 9, 6], ['g-12', 13, 5, 6]] }),
+        // (Dec 7 2026) flagged: the easiest hole in the game (-1.27 avg). Longer, a creek across in front of the green and a split fairway
+        OF(4, 'The Long Field', 5, 585, { fw: [[0.07, 0.6, 30], [0.72, 0.95, 26]], g: [11, 13], wt: [['g-62', 0, 6, 38]],
+          bk: [[0.45, 17, 9, 6], [0.62, -17, 9, 6], ['g-12', 13, 5, 6], ['g-12', -13, 5, 6], ['g+8', 0, 4, 8]] }),
         OF(5, 'Split Rail Creek', 4, 400, { wt: [[0.7, 0, 6, 38]], bk: [['g-8', -13, 5, 6]] }),
         OF(6, 'Scarecrow', 3, 140, { fw: [['g-30', 'g-12', 24]], g: [12, 14], bk: [['g-10', 0, 4, 9], ['g+9', 10, 4, 4]] }),
         OF(7, 'Fence Line', 4, 370, { bk: [[0.55, 18, 10, 5], ['g-9', -13, 5, 6], ['g+8', 11, 4, 4]] }),
@@ -2486,9 +2497,11 @@
         TPC(1, 'Opening Drive', 4, 423, { p: [[0, 0], [0, 250], [30, 423]], wt: [[0.5, -46, 70, 14]], bk: [['v1', 26, 10, 7], ['g-10', 15, 6, 8]] }),
         TPC(4, 'Lagoon Left', 4, 384, { p: [[0, 0], [0, 240], [-40, 384]], wt: [['g-30', -36, 40, 16]], bk: [['g+2', 18, 6, 9], ['v1', 26, 10, 6]] }),
         TPC(8, 'Long Iron', 3, 237, { fw: [['g-55', 'g-14', 30]], bk: [['g-4', -19, 6, 9], ['g-6', 19, 6, 9]], wt: [[0.45, 40, 40, 14]] }),
-        TPC(9, 'Long Nine', 5, 583, { p: [[0, 0], [0, 280], [-50, 420], [-40, 583]], fw: [[0.07, 0.55, 42], [0.66, 0.95, 36]], bk: [['v1', 26, 10, 7], ['v2+20', 0, 6, 26], ['g-12', -15, 6, 8]], wd: [['v1-30', -60, 22, 5]] }),
-        TPC(11, 'Risk & Reward', 5, 558, { p: [[0, 0], [0, 250], [90, 360], [60, 558]], fw: [[0.07, 0.48, 44], [0.62, 0.94, 36]],
-          wt: [['v2-20', -40, 60, 22]], bk: [['v1', -26, 10, 7], ['g-14', 18, 8, 6], ['g+10', -12, 6, 8]], wd: [['v1+10', 60, 22, 5]] }),
+        // (Dec 7 2026) flagged #4 and #5: longer, tighter, and water in play on the second and third shots
+        TPC(9, 'Long Nine', 5, 615, { p: [[0, 0], [0, 290], [-50, 440], [-40, 615]], fw: [[0.07, 0.55, 34], [0.66, 0.95, 28]], g: [11, 14],
+          wt: [['v2+40', 30, 50, 12]], bk: [['v1', 26, 10, 7], ['v2+20', -18, 6, 10], ['g-12', -15, 6, 8], ['g-6', 15, 5, 7]], wd: [['v1-30', -60, 22, 5]] }),
+        TPC(11, 'Risk & Reward', 5, 595, { p: [[0, 0], [0, 260], [90, 380], [60, 595]], fw: [[0.07, 0.48, 36], [0.62, 0.94, 28]], g: [11, 14],
+          wt: [['v2-20', -40, 60, 22], ['g-2', -29, 14, 12]], bk: [['v1', -26, 10, 7], ['g-14', 18, 8, 6], ['g+10', -12, 6, 8]], wd: [['v1+10', 60, 22, 5]] }),
         TPC(13, 'Lakeside', 3, 181, { fw: [['g-40', 'g-14', 28]], wt: [['g+0', -26, 18, 26]], bk: [['g-6', 17, 6, 8], ['g+10', 0, 5, 7]] }),
         TPC(16, 'The Oak', 5, 523, { p: [[0, 0], [0, 270], [-70, 523]], wt: [['g-40', 40, 75, 22]], cl: [['v1', -26, 1, 14]], bk: [['g+4', -18, 7, 9]] }),
         TPC(17, 'Island Green', 3, 137, { g: [12, 16], wt: [['g+0', 0, 32, 38]], t: [58, 58] }),
@@ -2508,13 +2521,13 @@
         HXC(8, 'Editor\'s Desk', 4, 345, { p: [[0, 0], [0, 230], [-40, 345]], wt: [['v1+20', 30, 16, 12]], bk: [['g-10', -14, 5, 7]] }),
         HXC(9, 'Column Nine', 3, 135, { bk: [['g-6', -14, 5, 7], ['g+8', 10, 4, 4]] }),
         HXC(10, 'Op-Ed', 3, 150, { p: [[0, 0], [16, 150]], bk: [['g-6', -15, 5, 7]], wt: [[0.45, 26, 18, 10]] }),
-        HXC(11, 'Breaking News', 4, 320, { bk: [[0.55, -22, 9, 6], [0.55, 22, 9, 6], ['g-10', 0, 5, 10]] }),
+        HXC(11, 'Breaking News', 4, 350, { fw: [[0.08, 0.93, 30]], g: [12, 13], wt: [[0.72, 24, 14, 10]], bk: [[0.55, -20, 9, 6], [0.55, 20, 9, 6], ['g-10', 0, 5, 10], ['g+6', -11, 4, 5]] }),   // (Dec 7 2026) flagged: longer, tighter
         HXC(12, 'Corner Office', 3, 185, { p: [[0, 0], [-14, 185]], bk: [['g-8', 14, 5, 7], ['g+8', -10, 4, 5]] }),
         HXC(13, 'Elevator', 3, 115, { g: [9, 10], wt: [['g+14', 0, 6, 18]], bk: [['g-8', -8, 4, 3], ['g-8', 8, 4, 3]] }),
         HXC(14, 'Board Room', 4, 355, { p: [[0, 0], [0, 240], [45, 355]], bk: [['v1', -24, 9, 6], ['g-10', 14, 5, 7]], wd: [['v1-30', 46, 16, 4]] }),
         HXC(15, 'Stock Ticker', 3, 165, { wt: [['g-30', 0, 10, 26]], bk: [['g+6', 12, 4, 5]] }),
         HXC(16, 'Penthouse', 3, 130, { g: [12, 13], bk: [['g-10', -9, 4, 4], ['g-10', 9, 4, 4], ['g+10', 0, 4, 6]] }),
-        HXC(17, 'Rooftop', 4, 290, { wt: [[0.4, 0, 6, 30]], bk: [['g-8', -13, 5, 6], ['g+6', 12, 4, 5]] }),
+        HXC(17, 'Rooftop', 4, 320, { fw: [[0.08, 0.93, 28]], g: [11, 12], wt: [[0.4, 0, 6, 30], ['g-16', 0, 4, 22]], bk: [['g-8', -13, 5, 6], ['g+6', 12, 4, 5]] }),   // (Dec 7 2026) flagged: longer, water short of the green
         HXC(18, 'Last Edition', 4, 365, { p: [[0, 0], [0, 250], [-35, 365]], wt: [['g-20', 22, 14, 18]], bk: [['v1', 24, 9, 6], ['g+8', -12, 5, 6]] }),
       ] },
     { id: 'farbor', name: 'Faerber Lake', unlock: 'coast', desc: 'Nine holes wrapped around a big blue lake: water on every hole, a dock green and a long lakeside par 5.', wind: 13,
@@ -2524,10 +2537,11 @@
         FL(1, 'Boathouse', 4, 395, { wt: [[0.55, -52, 110, 18]], bk: [['g-12', 16, 7, 8]], t: [0, 50], m: [70, 60] }),
         FL(2, 'Cattails', 3, 168, { fw: [], wt: [['g-34', 0, 20, 34]], bk: [['g+6', -15, 5, 7]] }),
         FL(3, 'North Shore', 5, 530, { p: [[0, 0], [0, 270], [-90, 525]], fw: [[0.07, 0.94, 42]], wt: [['v1+80', -72, 80, 34]], bk: [['v1', 28, 10, 7], ['g-6', 16, 6, 8]], wd: [['v1-30', 60, 22, 5]] }),
-        FL(4, 'Lily Pads', 4, 355, { p: [[0, 0], [0, 220], [40, 355]], wt: [['g-8', -28, 16, 22]], bk: [['g+8', 14, 5, 6]] }),
+        FL(4, 'Lily Pads', 4, 395, { p: [[0, 0], [0, 240], [40, 395]], fw: [[0.07, 0.93, 32]], g: [12, 14], wt: [['g-8', -28, 16, 22]], bk: [['v1', 24, 9, 6], ['g+8', 14, 5, 6]] }),   // (Dec 7 2026) flagged
         FL(5, 'The Dock', 3, 150, { g: [12, 14], wt: [['g+4', 0, 30, 28]], t: [50, 50] }),
         FL(6, 'Heron Point', 4, 425, { p: [[0, 0], [0, 250], [90, 410]], wt: [['v1+30', 34, 36, 26]], bk: [['v1', -28, 10, 7], ['g-12', -14, 6, 8]], wd: [['v1-40', 60, 22, 5]] }),
-        FL(7, 'Long Lake', 5, 550, { p: [[0, 0], [0, 300], [-30, 550]], fw: [[0.07, 0.94, 40]], wt: [[0.5, 62, 250, 24]], t: [50, 0], m: [60, 90], bk: [['v1', -28, 10, 7], ['g-12', -15, 6, 8]] }),
+        FL(7, 'Long Lake', 5, 590, { p: [[0, 0], [0, 320], [-30, 590]], fw: [[0.07, 0.94, 32]], g: [11, 14], wt: [[0.5, 56, 270, 24], ['g-30', 0, 5, 30]], t: [50, 0], m: [60, 90],
+          bk: [['v1', -26, 10, 7], ['g-12', -15, 6, 8], ['g+8', 12, 5, 6]] }),   // (Dec 7 2026) flagged: longer, the lake creeps in and a creek in front of the green
         FL(8, 'Sunset Cove', 3, 192, { p: [[0, 0], [20, 192]], wt: [[0.45, 32, 56, 20]], bk: [['g-6', -16, 6, 8], ['g+8', 12, 5, 6]] }),
         FL(9, 'Clubhouse', 4, 440, { p: [[0, 0], [0, 270], [-40, 440]], wt: [['g-30', 0, 9, 40]], bk: [['v1', 28, 10, 7], ['g+8', -14, 5, 7]], wd: [['v1-30', -58, 22, 5]] }),
       ] },
@@ -2538,12 +2552,14 @@
         DBC(1, 'Boardwalk', 4, 390, { wt: [[0.5, 70, 260, 34, 1]], t: [52, 0], m: [64, 46], bk: [[0.5, -24, 9, 6], ['g-10', 15, 5, 6]] }),
         DBC(2, 'Sand Dollar', 3, 175, { fw: [['g-30', 'g-13', 24]], bk: [[0.35, 0, 18, 14], ['g-8', -13, 4, 4], ['g+8', 12, 4, 4]] }),
         DBC(3, 'Lifeguard Stand', 4, 420, { p: [[0, 0], [0, 250], [55, 420]], wt: [[0.6, 80, 260, 30, 1]], t: [52, 0], m: [60, 52], bk: [['v1', -26, 6, 6], ['g-10', -14, 4, 4], ['g+6', 12, 4, 4]] }),
-        DBC(4, 'Riptide', 5, 535, { p: [[0, 0], [0, 290], [-40, 535]], fw: [[0.07, 0.94, 40]], wt: [[0.5, -78, 320, 30, 1]], t: [0, 52], m: [52, 62], bk: [['v1', 24, 6, 6], ['v1+60', -18, 5, 5], ['g-12', 14, 4, 4]] }),
+        // (Dec 7 2026) flagged: longer and tighter
+        DBC(4, 'Riptide', 5, 575, { p: [[0, 0], [0, 300], [-40, 575]], fw: [[0.07, 0.55, 32], [0.65, 0.94, 28]], g: [11, 14], wt: [[0.5, -78, 320, 30, 1]], t: [0, 52], m: [52, 62], bk: [['v1', 24, 6, 6], ['v1+60', -18, 5, 5], ['g-12', 14, 4, 4]] }),
         DBC(5, 'Dune Ridge', 4, 345, { bk: [[0.45, -14, 4, 4], [0.5, 14, 4, 4], [0.65, 0, 4, 4], ['g-9', -10, 3, 3], ['g-9', 10, 3, 3]] }),
         DBC(6, 'Tide Pool', 3, 150, { fw: [], wt: [['g-22', 0, 9, 26]], bk: [['g+6', -11, 4, 5]] }),
-        DBC(7, 'Seagull', 4, 405, { p: [[0, 0], [0, 230], [-45, 405]], bk: [['v1', 22, 12, 8], [0.72, -6, 14, 10], ['g-10', 14, 4, 4]] }),
+        DBC(7, 'Seagull', 4, 440, { p: [[0, 0], [0, 245], [-45, 440]], fw: [[0.07, 0.93, 32]], g: [12, 14], bk: [['v1', 20, 12, 8], [0.72, -6, 14, 10], ['g-10', 14, 4, 4], ['g-6', -13, 4, 4]] }),   // (Dec 7 2026) flagged
         DBC(8, 'Lighthouse', 3, 205, { p: [[0, 0], [16, 205]], wt: [[0.55, 50, 160, 30, 1]], t: [36, 0], m: [44, 32], bk: [['g-8', -12, 5, 6], ['g+9', -5, 4, 4]] }),
-        DBC(9, 'Sunset Pier', 5, 520, { p: [[0, 0], [0, 260], [60, 380], [50, 520]], fw: [[0.07, 0.5, 42], [0.62, 0.94, 36]], wt: [['g+30', 0, 40, 18, 1]], bk: [['v2+20', 0, 14, 10], ['g-12', -14, 4, 4], ['g-10', 13, 4, 4]], mb: 26 }),
+        // (Dec 7 2026) flagged: longer and tighter
+        DBC(9, 'Sunset Pier', 5, 565, { p: [[0, 0], [0, 270], [60, 410], [50, 565]], fw: [[0.07, 0.5, 32], [0.62, 0.94, 28]], g: [11, 14], wt: [['g+30', 0, 40, 18, 1]], bk: [['v2+20', 0, 14, 10], ['g-12', -14, 4, 4], ['g-10', 13, 4, 4]], mb: 26 }),
       ] },
     { id: 'clyellow', name: 'Stryke Links Gold', unlock: 'farbor', teeCol: '#F2C14E', desc: 'Stryke Links from the gold tees: the front nine of Bethpage Black, longer and tighter than the crimson tees.', wind: 11,
       pal: Object.assign({}, CL_PAL, { sky: ['#e0a040', '#f6d79a', '#fdf0d6'], fog: 0xf3dfb8, sun: 0xffe2a8 }),
@@ -2555,7 +2571,8 @@
         FXC(1, 'Inauguration', 4, 425, { bk: [[0.58, -24, 11, 7], ['g-12', 15, 6, 8], ['g-12', -15, 6, 8]] }),
         FXC(2, 'Oval Office', 3, 190, { fw: [['g-44', 'g-13', 26]], g: [11, 19], bk: [['g-2', -17, 5, 9], ['g-2', 17, 5, 9], ['g+12', 0, 4, 8]] }),
         FXC(3, 'Rose Garden', 4, 400, { p: [[0, 0], [0, 250], [55, 400]], bk: [['v1', -26, 10, 7], ['g-10', 14, 6, 7], ['g+8', -12, 5, 6]], wd: [['v1-40', 56, 22, 5]] }),
-        FXC(4, 'Air Force One', 5, 575, { p: [[0, 0], [0, 280], [-70, 420], [-60, 575]], fw: [[0.07, 0.55, 40], [0.65, 0.95, 36]], bk: [['v1+10', 28, 12, 7], ['v2+20', 0, 6, 28], ['g-12', -15, 6, 8]], wd: [['v1-30', -60, 24, 6]] }),
+        FXC(4, 'Air Force One', 5, 605, { p: [[0, 0], [0, 290], [-70, 440], [-60, 605]], fw: [[0.07, 0.55, 34], [0.65, 0.95, 28]], g: [11, 14], wt: [['g-20', 16, 10, 14]],
+          bk: [['v1+10', 26, 12, 7], ['v2+20', 0, 6, 28], ['g-12', -15, 6, 8]], wd: [['v1-30', -60, 24, 6]] }),   // (Dec 7 2026) flagged: longer, water front-right of the green
         FXC(5, 'The Cabinet', 4, 445, { fw: [[0.08, 0.93, 36]], bk: [[0.6, -22, 12, 7], [0.62, 22, 12, 7], ['g-14', -14, 6, 8], ['g-14', 14, 6, 8]] }),
         FXC(6, 'Rotunda', 3, 215, { fw: [['g-46', 'g-13', 26]], g: [13, 13], bk: [['g-10', -12, 5, 5], ['g-10', 12, 5, 5], ['g+0', -16, 4, 6], ['g+0', 16, 4, 6], ['g+12', 0, 5, 5]] }),
         FXC(7, 'Capitol Hill', 4, 430, { p: [[0, 0], [0, 260], [-50, 430]], bk: [['v1', 26, 10, 7], ['g-12', -14, 6, 8]], wd: [['v1-40', -58, 22, 5]] }),
@@ -2620,17 +2637,19 @@
           bk: [['v1-10', 4, 5, 4], ['v1-8', -4, 4, 4], ['v1-8', 11, 4, 4], ['g-12', -10, 5, 6]] }),
         SA(17, 'Road', 4, 495, { p: [[0, 0], [0, 230], [170, 400]], fw: [[0.3, 0.95, 42]], mb: 10, g: [12, 24],
           bk: [['g-2', -15, 5, 5]], wd: [['v1-60', 70, 34, 18]], cl: [['v1-80', 40, 5, 9]] }),
-        SA(18, 'Tom Morris', 4, 357, { fw: [[0.05, 0.93, 70]], g: [18, 26], m: [64, 36], t: [44, 0], wt: [[0.14, 0, 4, 80]] }),
+        SA(18, 'Tom Morris', 4, 395, { fw: [[0.05, 0.93, 52]], g: [15, 22], m: [64, 36], t: [44, 0], wt: [[0.14, 0, 4, 80]],
+          bk: [[0.6, -16, 4, 4], [0.62, 12, 4, 4], ['g-14', -6, 4, 5]] }),   // (Dec 7 2026) flagged: longer, narrower, pot bunkers in play
       ] },
     { id: 'valley', name: 'Deans Valley', unlock: 'hollow', desc: 'The big one. 18 holes modeled on Pebble Beach: narrow fairways, tiny greens, sharp doglegs and the ocean.', wind: 24,
       pal: { outer: '#4f8a45', rough: '#5f9e48', fairEdge: '#5aa84f', fair: '#6fc462', fringe: '#66bb5a', green: '#8cdc82', sand: '#f8efd2', sandRim: '#7d6a42',
              tee: '#7bd06d', far: 0x1f6aa8, sky: ['#2a7fcf', '#a6d4f2', '#f1f8fb'], fog: 0xd6e8f3, sun: 0xfff3dc, leaves: [0x2a4f2c, 0x335a32, 0x223f24], style: 'pine' },
       holes: [
         PB(1, 'Opening Bend', 4, 380, { p: [[0, 0], [0, 230], [140, 330]], g: [12, 14], bk: [['v1+10', -24, 8, 6], ['g-4', -16, 6, 6]], wd: [['v1-30', 55, 30, 10]] }),
-        PB(2, 'The Barranca', 5, 511, { p: [[0, 0], [0, 290], [-50, 505]], fw: [[0.07, 0.72, 42], [0.84, 0.94, 36]], wt: [['g-85', 0, 5, 70]],
+        // (Dec 7 2026) flagged: longer and tighter
+        PB(2, 'The Barranca', 5, 545, { p: [[0, 0], [0, 300], [-50, 540]], fw: [[0.07, 0.72, 36], [0.84, 0.94, 30]], g: [11, 13], wt: [['g-85', 0, 5, 70]],
           bk: [['v1', 24, 8, 6], ['g-10', -14, 5, 6], ['g-10', 14, 5, 6]] }),
         PB(3, 'Dogleg Left', 4, 404, { p: [[0, 0], [0, 230], [-160, 330]], bk: [['v1+5', 26, 10, 6], ['g-12', 16, 6, 6]], wd: [['v1-30', -60, 32, 12]] }),
-        PB(4, 'Cliff Edge', 4, 331, { p: [[0, 0], [0, 220], [30, 331]], wt: [[0.5, 92, 220, 56, 1]], t: [40, 0], m: [60, 44], bk: [['v1', 2, 6, 5], ['g-6', -16, 5, 7]] }),
+        PB(4, 'Cliff Edge', 4, 365, { p: [[0, 0], [0, 240], [30, 365]], fw: [[0.08, 0.93, 34]], wt: [[0.5, 86, 230, 56, 1]], t: [40, 0], m: [60, 44], bk: [['v1', 2, 6, 5], ['g-6', -16, 5, 7], ['g+6', 8, 4, 5]] }),   // (Dec 7 2026) flagged
         PB(5, 'Ocean Par 3', 3, 192, { p: [[0, 0], [25, 192]], wt: [[0.6, 80, 110, 50, 1]], t: [40, 0], m: [60, 44], bk: [['g-8', -16, 6, 8], ['g+6', 10, 4, 5]] }),
         PB(6, 'The Plateau', 5, 506, { p: [[0, 0], [0, 270], [40, 504]], fw: [[0.07, 0.94, 40]], wt: [[0.45, 112, 280, 56, 1]], t: [40, 0], m: [60, 60],
           bk: [['v1', -24, 10, 6], ['g-12', -14, 6, 6], ['g-30', 0, 5, 14]] }),
@@ -2788,10 +2807,13 @@
     { name: 'Drawbridge', par: 2, pts: rect(-3.4, 0, 3.4, 16), tee: [0, 1.2], cup: [0, 14.6], water: [[-2.2, 5.6, 1.2, 1], [2.2, 5.6, 1.2, 1]],
       castles: [[-3.4, 3.4, 10.4, 0, 0.85]] },
     { name: 'Uphill Loop', par: 3, pts: rect(-1.6, 0, 1.6, 17), tee: [0, 1.2], cup: [0, 15.4], ramps: [[3, 7, 0.6]], loops: [[0, 10.5, 0.5, 0, 1, 1.6]] },
-    { name: 'The Deluxe Finale', par: 5, pts: [[-1.6, 0], [1.6, 0], [1.6, 8.5], [6.4, 8.5], [6.4, -3], [9.6, -3], [9.6, 18], [-1.6, 18]], tee: [0, 1.2], cup: [8, -1.8], aim: [0, 8.2],
-      loops: [[0, 4.6, 0.5, 0, 1, 1.6]], castles: [[6.4, 9.6, 5, 8, 0.85]], pegs: pegRows([1.4, 0.2], [7.1, 7.9, 8.7], 0.14),
+    // (Dec 7 2026) a real par 5: the right-hand lane runs 8 yds further, with a full plinko board after the castle, a sweeper
+    // guarding the last stretch, sand beside the cup and a post in front of it. The boardwalk is narrower too.
+    { name: 'The Deluxe Finale', par: 5, pts: [[-1.6, 0], [1.6, 0], [1.6, 8.5], [6.4, 8.5], [6.4, -11], [9.6, -11], [9.6, 18], [-1.6, 18]], tee: [0, 1.2], cup: [8.5, -9.8], aim: [0, 8.2],
+      loops: [[0, 4.6, 0.5, 0, 1, 1.6]], castles: [[6.4, 9.6, 5, 8, 0.85]], pegs: pegRows([1.2, 0.1, -1, -2.1, -3.2], [6.95, 7.75, 8.55], 0.14),
+      spin: [[8, -6, 1.25, 1.5]], sands: [[7.05, -9.4, 0.5, 0.75]], posts: [[8.35, -8.5, 0.2]],
       water: [[4, 13.2, 5.4, 4.4]],
-      bridges: [[[[0, 8.4], [0.5, 11.4], [2.5, 14.2], [5.3, 14.7], [7.5, 12.6], [8, 9.6], [8, 8.4]], 1.15]],
+      bridges: [[[[0, 8.4], [0.5, 11.4], [2.5, 14.2], [5.3, 14.7], [7.5, 12.6], [8, 9.6], [8, 8.4]], 0.95]],
       walls: [[-1.6, 8.5, -0.58, 8.5], [0.58, 8.5, 1.6, 8.5], [6.4, 8.5, 7.42, 8.5], [8.58, 8.5, 9.6, 8.5]] },
   ];
   const MINI2 = { id: 'mini2', mini: true, name: 'Gold Star Deluxe', wind: 0,
@@ -2843,12 +2865,15 @@
     if (ball.loop) {
       const L = ball.loop; L.t += dt;
       const th = Math.min(L.full ? Math.PI * 2 : L.top, L.t * L.w), lp = L.lp;
-      ball.x = lp.x + lp.ux * L.dir * lp.r * Math.sin(th) * 0.9; ball.y = lp.y + lp.uy * L.dir * lp.r * Math.sin(th) * 0.9;   // rides round the track
-      ball.loopZ = lp.r * (1 - Math.cos(th)) * (L.full ? 1 : 1);
-      if (L.full && th >= Math.PI * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x + lp.ux * L.dir * 0.12; ball.y = lp.y + lp.uy * L.dir * 0.12;
-        ball.vx = lp.ux * L.dir * L.sp * 0.8; ball.vy = lp.uy * L.dir * L.sp * 0.8; ball.loopCd = 0.5; sfx.click && sfx.click(); showRating('LOOP-DE-LOOP!', '#FFE08A'); }
-      else if (!L.full && L.t * L.w >= L.top * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x - lp.ux * L.dir * 0.1; ball.y = lp.y - lp.uy * L.dir * 0.1;
-        ball.vx = -lp.ux * L.dir * L.sp * 0.55; ball.vy = -lp.uy * L.dir * L.sp * 0.55; ball.loopCd = 0.5; showRating('NOT ENOUGH SPEED', '#ffffff'); }
+      // (Dec 7 2026) the loop no longer straightens the ball: it keeps the line (and the side of the track) it came in on,
+      // so a putt that goes in at an angle comes out at that angle, and only a straight one comes out straight
+      const ox = -lp.uy * L.side, oy = lp.ux * L.side;
+      ball.x = lp.x + ox + lp.ux * L.dir * lp.r * Math.sin(th) * 0.9; ball.y = lp.y + oy + lp.uy * L.dir * lp.r * Math.sin(th) * 0.9;   // rides round the track
+      ball.loopZ = lp.r * (1 - Math.cos(th));
+      if (L.full && th >= Math.PI * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x + ox + L.ix * 0.12; ball.y = lp.y + oy + L.iy * 0.12;
+        ball.vx = L.ix * L.sp * 0.8; ball.vy = L.iy * L.sp * 0.8; ball.loopCd = 0.5; sfx.click && sfx.click(); showRating('LOOP-DE-LOOP!', '#FFE08A'); }
+      else if (!L.full && L.t * L.w >= L.top * 2) { ball.loop = null; ball.loopZ = 0; ball.x = lp.x + ox - L.ix * 0.1; ball.y = lp.y + oy - L.iy * 0.1;
+        ball.vx = -L.ix * L.sp * 0.55; ball.vy = -L.iy * L.sp * 0.55; ball.loopCd = 0.5; showRating('NOT ENOUGH SPEED', '#ffffff'); }
       else if (!L.full && L.t * L.w >= L.top) ball.loopZ = lp.r * (1 - Math.cos(L.top * 2 - L.t * L.w));
       return true;
     }
@@ -2859,8 +2884,9 @@
       if (Math.abs(along) > 0.09 || Math.abs(side) > 0.5) continue;
       const va = (ball.vx * lp.ux + ball.vy * lp.uy) / sp; if (Math.abs(va) < 0.6) continue;
       const dir = Math.sign(va), need = loopNeed(lp), full = sp >= need;
-      ball.loop = { lp, dir, sp, t: 0, full, w: Math.max(4, sp / lp.r * 0.7), top: full ? Math.PI * 2 : Math.PI * Math.min(0.9, (sp / need) ** 2) };
-      ball.x = lp.x; ball.y = lp.y; return true;
+      ball.loop = { lp, dir, sp, t: 0, full, w: Math.max(4, sp / lp.r * 0.7), top: full ? Math.PI * 2 : Math.PI * Math.min(0.9, (sp / need) ** 2),
+        ix: ball.vx / sp, iy: ball.vy / sp, side };   // (Dec 7 2026) remember the line it came in on
+      return true;
     }
     return false;
   }
@@ -3006,7 +3032,26 @@
   })();
   const RANGE = { id: 'range', range: true, name: 'Driving Range', wind: 7, teeCol: '#F2C14E', par: 0, yds: 270,
     desc: 'Grab a bucket of 30 balls and hit the targets.', pal: Object.assign({}, CL_PAL, { fair: '#6cc761', green: '#8fe086' }), holes: [rangeHole] };
-  const rangeDay = () => { const d = etDay(); if (!save.range || save.range.day !== d) save.range = Object.assign({ holed: 0, balls: 0, longest: 0, best: 0, buckets: 0 }, save.range || {}, { day: d, earned: 0, pass: false, byT: {} }); return save.range; };
+  // ================= (Dec 7 2026) Putting Green: the driving range, but for putting =================
+  // A big practice green with nine cups from 6 to 60 feet, all in different directions so every putt has its own break.
+  // Aim at a cup and roll it: holing it pays, a good lag (close to the cup) pays a little. 30 balls, free, and the money is
+  // capped at $300 a day (inside the range's daily cap) so it never beats playing rounds.
+  const PUTT_BALLS = 30, PUTT_DAY_CAP = 300;
+  const PUTT_SPOTS = [[2, -0.6, '#F2C14E'], [3.3, 1.4, '#ff6b7d'], [5, -2.6, '#7cc6ff'], [6.7, 3.4, '#FFE08A'], [8.3, -4.6, '#c9a6ff'],
+    [10, 5.4, '#7be08a'], [13.3, -6.5, '#ffad5a'], [16.7, 6.2, '#ff8fc8'], [20, -2.5, '#ffffff']];   // [yards, yards left(-)/right(+), flag]
+  const puttHole = (() => {
+    const h = own(R({ k: 1, fw: 1, gm: 1 }, 'Putting Green', 1, 'Putting Green', 3, 24, { fw: [], g: [30, 26], t: [36, 36], ts: 9, tr: 6, m: [40, 40], mb: 14 }));
+    const L = Math.hypot(h.pin.x - h.tee.x, h.pin.y - h.tee.y), ux = (h.pin.x - h.tee.x) / L, uy = (h.pin.y - h.tee.y) / L;
+    h.targets = PUTT_SPOTS.map(([d, lat, col], i) => ({ i, d, ft: Math.round(d * 3), col, x: h.tee.x + ux * d - uy * lat, y: h.tee.y + uy * d + ux * lat,
+      r1: Math.max(0.33, d * 0.06), r2: Math.max(0.7, d * 0.12) }));
+    h.gA = { x: h.pin.x, y: h.pin.y };   // the green's slopes are fixed to this spot (the cup in play moves from target to target)
+    h.pin = { x: h.targets[2].x, y: h.targets[2].y, t: h.targets[2] }; h.range = true; h.putt = true; h.path = null; h.par = 0; h.yds = 20;
+    return h;
+  })();
+  const PUTTG = { id: 'prange', range: true, putt: true, name: 'Putting Green', wind: 0, teeCol: '#F2C14E', par: 0, yds: 20,
+    desc: 'Thirty balls and nine cups from 6 to 60 feet.', pal: Object.assign({}, CL_PAL, { green: '#8fe086', fringe: '#6cc761' }), holes: [puttHole] };
+  const puttPay = (ring, ft) => Math.round(ring === 3 ? 6 + ft * 0.5 : ring === 2 ? 2 + ft * 0.08 : ft >= 20 ? 1 + ft * 0.03 : 0);
+  const rangeDay = () => { const d = etDay(); if (!save.range || save.range.day !== d) save.range = Object.assign({ holed: 0, balls: 0, longest: 0, best: 0, buckets: 0 }, save.range || {}, { day: d, earned: 0, puttEarned: 0, pass: false, byT: {} }); return save.range; };
   // (+50% on every zone; the target green starts at $10 on the 50 yd target)
   const rangePay = (ring, d) => Math.round(ring === 3 ? 60 + d * 0.9 : ring === 2 ? 12 + d * 0.105 : 10 + (d - 50) * 0.03);
 
@@ -4077,9 +4122,11 @@
     }
 
     const t = h.tee;
+    if (!h.putt) {
     g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(t.x - 7.4, t.y - 4.9, 14.8, 9.8);
     g.fillStyle = pal.tee; g.fillRect(t.x - 7, t.y - 4.5, 14, 9);
     g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(t.x - 7, t.y - 4.5, 14, 3);
+    }
 
     // fringe (collar): its own ring with a shadow line on the outside and fine grain
     const gr = h.green;
@@ -4149,6 +4196,13 @@
     // driving range targets: a round target green with a white edge, a coloured inner ring and the yardage on the turf
     for (const t of h.targets || []) {
       const circ = r => { g.beginPath(); g.arc(t.x, t.y, r, 0, Math.PI * 2); };
+      if (h.putt) {   // (Dec 7 2026) Putting Green: just a faint lag ring round each cup and its length in feet
+        circ(t.r2); g.lineWidth = 0.06; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
+        circ(t.r1); g.strokeStyle = t.col; g.globalAlpha = 0.6; g.stroke(); g.globalAlpha = 1;
+        g.save(); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '800 0.55px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(t.ft + ' FT', t.x, t.y + t.r2 + 0.5); g.restore();
+        continue;
+      }
       circ(t.r2 + 0.9); g.fillStyle = 'rgba(0,0,0,.16)'; g.fill();
       circ(t.r2); g.fillStyle = pal.green; g.fill(); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); g.lineWidth = 0.4; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
       g.save(); circ(t.r2); g.clip();
@@ -4401,7 +4455,7 @@
     h.terr = T;
     const nearWater = p => h.water.some(e => inEl(p, e, 30));
     T.teeH = rawH(h, h.tee.x, h.tee.y) + 0.35;
-    T.greenH = rawH(h, h.pin.x, h.pin.y) + 0.2;
+    T.greenH = rawH(h, (h.gA || h.pin).x, (h.gA || h.pin).y) + 0.2;
     if (nearWater(h.pin)) T.greenH = Math.max(T.greenH, 0.5);
     if (nearWater(h.tee)) T.teeH = Math.max(T.teeH, 0.6);
     if (h.mini) { T.teeH = miniFlat(h, h.tee.x, h.tee.y); T.greenH = miniFlat(h, h.pin.x, h.pin.y); return T; }
@@ -4448,7 +4502,7 @@
     }
     // tee box: a flat raised pad
     const t = h.tee, dT = Math.max(Math.abs(x - t.x) - 7, Math.abs(y - t.y) - 4.5, 0), wt = 1 - sm01(dT / 9);
-    if (wt > 0) z += (T.teeH - z) * wt;
+    if (wt > 0 && !h.putt) z += (T.teeH - z) * wt;   // (the Putting Green has no tee box)
     // green: a tilted, gently rolling putting surface, blending into the surrounding slopes
     const g = h.green, qg = Math.sqrt(((x - g.x) / (g.rx + 3)) ** 2 + ((y - g.y) / (g.ry + 3)) ** 2), wg = 1 - sm01((qg - 1) * Math.min(g.rx, g.ry) / 11);
     if (wg > 0) z += (greenSurf(h, x, y) - z) * wg;
@@ -4462,13 +4516,13 @@
     return z;
   }
   function greenSurf(h, x, y) {
-    const T = h.terr, G = T.gs, dx = x - h.pin.x, dy = y - h.pin.y;
+    const T = h.terr, G = T.gs, A = h.gA || h.pin, dx = x - A.x, dy = y - A.y;
     return T.greenH + G.sx * dx + G.sy * dy + G.A * (Math.sin(G.kx * dx + G.ky * dy + G.ph) - Math.sin(G.ph));
   }
   // uphill direction and steepness of the putting surface (yards of rise per yard)
   function slopeGrad(h, x, y) {
     if (h.mini) { const e = 0.05; return { x: (terrainH(h, x + e, y) - terrainH(h, x - e, y)) / (2 * e), y: (terrainH(h, x, y + e) - terrainH(h, x, y - e)) / (2 * e) }; }
-    const G = h.terr.gs, c = G.A * Math.cos(G.kx * (x - h.pin.x) + G.ky * (y - h.pin.y) + G.ph);
+    const G = h.terr.gs, A = h.gA || h.pin, c = G.A * Math.cos(G.kx * (x - A.x) + G.ky * (y - A.y) + G.ph);
     return { x: G.sx + c * G.kx, y: G.sy + c * G.ky };
   }
   const slopeLie = (h, t) => h.mini ? t === 'green' : (t === 'green' || t === 'fringe');
@@ -4612,8 +4666,19 @@
     const near = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, t = clamp(((ball.x - a.x) * dx + (ball.y - a.y) * dy) / l2, 0, 1); return [a.x + dx * t, a.y + dy * t]; };
     for (const w of hole.walls) { const [qx, qy] = near(w.a, w.b); bounce(qx, qy, R + w.th / 2, 0.72); }
     for (const p of hole.posts) {
-      const was = Math.hypot(ball.vx, ball.vy), hit = bounce(p.x, p.y, R + p.r, p.peg ? 1.0 : p.hide ? 0.5 : 0.88);
-      if (p.peg && hit && was > 0.2) { const k = gauss() * 0.35, vx = ball.vx, vy = ball.vy; ball.vx = vx * Math.cos(k) - vy * Math.sin(k); ball.vy = vx * Math.sin(k) + vy * Math.cos(k); }   // plinko pegs bounce it about
+      if (!p.peg) { bounce(p.x, p.y, R + p.r, p.hide ? 0.5 : 0.88); continue; }
+      // (Dec 7 2026) plinko pegs behave like real rubber pegs: no random spin-off any more. The ball bounces off where it actually
+      // hits the peg (a square hit kicks it back, a glancing hit just nudges it), loses a good part of its speed into the peg,
+      // and the contact scrubs a little sideways speed. Only a tiny wobble is added, like a real peg that isn't perfectly round.
+      const dx = ball.x - p.x, dy = ball.y - p.y, d = Math.hypot(dx, dy), lim = R + p.r;
+      if (d >= lim) continue;
+      const nx = d > 1e-6 ? dx / d : 0, ny = d > 1e-6 ? dy / d : 1, vn = ball.vx * nx + ball.vy * ny;
+      ball.x = p.x + nx * lim; ball.y = p.y + ny * lim;
+      if (vn >= 0) continue;
+      const tx = -ny, ty = nx, vt = ball.vx * tx + ball.vy * ty, e = 0.5 + 0.08 * Math.min(1, -vn / 4);   // harder hits stay a bit bouncier
+      const vn2 = -vn * e, vt2 = vt * 0.9 + gauss() * 0.04 * Math.abs(vn);
+      ball.vx = nx * vn2 + tx * vt2; ball.vy = ny * vn2 + ty * vt2;
+      if (vn < -0.6) sfx.rattle(Math.min(1, -vn / 6));
     }
     for (const g of (hole.gates || [])) if (!gateOpen(g)) { const [qx, qy] = near(g.a, g.b); bounce(qx, qy, R + g.th / 2, 0.45); }
     for (const sp of hole.spinners) {
@@ -4814,7 +4879,27 @@
     pinGroup = new THREE.Group(); pinGroup.position.set(h.pin.x, cupY, h.pin.y); pinGroup.add(pole, knob, flagMesh);
     if (h.mini) pinGroup.scale.setScalar(0.42);
     pinT = 0; pinPulled = false;
-    if (h.range) {   // the range has no cup: a bucket and a yardage flag on every target instead
+    if (h.putt) {   // (Dec 7 2026) Putting Green: a real cup and a little numbered flag (feet) at every target
+      pinPulled = true; pinGroup.visible = false; holeGroup.add(pinGroup);
+      const cGeo = new THREE.CircleGeometry(CUP_R, 24), cMat = new THREE.MeshBasicMaterial({ color: 0x0b0b0b, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+      const lGeo = new THREE.RingGeometry(CUP_R, CUP_R + 0.012, 24), lMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+      const stGeo = new THREE.CylinderGeometry(0.012, 0.012, 1.1, 6), stMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      const fGeo = new THREE.PlaneGeometry(0.5, 0.32, 4, 1); fGeo.translate(0.25, 0, 0);
+      disposables.push(cGeo, cMat, lGeo, lMat, stGeo, stMat, fGeo);
+      for (const t of h.targets) {
+        const g = new THREE.Group(); g.position.set(t.x, terrainH(h, t.x, t.y) + 0.004, t.y);
+        const cup = new THREE.Mesh(cGeo, cMat); cup.rotation.x = -Math.PI / 2; cup.renderOrder = 3;
+        const lip = new THREE.Mesh(lGeo, lMat); lip.rotation.x = -Math.PI / 2; lip.renderOrder = 3;
+        const st = new THREE.Mesh(stGeo, stMat); st.position.set(0, 0.55, 0);
+        const cv = document.createElement('canvas'); cv.width = 128; cv.height = 80;
+        const c2 = cv.getContext('2d'); c2.fillStyle = t.col; c2.fillRect(0, 0, 128, 80);
+        c2.fillStyle = '#1a1a1a'; c2.font = '800 44px Oswald, Inter, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle'; c2.fillText(t.ft + "'", 64, 43);
+        const ft = new THREE.CanvasTexture(cv), fMat = new THREE.MeshLambertMaterial({ map: ft, side: THREE.DoubleSide });
+        disposables.push(ft, fMat);
+        const fl = new THREE.Mesh(fGeo, fMat); fl.position.set(0, 0.94, 0);
+        g.add(cup, lip, st, fl); holeGroup.add(g); t.flag = fl;
+      }
+    } else if (h.range) {   // the range has no cup: a bucket and a yardage flag on every target instead
       pinPulled = true; pinGroup.visible = false; holeGroup.add(pinGroup);
       const bGeo = new THREE.CylinderGeometry(BUCKET_R, BUCKET_R * 0.78, 0.8, 24, 1, true), bMat = new THREE.MeshLambertMaterial({ color: 0xB3122B, side: THREE.DoubleSide });
       const rimGeo = new THREE.TorusGeometry(BUCKET_R, 0.06, 8, 28), rimMat = new THREE.MeshStandardMaterial({ color: 0xF2C14E, metalness: 0.5, roughness: 0.35 });
@@ -5128,7 +5213,7 @@
   glCanvas.addEventListener('pointercancel', () => { if (state === 'swinging') { state = 'ready'; swing = null; } ptr = null; });
 
   // (Nov 3 2026) on the green it's putter only
-  const putterOnly = () => !!hole && !hole.range && (hole.mini || terrainAt(ball) === 'green');
+  const putterOnly = () => !!hole && (hole.putt || (!hole.range && (hole.mini || terrainAt(ball) === 'green')));
   function setClub(i) { if (state !== 'ready' || (hole && putterOnly())) return; clubIdx = (i + CLUBS.length) % CLUBS.length; if (hole && hole.range) rangeManual = true; sfx.click(); }
   // ---- club wheel ----
   save.ui = save.ui || {};
@@ -5588,6 +5673,7 @@
       const t0 = terrainAt(ball);
       if (!steepFor(t0, slopePullAt(t0))) { ball.vx = ball.vy = 0; return stopped(); }
     }
+    if (hole.putt && !ball.overCup) puttSnap();
     // small steps near the cup so the ball's path over the hole (and the drop) is tracked precisely
     const nearCup = Math.hypot(hole.pin.x - ball.x, hole.pin.y - ball.y) < 1 + sp * dt;
     const n = Math.max(air() ? 4 : nearCup ? 4 : 1, Math.ceil(sp * dt / (nearCup ? 0.015 : hole.mini ? 0.035 : 0.1))), h = dt / n;
@@ -5597,7 +5683,7 @@
       if (ball.overCup) {
         // Over the hole the ball rides the rim: real 3D contact with a sharp edge, the liner wall and the bottom.
         const r = cupStep(h);
-        if (r === 'in') return holeOut();
+        if (r === 'in') return hole.putt ? puttHoled() : holeOut();
         if (r !== 'cont') cupExit(r);
         continue;
       }
@@ -5634,8 +5720,9 @@
         const nz = gauss() * 2.2 * h, nx = -ball.vy, ny = ball.vx;
         ball.vx += nx * nz; ball.vy += ny * nz; sp = Math.hypot(ball.vx, ball.vy);
       }
+      if (hole.putt) puttSnap();
       const dx = hole.pin.x - ball.x, dy = hole.pin.y - ball.y, d = Math.hypot(dx, dy);
-      if (d < CUP_R && !hole.range) { enterCup(0); continue; }
+      if (d < CUP_R && (!hole.range || hole.putt)) { enterCup(0); continue; }
       // the slope pulls the ball downhill (that's the break); off the green, hills speed up or slow a rolling full shot
       let pull = 0;
       if (slopeLie(hole, t)) {
@@ -6831,8 +6918,10 @@
       const zn = $('pinZn'), z = !rg && hole && hole.pinZone != null ? PIN_ZONES[hole.pinZone] : null, zk = z ? z.id : '';
       if (zn.dataset.k !== zk) { zn.dataset.k = zk; zn.innerHTML = z ? `<i style="background:${z.dot}"></i>${z.name.toUpperCase()}` : ''; } }
     if (rg) {
-      setText('hHole', `${rangeS.left}/${RANGE_BALLS}`); setText('hCourse', 'Driving Range');
-      setText('hHoleName', hole.pin.t ? `Target: ${hole.pin.t.d} yds · bucket pays ${money(rangePay(3, hole.pin.t.d))} · ${money(Math.max(0, RANGE_AREA_CAP - (((rangeDay().byT || {})[hole.pin.t.d]) | 0)))} left here today` : 'Driving Range');
+      if (rangeS.putt) { setText('hHole', `${rangeS.left}/${PUTT_BALLS}`); setText('hCourse', 'Putting Green');
+        setText('hHoleName', hole.pin.t ? `Cup: ${hole.pin.t.ft} ft · holing it pays ${money(puttPay(3, hole.pin.t.ft))} · ${money(Math.max(0, PUTT_DAY_CAP - (rangeDay().puttEarned | 0)))} left today` : 'Putting Green'); }
+      else { setText('hHole', `${rangeS.left}/${RANGE_BALLS}`); setText('hCourse', 'Driving Range');
+      setText('hHoleName', hole.pin.t ? `Target: ${hole.pin.t.d} yds · bucket pays ${money(rangePay(3, hole.pin.t.d))} · ${money(Math.max(0, RANGE_AREA_CAP - (((rangeDay().byT || {})[hole.pin.t.d]) | 0)))} left here today` : 'Driving Range'); }
       setText('hPar', String(rangeS.hits)); setText('hStroke', rangeS.streak ? `🔥${rangeS.streak}` : '0'); setText('hTotal', money(rangeS.earned));
     } else {
       setText('hHole', `${holeIdx + 1}/${HOLES.length}`);
@@ -6998,7 +7087,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.05h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9623,12 +9712,15 @@
   const POW_MIN_HOLES = 27, POW_MIN_ROUNDS = 5;
   const POW_STATS = [
     // key, label, weight, typical spread, lower is better?, format
-    ['sc', 'Scoring vs par (per 18)', 0.4, 5, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
+    ['sc', 'Scoring vs par (per 18)', 0.4, 6, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
     ['bir', 'Birdie or better', 0.2, 0.07, false, v => Math.round(v * 100) + '%'],
     ['pob', 'Par or better', 0.15, 0.12, false, v => Math.round(v * 100) + '%'],
     ['pu', 'Putts per hole', 0.15, 0.2, true, v => v.toFixed(2)],
     ['pf', 'Perfect strikes', 0.1, 0.1, false, v => Math.round(v * 100) + '%']];
-  const POW_AVG0 = { sc: 9, pob: 0.55, bir: 0.12, pu: 1.85, pf: 0.3 };   // used until this week's real average is in
+  const POW_AVG0 = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.4 };   // used until this week's real average is in
+  // (Dec 7 2026) the "average Stryker" is never easier than this standard: about even par per 18. The real weekly average was
+  // far too easy to beat (lots of new golfers), so decent golfers shot up the rankings. Each stat uses whichever is tougher.
+  const POW_STD = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.4 };
   const POW_TIPS = {
     sc: (m, a) => `You average ${m} vs par per 18 holes; the average Stryker is ${a}. This counts most: aim at the middle of greens, take your medicine after a bad shot and kill the double bogeys.`,
     bir: (m, a) => `You make birdie or better on ${m} of holes (average Stryker: ${a}). Hit more fairways so you're attacking with wedges and short irons, and go for the short par 4s and par 5s.`,
@@ -9657,8 +9749,8 @@
       const v = p[k]; if (typeof v !== 'number') return { k, d: 0, w, none: true };
       const d = Math.max(-4, Math.min(4, (low ? avg[k] - v : v - avg[k]) / sp)); z += w * d; return { k, d, w };
     });
-    z *= (p.h | 0) / ((p.h | 0) + 45);                     // few holes played: pulled toward the average
-    return { score: Math.min(999, Math.max(1, Math.round(1000 / (1 + Math.exp(-1.15 * z))))), parts };
+    z *= (p.h | 0) / ((p.h | 0) + 90);                     // few holes played: pulled toward the average (Dec 7 2026: takes twice as many holes)
+    return { score: Math.min(999, Math.max(1, Math.round(1000 / (1 + Math.exp(-0.85 * z))))), parts };   // (Dec 7 2026) flatter curve: high scores are harder to reach
   }
   // this week's average Stryker: one shared record; the first golfer to look in a new week works it out for everyone
   let powAvg = null, powAvgN = 0, powAvgWk = '', powAvgLoading = null;
@@ -9684,7 +9776,8 @@
       powAvgLoading = null; return powAvg;
     })());
   }
-  const curAvg = () => Object.assign({}, POW_AVG0, powAvg || {});
+  const curAvg = () => { const a = Object.assign({}, POW_AVG0, powAvg || {});
+    POW_STATS.forEach(([k, , , , low]) => { a[k] = low ? Math.min(a[k], POW_STD[k]) : Math.max(a[k], POW_STD[k]); }); return a; };
   function powerSync() {
     try {
       if (TEST || !ONLINE || !fbDb || banned() || needsName()) return;
@@ -9759,7 +9852,7 @@
     }
     box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS<span style="letter-spacing:.06em">500 = average Stryker</span></div>${card}${board}
       <details class="gfold" style="margin-top:10px"><summary>HOW IT WORKS</summary><div class="gnote" style="margin:0 0 12px">Only skill counts: scoring vs par per 18 holes (40%), birdie-or-better rate (20%), par-or-better rate (15%), putts per hole (15%) and perfect strikes (10%). Gear like driving distance doesn't.
-        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, recalculated every Monday (the rankings themselves never reset)${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average, about 750 is clearly better, 900+ is elite and 1,000 is basically impossible. Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_ROUNDS} rounds; it updates after every round.</div></details>`;
+        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, recalculated every Monday, but never easier than a golfer who shoots about <b>even par</b> per 18 (the rankings themselves never reset)${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average, about 750 is clearly better, 900+ is elite and 1,000 is basically impossible. Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_ROUNDS} rounds; it updates after every round.</div></details>`;
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powtop]'); if (!b) return; e.stopPropagation(); ensureAudio(); sfx.click(); loadPowerTop(); }, true);
   // ================= (Dec 5 2026) Flagged holes: the easiest and hardest holes =================
@@ -10135,7 +10228,7 @@
     let best = null, bs = Infinity;
     for (const t of hole.targets) {
       const a = Math.atan2(t.y - ball.y, t.x - ball.x), da = Math.abs(((a - aimAng) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
-      const off = da > Math.PI / 2 ? 1e9 : Math.sin(da) * t.d;
+      const off = da > Math.PI / 2 ? 1e9 : hole.putt ? da : Math.sin(da) * t.d;   // (on the Putting Green: the cup nearest your aim direction)
       if (off < bs) { bs = off; best = t; }
     }
     return best;
@@ -10143,9 +10236,11 @@
   function rangeAimTick() {
     const t = rangeTarget(); if (!t || hole.pin.t === t) return;
     hole.pin.x = t.x; hole.pin.y = t.y; hole.pin.t = t; hole.cupY = terrainH(hole, t.x, t.y);
+    if (hole.putt) { clubIdx = recIdx = PUTTER; return; }
     if (!rangeManual) clubIdx = recIdx = autoClub();   // the club that gets closest to the new target (until you pick one yourself)
   }
   function rangeBucket() {
+    if (hole.putt) return false;
     for (const t of hole.targets) if (Math.hypot(ball.x - t.x, ball.y - t.y) < BUCKET_R) { ball.z = 0.28; rangeDone(t, true, Math.round(Math.hypot(ball.x - prev.x, ball.y - prev.y)), false, lastClub === 0); return true; }
     return false;
   }
@@ -10157,27 +10252,47 @@
     if (!pen && !t) for (const q of hole.targets) { const dq = Math.hypot(ball.x - q.x, ball.y - q.y); if (dq < dist) { dist = dq; t = q; } }
     const ring = pen || !t ? 0 : holed ? 3 : dist <= t.r1 ? 2 : dist <= t.r2 ? 1 : 0;
     let got = 0;
+    const PT = !!S.putt, capLeft = PT ? PUTT_DAY_CAP - (day.puttEarned | 0) : RANGE_DAY_CAP - day.earned;   // (Dec 7 2026) the Putting Green has its own daily cap
     if (ring) {
-      const mult = (1 + 0.1 * Math.min(5, S.streak)) * (1 + RANGE_REUSE_PCT * (S.reuse || 0)), pay = Math.round(rangePay(ring, t.d) * mult);
-      const byT = day.byT || (day.byT = {}), areaLeft = Math.max(0, RANGE_AREA_CAP - (byT[t.d] | 0));
-      got = Math.max(0, Math.min(pay, RANGE_DAY_CAP - day.earned, areaLeft)); if (got < pay) { if (areaLeft < pay && RANGE_DAY_CAP - day.earned >= pay) S.areaCapped = t.d; else S.capped = true; }
-      if (got) { save.coins += got; save.stats.earnedTotal += got; day.earned += got; S.earned += got; byT[t.d] = (byT[t.d] | 0) + got; }
+      const mult = (1 + 0.1 * Math.min(5, S.streak)) * (1 + RANGE_REUSE_PCT * (S.reuse || 0)), pay = Math.round((PT ? puttPay(ring, t.ft) : rangePay(ring, t.d)) * mult);
+      const byT = day.byT || (day.byT = {}), areaLeft = PT ? Infinity : Math.max(0, RANGE_AREA_CAP - (byT[t.d] | 0));
+      got = Math.max(0, Math.min(pay, capLeft, areaLeft)); if (got < pay) { if (areaLeft < pay && capLeft >= pay) S.areaCapped = t.d; else S.capped = true; }
+      if (got) { save.coins += got; save.stats.earnedTotal += got; if (PT) day.puttEarned = (day.puttEarned | 0) + got; else { day.earned += got; byT[t.d] = (byT[t.d] | 0) + got; } S.earned += got; }
       S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak); S.hits++;
-      if (ring === 3) { S.holed++; day.holed++; }
+      if (ring === 3) { S.holed++; if (!PT) day.holed++; }   // (putting-green cups don't count toward the bucket badges)
     } else S.streak = 0;
     if (t && !pen && (S.closest == null || dist < S.closest.d)) S.closest = { d: dist, t: t.d };
     if (drv && shotD) { S.longest = Math.max(S.longest, shotD); day.longest = Math.max(day.longest || 0, shotD); }
     driveYds = shotD || null;
     // the feel-good part: a rating, a cash-register ding, floating money and (for a bucket) confetti
-    const lbl = ['', 'ON THE GREEN', 'INNER RING!', 'IN THE BUCKET!'][ring], col = ['#fff', '#bfe9ff', '#7be08a', '#FFE08A'][ring];
+    const lbl = (PT ? ['', 'GOOD LAG', 'STONE DEAD!', 'DROPPED IT!'] : ['', 'ON THE GREEN', 'INNER RING!', 'IN THE BUCKET!'])[ring], col = ['#fff', '#bfe9ff', '#7be08a', '#FFE08A'][ring];
     const streakTxt = ring && S.streak >= 2 ? ` · streak x${S.streak}` : '';
     if (pen) showRating('NO MONEY · OUT OF BOUNDS', '#ff6b7d');
-    else if (ring === 3) { showBanner('IN THE BUCKET!', `${t.d} yd target · ${shotD} yds${got ? ` · +${money(got)}` : ''}${streakTxt}`, 2.2); burst(170); sfx.cash(true); }
-    else if (ring) { showRating(`${lbl}${streakTxt}`, col); sfx.cash(false); if (S.streak >= 3) burst(40); }
-    else showRating(t ? `${shotD} YDS · ${Math.round(dist)} YDS FROM THE ${t.d}` : `${shotD} YDS`, '#ffffff');
-    if (ring) rangeFx.push({ x: ball.x, y: ball.y, z: terrainH(hole, ball.x, ball.y) + 1.2, text: got ? `+${money(got)}` : day.earned >= RANGE_DAY_CAP ? 'Daily range cap reached' : `${t.d} yd target maxed (${money(RANGE_AREA_CAP)} a day)`, col, t0: performance.now(), big: ring === 3 });
+    else if (ring === 3) { showBanner(PT ? 'IN THE CUP!' : 'IN THE BUCKET!', `${PT ? `${t.ft} ft putt` : `${t.d} yd target · ${shotD} yds`}${got ? ` · +${money(got)}` : ''}${streakTxt}`, 2.2); burst(170); sfx.cash(true); }
+    else if (ring) { showRating(`${lbl}${streakTxt}`, col); if (got) sfx.cash(false); if (S.streak >= 3) burst(40); }
+    else showRating(PT ? (t ? `${fmtFt(dist).toUpperCase()} FROM THE ${t.ft} FT CUP` : 'OFF THE GREEN') : t ? `${shotD} YDS · ${Math.round(dist)} YDS FROM THE ${t.d}` : `${shotD} YDS`, '#ffffff');
+    if (ring && (got || !PT || ring === 3)) rangeFx.push({ x: ball.x, y: ball.y, z: terrainH(hole, ball.x, ball.y) + (PT ? 0.5 : 1.2), text: got ? `+${money(got)}` : capLeft <= 0 || S.capped ? (PT ? 'Daily putting cap reached' : 'Daily range cap reached') : PT ? 'Holed!' : `${t.d} yd target maxed (${money(RANGE_AREA_CAP)} a day)`, col, t0: performance.now(), big: ring === 3 });
     persist();
     state = 'rangeWait'; rangeT = ring === 3 ? 2.3 : pen ? 0.2 : 1.6;
+  }
+  // (Dec 7 2026) Putting Green: the cup in play is the one the ball is rolling up to (so any cup can catch it, not just the one you aimed at)
+  function puttSnap() {
+    let best = null, bd = 0.45;
+    for (const t of hole.targets) { const d = Math.hypot(ball.x - t.x, ball.y - t.y); if (d < bd) { bd = d; best = t; } }
+    if (best && hole.pin.t !== best) { hole.pin.x = best.x; hole.pin.y = best.y; hole.pin.t = best; hole.cupY = terrainH(hole, best.x, best.y); }
+  }
+  function puttHoled() {
+    ball.overCup = false; ball.vx = ball.vy = 0; ball.z = -0.2; ball.x = hole.pin.x; ball.y = hole.pin.y;
+    sfx.rattle && sfx.rattle(0.5);
+    rangeDone(hole.pin.t, true, Math.round(Math.hypot(ball.x - prev.x, ball.y - prev.y)), false, false);
+  }
+  function startPutt() {
+    if (banned()) { showBanned(); return; }
+    rangeS = { left: PUTT_BALLS, shots: 0, hits: 0, holed: 0, earned: 0, streak: 0, bestStreak: 0, closest: null, longest: 0, capped: false, reuse: 0, putt: true };
+    rangeChain = null; rangeFx = []; rangeManual = false; $('rangeEnd').classList.add('hidden');
+    startRound(PUTTG);
+    firstShot = false;
+    showBanner('Putting Green', `${PUTT_BALLS} balls · 9 cups from 6 to 60 ft · aim at a cup and roll it in`, 2.6);
   }
   function rangeNext() {
     if (!rangeS) return;
@@ -10191,7 +10306,8 @@
   function rangeEnd(quit) {
     const S = rangeS; if (!S || state === 'finished') return;
     state = 'finished'; ball.vx = ball.vy = 0;
-    const day = rangeDay();
+    const day = rangeDay(); lastPuttGreen = !!S.putt;
+    if (S.putt) return puttEnd(S, quit, day);
     if (S.shots) { day.buckets = (day.buckets || 0) + (quit ? 0 : 1); day.best = Math.max(day.best || 0, S.earned); }
     persist(); setTimeout(cloudSaveSoon, 0); track('range_bucket', { shots: S.shots, earned: S.earned });
     if (rangeChain) rangeChain.streak = S.streak;
@@ -10215,8 +10331,28 @@
     $('rangeEnd').classList.remove('hidden');
     rangeS = null;
   }
-  $('rangeAgain').addEventListener('click', () => { ensureAudio(); sfx.click(); startRange(true); });
-  $('rangeHome').addEventListener('click', () => { ensureAudio(); sfx.click(); rangeChain = null; showHome(); setTab('clubs'); });
+  // (Dec 7 2026) the end-of-session card for the Putting Green (it shares the range's end screen)
+  let lastPuttGreen = false;
+  function puttEnd(S, quit, day) {
+    persist(); setTimeout(cloudSaveSoon, 0); track('putt_session', { shots: S.shots, earned: S.earned });
+    day.puttHoled = (day.puttHoled | 0) + S.holed;
+    $('rangeAgain').textContent = 'Another 30 balls';
+    const acc = S.shots ? Math.round(S.holed / S.shots * 100) : 0;
+    $('rangeTitle').textContent = !S.shots ? 'See you next time' : acc >= 40 ? 'Hot putter!' : acc >= 20 ? 'Nice stroke' : 'Keep rolling';
+    $('rangeSub').textContent = `${S.shots} putt${S.shots === 1 ? '' : 's'}${quit && S.left > 0 ? ` · left with ${S.left} balls` : ''}`;
+    $('rangeBig').innerHTML = `+${money(S.earned)}<small>earned on the putting green</small>`;
+    $('rangeInfo').innerHTML = `<div><span>Holed</span><span>${S.holed} of ${S.shots} (${acc}%)</span></div>`
+      + `<div><span>Good lags or better</span><span>${S.hits}</span></div>`
+      + `<div><span>Best streak</span><span>${S.bestStreak}</span></div>`
+      + `<div><span>Closest miss</span><span>${S.closest ? (S.closest.d === 0 ? 'IN!' : fmtFt(S.closest.d)) : '—'}</span></div>`
+      + `<div class="sum"><span>Putting money today</span><span>${money(day.puttEarned | 0)} / ${money(PUTT_DAY_CAP)}</span></div>`
+      + (S.capped ? '<div style="color:#f3d7a8;font-size:12px;margin-top:6px">You hit today\'s putting limit: it pays again tomorrow (practice is still free).</div>' : '');
+    if (S.holed) { burst(120); sfx.perfect(); }
+    $('rangeEnd').classList.remove('hidden');
+    rangeS = null;
+  }
+  $('rangeAgain').addEventListener('click', () => { ensureAudio(); sfx.click(); if (lastPuttGreen) startPutt(); else startRange(true); });
+  $('rangeHome').addEventListener('click', () => { ensureAudio(); sfx.click(); rangeChain = null; lastPuttGreen = false; showHome(); setTab('clubs'); });
   function renderRangeCard() {
     const box = $('rangeCard'); if (!box) return;
     const d = rangeDay(), top = Math.max(...RANGE_SPOTS.map(x => rangePay(3, x[0])));
@@ -10226,7 +10362,13 @@
       <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(RANGE, 0)}')"></div>
         <div class="rtx">${RANGE_BALLS} balls · 8 targets from 50 to 270 yds. Drop one in a bucket for up to <b>${money(top)}</b>.<br>
           ${d.earned >= RANGE_DAY_CAP ? 'Today\'s range money is maxed out: buckets are still free for practice.' : 'Free to play · earn up to ' + money(RANGE_DAY_CAP) + ' a day, max ' + money(RANGE_AREA_CAP) + ' from any one target.'} ${d.holed || 0} in the bucket all-time.</div>
-        <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;
+        <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>
+      <div class="gcard rangeG">
+      <div class="sect">PUTTING GREEN <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.puttEarned | 0)} / ${money(PUTT_DAY_CAP)} today</span></div>
+      <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div>
+        <div class="rtx">${PUTT_BALLS} balls · 9 cups from 6 to 60 ft, each with its own break. Hole one for up to <b>${money(puttPay(3, 60))}</b>, and good lags pay a little.<br>
+          Free to play · earn up to ${money(PUTT_DAY_CAP)} a day.</div>
+        <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;
   }
   function rangeMiniHtml() {
     const d = rangeDay(), top = Math.max(...RANGE_SPOTS.map(x => rangePay(3, x[0])));
@@ -10235,7 +10377,7 @@
       <div class="rmS">${RANGE_BALLS} balls · 8 targets, 50 to 270 yds · up to <b>${money(top)}</b> a bucket<br><b>${money(d.earned)}</b> / ${money(RANGE_DAY_CAP)} today</div>
       <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;
   }
-  $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
+  $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-putt]')) { ensureAudio(); sfx.click(); startPutt(); return; } if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
   $('ctpHome').addEventListener('click', () => { ensureAudio(); sfx.click(); showHome(); setTab('ctp'); });
   const DIFF_NAMES = ['', 'Easy', 'Medium', 'Hard', 'Very hard', 'Brutal'];
   const stars = n => '★'.repeat(n) + '<span style="opacity:.3">' + '★'.repeat(5 - n) + '</span>';
@@ -11199,7 +11341,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.05f', NEWS_NUM = '5.0';
+  const NEWS_VER = '2026.12.07a', NEWS_NUM = '5.1';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11244,6 +11386,9 @@
   // (Nov 20 2026) Update 4.4
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   const NEWS = [
+    ['flag', '<b>New: the Putting Green</b> (Clubs tab, under Practice): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
+    ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
+    ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
     ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
     ['gift', '<b>The Christmas Pass:</b> a quick 12-tier pass unlocked with candy canes, with cash, free upgrades, a <b>Candy Cane ball</b> and a <b>Christmas Sweater</b>. Candy canes only last until Christmas Day!'],
     ['trophy', '<b>Limited-time badges</b> (Awards tab): earn them while they\'re live or they\'re gone for good. First up: <b>🎄 1st Christmas Stryker</b>, then Candy Cane Collector and Christmas Day Tee Time.'],
