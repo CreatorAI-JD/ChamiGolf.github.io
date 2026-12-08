@@ -133,6 +133,12 @@
   #nudge button{width:58px;height:58px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;padding:0;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:var(--red-dd);
          font:900 22px Inter,sans-serif;cursor:pointer;touch-action:none}
   #nudge button:active{transform:scale(.94)}
+  /* (Dec 7 2026) slide the ball left or right along the tee box before the first shot */
+  #teeMove{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:4;display:flex;align-items:center;gap:6px;
+         background:rgba(30,3,8,.78);border:2px solid var(--gold);border-radius:999px;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+  #teeMove span{color:var(--gold-l);font:800 11px Inter,sans-serif;letter-spacing:.1em;padding:0 2px}
+  #teeMove button{width:40px;height:40px;border-radius:50%;border:0;padding:0;background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:var(--red-dd);font:900 16px Inter,sans-serif;cursor:pointer;touch-action:none}
+  #teeMove button:active{transform:scale(.94)}
   /* (Nov 19 2026) take the flagstick out (or put it back) for a chip or putt: sits right above the aim arrows */
   #pinBtn{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 98px);z-index:4;height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--gold);
           background:var(--red-dd);color:var(--gold-l);font:800 12px Inter,sans-serif;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;gap:7px}
@@ -1275,6 +1281,7 @@
 </div>
 <button id="pinBtn" style="display:none" aria-label="Take the pin out or put it back">PIN IN</button>
 <div id="nudge" style="display:none"><button id="nudgeL" aria-label="Aim left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span>AIM</span><button id="nudgeR" aria-label="Aim right"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="teeMove" style="display:none"><button id="teeL" aria-label="Move the ball left on the tee">◀</button><span>TEE</span><button id="teeR" aria-label="Move the ball right on the tee">▶</button></div>
 <div id="pinMark"><div class="pm"><svg viewBox="0 0 20 20"><path d="M5 2v16" stroke="#fff" stroke-width="2"/><path d="M6 3h10l-3 3.5 3 3.5H6z" fill="#e3212f"/></svg></div><div class="pd" id="pinMarkD"></div></div>
 
 <div id="bar">
@@ -2780,7 +2787,8 @@
         const lp = Object.assign(P([x, y]), { r: r || 0.55, ux: d[0] / l, uy: -d[1] / l }); if (W) loopWalls(lp, W); return lp; }),
       lifts: (sp.lifts || []).map(([y0, y1, hh], i) => ({ ya: P([0, y0]).y, yb: P([0, y1]).y, h: hh, ph: i * 1.7 })),
       sands: (sp.sands || []).map(([x, y, rx, ry]) => Object.assign(P([x, y]), { rx, ry })),
-      bridges, gates: castles.map(c => c.gate), castles, carpet: sp.carpet || null };
+      bridges, gates: castles.map(c => c.gate), castles, carpet: sp.carpet || null, theme: sp.theme || null,
+      deco: (sp.deco || []).map(([k, x, y, a]) => Object.assign(P([x, y]), { k, a: a || 0 })) };
   }
   const MINI = { id: 'mini', mini: true, name: 'Gold Star Mini Golf', wind: 0,
     desc: '18 holes of putt-putt fun: bumpers, windmills, ponds, hills, a volcano and the Grand Gold Star finale. Thirteen par 2s and five tough par 3s (par 41), and it gets harder every hole: steeper hills, faster windmills and slicker carpet. Putter only!',
@@ -2801,17 +2809,19 @@
       castles: [[-1.6, 1.6, 4.6, 0, 0.85]], walls: [[-1.6, 11.2, 0.2, 13]], posts: [[3.4, 12.2, 0.2]] },
     { name: 'Double Loop', par: 3, pts: [[-1.6, 0], [1.6, 0], [1.6, 8], [5.6, 8], [5.6, 20], [2.4, 20], [2.4, 11.2], [-1.6, 11.2]], tee: [0, 1.2], cup: [4, 18.4], aim: [0, 9.6],
       loops: [[0, 4.4, 0.5, 0, 1, 1.6], [4, 14.6, 0.5, 0, 1, 1.6]], spin: [[2.1, 9.6, 0.8, 1.3]] },
-    { name: 'Plinko Palace', par: 3, pts: rect(-3, 0, 3, 18), tee: [0, 0.9], cup: [1.4, 16.4], ramps: [[0, 13, -2.2]],
+    // (Dec 7 2026) steeper board (it drops 3.4 instead of 2.2), and the beach by the cup is all water now
+    { name: 'Plinko Palace', par: 3, pts: rect(-3, 0, 3, 18), tee: [0, 0.9], cup: [1.4, 16.4], ramps: [[0, 13, -3.4]],
       pegs: pegRows([3.6, 5, 6.4, 7.8, 9.2, 10.6], [-2.4, -1.45, -0.5, 0.45, 1.4, 2.35].map(x => x - 0.2), 0.14),
-      water: [[-2.1, 15.7, 0.9, 1.1]], sands: [[-2.15, 15.8, 1.55, 1.75]] },
+      water: [[-2.1, 15.8, 1.45, 1.65]] },
     { name: 'Drawbridge', par: 2, pts: rect(-3.4, 0, 3.4, 16), tee: [0, 1.2], cup: [0, 14.6], water: [[-2.2, 5.6, 1.2, 1], [2.2, 5.6, 1.2, 1]],
       castles: [[-3.4, 3.4, 10.4, 0, 0.85]] },
     { name: 'Uphill Loop', par: 3, pts: rect(-1.6, 0, 1.6, 17), tee: [0, 1.2], cup: [0, 15.4], ramps: [[3, 7, 0.6]], loops: [[0, 10.5, 0.5, 0, 1, 1.6]] },
-    // (Dec 7 2026) a real par 5: the right-hand lane runs 8 yds further, with a full plinko board after the castle, a sweeper
-    // guarding the last stretch, sand beside the cup and a post in front of it. The boardwalk is narrower too.
-    { name: 'The Deluxe Finale', par: 5, pts: [[-1.6, 0], [1.6, 0], [1.6, 8.5], [6.4, 8.5], [6.4, -11], [9.6, -11], [9.6, 18], [-1.6, 18]], tee: [0, 1.2], cup: [8.5, -9.8], aim: [0, 8.2],
-      loops: [[0, 4.6, 0.5, 0, 1, 1.6]], castles: [[6.4, 9.6, 5, 8, 0.85]], pegs: pegRows([1.2, 0.1, -1, -2.1, -3.2], [6.95, 7.75, 8.55], 0.14),
-      spin: [[8, -6, 1.25, 1.5]], sands: [[7.05, -9.4, 0.5, 0.75]], posts: [[8.35, -8.5, 0.2]],
+    // (Dec 7 2026) a real par 5: the right-hand lane runs 10 yds further, with a plinko board after the first castle, a sweeper,
+    // a second castle with a narrower gate, and the cup up on a little volcano with a post guarding the front.
+    // (Dec 7 2026, take 2) it still gave up albatrosses: second castle, the volcano and a narrower first gate added.
+    { name: 'The Deluxe Finale', par: 5, pts: [[-1.6, 0], [1.6, 0], [1.6, 8.5], [6.4, 8.5], [6.4, -13.4], [9.6, -13.4], [9.6, 18], [-1.6, 18]], tee: [0, 1.2], cup: [8.4, -12], aim: [0, 8.2],
+      loops: [[0, 4.6, 0.5, 0, 1, 1.6]], castles: [[6.4, 9.6, 5, 8, 0.7], [6.4, 9.6, -7.4, 8.4, 0.62]], pegs: pegRows([1.6, 0.5, -0.6, -1.7], [6.95, 7.75, 8.55], 0.14),
+      spin: [[8, -3.6, 1.25, 1.7]], mounds: [[8.4, -12, 1.0, 0.22]], posts: [[7.7, -10.9, 0.2]],
       water: [[4, 13.2, 5.4, 4.4]],
       bridges: [[[[0, 8.4], [0.5, 11.4], [2.5, 14.2], [5.3, 14.7], [7.5, 12.6], [8, 9.6], [8, 8.4]], 0.95]],
       walls: [[-1.6, 8.5, -0.58, 8.5], [0.58, 8.5, 1.6, 8.5], [6.4, 8.5, 7.42, 8.5], [8.58, 8.5, 9.6, 8.5]] },
@@ -2820,7 +2830,38 @@
     desc: 'The deluxe mini golf course: nine holes with loop-de-loops, castles with a portcullis that drops shut, plinko boards and ramps, an elevator and a par 5 finale over a curved boardwalk. Par 24. Putter only!',
     pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI2_SPECS.map((sp, i) => miniHole(sp, i + 1, MINI2_SPECS.length)) };
   MINI2.par = MINI2.holes.reduce((a, h) => a + h.par, 0); MINI2.yds = MINI2.holes.reduce((a, h) => a + h.yds, 0);
-  const MINIS = [MINI, MINI2], isMiniId = id => id === 'mini' || id === 'mini2';
+  // ================= (Dec 7 2026) Cliffside Links: mini golf modelled on a famous clifftop course on the Pacific =================
+  // Nine holes laid out like that course's best-known seaside holes, scaled down to putt-putt size: the tiny downhill par 3
+  // with the ocean all round the green, the carry over the chasm, the climb to the headland, the cliff run that tilts toward
+  // the sea, the hourglass green, the beach-front hole and the long finisher beside the sea wall with a cypress in the fairway
+  // and the lodge behind the green. Fairway-green carpet, stone walls, the ocean all round, cypress trees, rocks and a lighthouse.
+  const SEA = { theme: 'sea', carpet: '#2e8f45' };
+  const MINI3_SPECS = [
+    { name: 'The Lodge Opener', par: 2, pts: [[-1.6, 0], [1.6, 0], [1.6, 9], [4.8, 9], [4.8, 13], [-1.6, 13]], tee: [0, 1.2], cup: [3.4, 11.2], aim: [0, 11],
+      posts: [[1.2, 11.9, 0.22]], deco: [['lodge', -3.5, 5, Math.PI / 2], ['cypress', 3.4, 5]] },
+    { name: 'Ocean Corner', par: 2, pts: rect(-2, 0, 2, 11), tee: [0, 1.2], cup: [0.3, 9.4], tilt: [0, -0.035],
+      water: [[-1.55, 10.4, 0.65, 0.5], [1.6, 10.2, 0.55, 0.6]], posts: [[-0.9, 8.3, 0.18]], deco: [['rock', 4.2, 10], ['rock', -4, 9]] },
+    { name: 'The Chasm', par: 3, pts: rect(-2.4, 0, 2.4, 17), tee: [-1.3, 1.2], cup: [0.9, 15.4], aim: [1.1, 5],
+      water: [[0, 8.4, 2.7, 1.9]], bridges: [[[[1.1, 5.9], [1.1, 10.9]], 0.8]], posts: [[0.2, 13.6, 0.22]], deco: [['light', 5, 8.5], ['rock', -4.5, 7], ['rock', -4.2, 10]] },
+    { name: 'Headland Climb', par: 3, pts: rect(-1.5, 0, 1.5, 17), tee: [0, 1.2], cup: [0.3, 15.4], ramps: [[4, 8.5, 0.75]],
+      posts: [[-0.6, 10.6, 0.26], [0.7, 12.6, 0.26]], deco: [['cypress', -3.6, 11], ['cypress', 3.7, 13]] },
+    { name: 'Cliff Run', par: 3, pts: rect(-2.4, 0, 2.4, 15), tee: [-0.8, 1.2], cup: [-0.9, 13.6], tilt: [0.05, 0],
+      water: [[1.75, 7.4, 0.7, 4.4]], posts: [[-1.4, 8, 0.2]], deco: [['rock', 5, 5], ['rock', 5.2, 9.5], ['rock', 4.8, 13]] },
+    { name: 'The Hourglass', par: 2, pts: [[-2, 0], [2, 0], [2, 4], [0.75, 6.5], [2.4, 9], [2.4, 13], [-2.4, 13], [-2.4, 9], [-0.75, 6.5], [-2, 4]], tee: [0, 1.2], cup: [1, 11.4],
+      water: [[-1.5, 12.2, 0.75, 0.55]], mounds: [[0.2, 9.8, 1.2, 0.16]], deco: [['rock', -5, 11], ['rock', 5, 3]] },
+    { name: 'The Beach Front', par: 2, pts: rect(-2.2, 0, 2.2, 13), tee: [0.6, 1.2], cup: [0.4, 11.6],
+      water: [[-1.85, 6.6, 0.55, 3.4]], mounds: [[0.9, 5, 1.1, 0.22], [-0.2, 8.8, 1.1, 0.2]], deco: [['cypress', 4.4, 6], ['rock', -4.6, 3]] },
+    { name: 'The Headland Hole', par: 3, pts: [[-1.6, 0], [1.6, 0], [1.6, 10], [7.6, 10], [7.6, 22], [2.4, 22], [2.4, 14], [-1.6, 14]], tee: [0, 1.2], cup: [5, 20.4], aim: [0, 12],
+      castles: [[2.4, 7.6, 16.6, 5.6, 0.8]], mounds: [[5, 20.4, 1.3, 0.2]], deco: [['light', 10.5, 18], ['cypress', -4, 18], ['rock', 10.2, 12]] },
+    { name: 'The Sea Wall', par: 4, pts: rect(-1.8, 0, 1.8, 27), tee: [0.4, 1.2], cup: [0.6, 25.4],
+      water: [[-1.5, 13.5, 0.45, 9.5]], walls: [[-1.8, 6.5, 0.3, 6.5], [-0.3, 15.5, 1.8, 15.5]], posts: [[0.6, 10.5, 0.34], [-0.2, 20.5, 0.3]],
+      mounds: [[0.6, 25.4, 1.2, 0.2]], deco: [['lodge', 0, 28.6, 0], ['cypress', 4.2, 10.5], ['cypress', 4.3, 18], ['rock', -4.3, 8], ['rock', -4.5, 19]] },
+  ].map(h => Object.assign({}, SEA, h));
+  const MINI3 = { id: 'mini3', mini: true, name: 'Cliffside Links', wind: 0,
+    desc: 'Mini golf modelled on a world-famous clifftop course by the Pacific: the tiny par 3 with the ocean round the green, the carry over the chasm, the headland climb, the cliff run, the hourglass green and the sea wall finisher. Cypress trees, sea rocks and a lighthouse. Par 24. Putter only!',
+    pal: Object.assign({}, COURSES[0].pal, { style: 'round' }), holes: MINI3_SPECS.map((sp, i) => miniHole(sp, i + 1, MINI3_SPECS.length)) };
+  MINI3.par = MINI3.holes.reduce((a, h) => a + h.par, 0); MINI3.yds = MINI3.holes.reduce((a, h) => a + h.yds, 0);
+  const MINIS = [MINI, MINI2, MINI3], isMiniId = id => MINIS.some(m => m.id === id);
   const MINI_PAY = { '-2': 60, '-1': 30, '0': 10 };
   let miniT = 0;   // clock for the spinning obstacles
   // (Dec 5 2026) on a Deluxe bridge (within half its width of the boardwalk's centre line)
@@ -4232,11 +4273,20 @@
     const rng = makeRng(h.n * 97 + 3);
     // grass beyond, then a paver patio around the hole
     g.fillStyle = '#4f9d48'; g.fillRect(ox, oy, W, Hh);
+    if (h.theme === 'sea') {   // (Dec 7 2026) Cliffside Links: the ocean all round, a strip of beach, then clifftop grass
+      g.fillStyle = '#1b5f93'; g.fillRect(ox, oy, W, Hh);
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 0.06;
+      for (let i = 0; i < W * Hh * 0.35; i++) { const x = ox + rng() * W, y = oy + rng() * Hh; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 0.3, y - 0.12, x + 0.6, y); g.stroke(); }
+      g.fillStyle = '#e4d3a4'; g.fillRect(b.x - 0.6, b.y - 0.6, b.w + 1.2, b.h + 1.2);
+      g.fillStyle = '#5c9a4a'; g.fillRect(b.x + 0.3, b.y + 0.3, b.w - 0.6, b.h - 0.6);
+      for (let i = 0; i < b.w * b.h * 3; i++) { g.fillStyle = rng() < 0.5 ? 'rgba(40,80,20,.25)' : 'rgba(200,220,120,.18)'; g.fillRect(b.x + rng() * b.w, b.y + rng() * b.h, 0.1, 0.1); }
+    } else {
     g.fillStyle = '#d6ccb8'; g.fillRect(b.x - 1.5, b.y - 1.5, b.w + 3, b.h + 3);
     g.strokeStyle = 'rgba(120,100,70,.35)'; g.lineWidth = 0.04;
     for (let y = b.y - 1.5, k = 0; y < b.y + b.h + 1.5; y += 0.6, k++) {
       g.beginPath(); g.moveTo(b.x - 1.5, y); g.lineTo(b.x + b.w + 1.5, y); g.stroke();
       for (let x = b.x - 1.5 + (k % 2) * 0.6; x < b.x + b.w + 1.5; x += 1.2) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 0.6); g.stroke(); }
+    }
     }
     const poly = () => { g.beginPath(); h.area.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.closePath(); };
     // wall shadow, then the carpet
@@ -4251,7 +4301,7 @@
     for (let i = 0; i < Math.min(9000, W * Hh * 6); i++) { g.fillStyle = rng() < 0.5 ? 'rgba(0,50,10,.16)' : 'rgba(170,255,170,.12)'; g.fillRect(b.x + rng() * b.w, b.y + rng() * b.h, 0.06, 0.06); }
     // gold stars sprinkled in the carpet
     g.fillStyle = 'rgba(242,193,78,.35)';
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < (h.theme === 'sea' ? 0 : 6); i++) {
       const sx = b.x + rng() * b.w, sy = b.y + rng() * b.h, r = 0.25;
       g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } g.fill();
     }
@@ -4541,6 +4591,42 @@
   let holeGroup = null, flagMesh = null, pinGroup = null, pinT = 0, pinPulled = false, pinDir = { x: 1, y: 0 }, disposables = [];
   // mini golf props: walls (red with a gold cap) that follow the ground, gold bumpers, spinning sweepers and a gold star sign
   // (Dec 5 2026) Gold Star Deluxe props: castles and loops
+  // (Dec 7 2026) Cliffside Links scenery: Monterey-style cypress trees (flat, wind-swept tops), sea rocks, a lighthouse and the lodge
+  function buildSeaProps(h, box) {
+    const M = (c, o) => { const m = new THREE.MeshLambertMaterial(Object.assign({ color: c }, o || {})); disposables.push(m); return m; };
+    const trunkM = M(0x5a3d26), leafM = M(0x24502e), leaf2M = M(0x2f6438), rockM = M(0x6f6a62), whiteM = M(0xf3f1ea), redM = M(0xB3122B), roofM = M(0x3b3f45),
+      wallM = M(0xe6dcc6), lampM = M(0xfff2b0, { emissive: 0xffd666 }), glassM = M(0x9fc6e0);
+    const G = geo => (disposables.push(geo), geo);
+    const trunkG = G(new THREE.CylinderGeometry(0.07, 0.11, 1, 7)), puffG = G(new THREE.SphereGeometry(1, 10, 7)), rockG = G(new THREE.DodecahedronGeometry(1, 0)),
+      towerG = G(new THREE.CylinderGeometry(0.3, 0.42, 1, 14)), capG = G(new THREE.ConeGeometry(0.42, 0.5, 14)), roofG = G(new THREE.ConeGeometry(1, 1, 4));
+    const at = (o, x, y) => { o.position.set(x, terrainH(h, x, y), y); holeGroup.add(o); return o; };
+    const cypress = (x, y, s) => { const g = new THREE.Group(), lean = (x * 7 + y * 3) % 1 - 0.5;
+      const t = new THREE.Mesh(trunkG, trunkM); t.scale.set(1, 1.3 * s, 1); t.position.y = 0.65 * s; t.rotation.z = lean * 0.4; t.castShadow = true; g.add(t);
+      [[0, 1.45, 0, 0.9, 0.28], [0.5, 1.3, 0.2, 0.6, 0.22], [-0.45, 1.25, -0.15, 0.55, 0.2], [0.1, 1.62, -0.1, 0.55, 0.18]].forEach(([dx, dy, dz, rr, hh], i) => {
+        const p = new THREE.Mesh(puffG, i % 2 ? leaf2M : leafM); p.scale.set(rr * s, hh * s, rr * s * 0.85); p.position.set(dx * s + lean * 0.4, dy * s, dz * s); p.castShadow = true; g.add(p); });
+      return at(g, x, y); };
+    const rock = (x, y, s) => { const m = new THREE.Mesh(rockG, rockM); m.scale.set(s, s * 0.6, s * 0.8); m.rotation.y = x * 1.7 + y; m.castShadow = true; at(m, x, y).position.y += s * 0.2; };
+    const light = (x, y) => { const g = new THREE.Group();
+      for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(towerG, i % 2 ? redM : whiteM); t.scale.set(1 - i * 0.06, 0.5, 1 - i * 0.06); t.position.y = 0.25 + i * 0.5; t.castShadow = true; g.add(t); }
+      const lamp = new THREE.Mesh(box, glassM); lamp.scale.set(0.42, 0.35, 0.42); lamp.position.y = 2.7; g.add(lamp);
+      const bulb = new THREE.Mesh(puffG, lampM); bulb.scale.setScalar(0.12); bulb.position.y = 2.7; g.add(bulb);
+      const cap = new THREE.Mesh(capG, redM); cap.position.y = 3.12; g.add(cap); at(g, x, y); };
+    const lodge = (x, y, a) => { const g = new THREE.Group();
+      const b = new THREE.Mesh(box, wallM); b.scale.set(3.2, 1.1, 1.6); b.position.y = 0.55; b.castShadow = true; b.receiveShadow = true; g.add(b);
+      const rf = new THREE.Mesh(roofG, roofM); rf.scale.set(2.4, 0.7, 1.25); rf.rotation.y = Math.PI / 4; rf.position.y = 1.45; rf.castShadow = true; g.add(rf);
+      for (let i = -1; i <= 1; i++) { const w = new THREE.Mesh(box, glassM); w.scale.set(0.45, 0.4, 0.02); w.position.set(i * 0.95, 0.62, 0.81); g.add(w); }
+      g.rotation.y = a; at(g, x, y); };
+    for (const d of h.deco || []) (d.k === 'cypress' ? cypress(d.x, d.y, 1.15) : d.k === 'rock' ? rock(d.x, d.y, 0.55) : d.k === 'light' ? light(d.x, d.y) : d.k === 'lodge' ? lodge(d.x, d.y, d.a) : 0);
+    // a few more cypress and rocks scattered round the edge (never on the carpet or by the tee sign)
+    const rng = makeRng(h.n * 131 + 7), b = h.bounds;
+    for (let i = 0, made = 0; i < 60 && made < 9; i++) {
+      const x = b.x + rng() * b.w, y = b.y + rng() * b.h, q = { x, y };
+      if (inPoly(q, h.area) || [[0.9, 0], [-0.9, 0], [0, 0.9], [0, -0.9]].some(([u, v]) => inPoly({ x: x + u, y: y + v }, h.area))) continue;
+      if (Math.hypot(x - (b.x + 1), y - h.tee.y) < 1.4 || (h.deco || []).some(d => Math.hypot(d.x - x, d.y - y) < 2)) continue;
+      if (rng() < 0.45) cypress(x, y, 0.7 + rng() * 0.4); else rock(x, y, 0.3 + rng() * 0.35);
+      made++;
+    }
+  }
   function buildDeluxeProps(h, box, wallMat, capMat) {
     if (h.castles && h.castles.length) {
       const stone = new THREE.MeshLambertMaterial({ color: 0xb9b2a6 }), dark = new THREE.MeshLambertMaterial({ color: 0x8d867a }), roof = new THREE.MeshLambertMaterial({ color: 0xB3122B });
@@ -4598,7 +4684,8 @@
     }
   }
   function buildMiniProps(h) {
-    const wallMat = new THREE.MeshLambertMaterial({ color: 0xB3122B }), capMat = new THREE.MeshLambertMaterial({ color: 0xF2C14E, emissive: 0x3a2400 });
+    const sea = h.theme === 'sea';   // (Dec 7 2026) Cliffside Links: grey stone walls with sandstone caps instead of red and gold
+    const wallMat = new THREE.MeshLambertMaterial({ color: sea ? 0x7d7a73 : 0xB3122B }), capMat = new THREE.MeshLambertMaterial({ color: sea ? 0xd8ccb0 : 0xF2C14E, emissive: sea ? 0x000000 : 0x3a2400 });
     const box = new THREE.BoxGeometry(1, 1, 1);
     disposables.push(wallMat, capMat, box);
     const WH = 0.24;
@@ -4621,7 +4708,7 @@
         holeGroup.add(m, cap);
       }
     }
-    const postMat = new THREE.MeshPhongMaterial({ color: 0xF2C14E, specular: 0xfff2c0, shininess: 60, emissive: 0x3a2400 });
+    const postMat = sea ? new THREE.MeshLambertMaterial({ color: 0x6f6a62 }) : new THREE.MeshPhongMaterial({ color: 0xF2C14E, specular: 0xfff2c0, shininess: 60, emissive: 0x3a2400 });
     disposables.push(postMat);
     for (const p of h.posts) {
       if (p.hide) continue;   // castle towers: solid, but drawn as towers
@@ -4641,6 +4728,7 @@
     }
     // (Dec 5 2026) castles: stone walls with battlements, a tower each side of the gate and a portcullis that drops shut
     try { buildDeluxeProps(h, box, wallMat, capMat); } catch (e) { console.warn('deluxe props', e); }
+    if (sea) try { buildSeaProps(h, box); } catch (e) { console.warn('sea props', e); }
     // gold star sign beside the tee
     const shape = new THREE.Shape(); starPts(0, 0, 0.55, 0.24).forEach(([x, y], i) => i ? shape.lineTo(x, -y) : shape.moveTo(x, -y)); shape.closePath();
     const sGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
@@ -5285,6 +5373,7 @@
     if (e.key === 'ArrowUp') { setClub(clubIdx - 1); e.preventDefault(); }
     if (e.key === 'ArrowDown') { setClub(clubIdx + 1); e.preventDefault(); }
     if (e.key === 'm' || e.key === 'M') $('viewBtn').click();
+    if (e.key === ',' || e.key === '.') { if (moveTee(e.key === '.' ? 1 : -1)) e.preventDefault(); }   // (Dec 7 2026) slide along the tee
   });
   { let rep = null;
     const stop = () => { clearInterval(rep); clearTimeout(rep); rep = null; };
@@ -5306,6 +5395,35 @@
         if (!nudgeAim(dir)) return; sfx.click();
         rep = setTimeout(() => { rep = setInterval(() => { if (!nudgeAim(dir)) stop(); }, 45); }, 320);   // hold to keep turning
       });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
+    });
+  }
+
+  // (Dec 7 2026) move the ball left or right on the tee before your first shot (real golf and mini golf). It slides square to
+  // where you're aiming, up to 4 yds either side of the tee markers (half a yard on a mini golf mat) and never off the carpet.
+  const onTee = () => !!hole && !hole.range && strokes === 0 && Math.hypot(ball.x - hole.tee.x, ball.y - hole.tee.y) < (hole.mini ? 0.8 : 5);
+  function moveTee(dir) {
+    if (state !== 'ready' || introT > 0 || !onTee() || (MP && MP.started && course.ctp)) return false;
+    const step = hole.mini ? 0.12 : 0.5, lim = hole.mini ? 0.6 : 4;
+    const nx = ball.x - Math.sin(aimAng) * dir * step, ny = ball.y + Math.cos(aimAng) * dir * step;
+    if (Math.hypot(nx - hole.tee.x, ny - hole.tee.y) > lim) return false;
+    if (hole.mini) {
+      const M = 0.14; if (![[M, 0], [-M, 0], [0, M], [0, -M]].every(([a, b]) => inPoly({ x: nx + a, y: ny + b }, hole.area))) return false;
+      if ((hole.posts || []).some(p => Math.hypot(nx - p.x, ny - p.y) < p.r + 0.1) || (hole.water || []).some(w => ((nx - w.x) / w.rx) ** 2 + ((ny - w.y) / w.ry) ** 2 < 1.2)) return false;
+    } else if (terrainAt({ x: nx, y: ny }) !== 'tee') return false;
+    ball.x = nx; ball.y = ny; prev = { x: nx, y: ny };
+    try { placeTeeBag(); } catch (e) {}
+    return true;
+  }
+  { let rep = null; const stop = () => { clearInterval(rep); clearTimeout(rep); rep = null; };
+    ['teeL', 'teeR'].forEach(id => {
+      const b = $(id), dir = id === 'teeR' ? 1 : -1;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); ensureAudio(); stop();
+        if (!moveTee(dir)) return; sfx.click();
+        rep = setTimeout(() => { rep = setInterval(() => { if (!moveTee(dir)) stop(); }, 90); }, 320);   // hold to keep sliding
+      });
+      b.addEventListener('click', e => e.stopPropagation());
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
     });
   }
@@ -6454,7 +6572,7 @@
     if (pinPulled && pinT < 1) pinT = Math.min(1, pinT + dt / 1.1);
     // (Dec 5 2026) the flag stays exactly how you left it: in by default, and it's only pulled when you tap TAKE PIN OUT
     if (state === 'flying') { fly(dt); if (flight) trailPush(ball.x, flight.hgt + 0.1 + ballGround(), ball.y); }
-    else if (state === 'rolling') roll(dt);
+    else if (state === 'rolling') roll(hole && hole.mini ? dt * MINI_PACE : dt);   // (Dec 7 2026) mini golf plays out a bit quicker, like a real carpet
     else if (state === 'sinking') {
       sinkT += dt;
       sinkStep(dt);
@@ -6502,6 +6620,7 @@
   let glide = null, camSnap = false, camPrevState = '', camPrevView = 'normal', camPrevIntro = 0;
   const easeIO = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
   function startGlide(dur, orbit) { if (SAVER) { glide = null; camSnap = true; return; } glide = { t: 0, d: dur, p: camPos.clone(), l: camLook.clone(), orbit: !!orbit }; }
+  const ballRollP = { x: null, y: null }, ballRollAx = new THREE.Vector3(1, 0, 0), MINI_PACE = 1.3;
   function syncScene(time, dt) {
     if (viewMode === 'aerial' && state !== 'ready' && state !== 'swinging' && state !== 'striking') viewMode = 'normal';
     const moving = s => s === 'flying' || s === 'rolling' || s === 'sinking' || s === 'penalty' || s === 'rangeWait' || s === 'holeDone' || s === 'wait' || s === 'settle';
@@ -6536,6 +6655,10 @@
     const r = BALL_R;   // the ball is always its real size (same as when putting), never blown up with distance
     const sy = ballGround();
     ballMesh.scale.setScalar(r); ballMesh.position.set(ball.x, by + r + sy, ball.y);
+    // (Dec 7 2026) the ball actually rolls: it turns as it moves along the ground instead of sliding (you can see it on ball designs)
+    { const mx = ball.x - (ballRollP.x == null ? ball.x : ballRollP.x), mz = ball.y - (ballRollP.y == null ? ball.y : ballRollP.y), md = Math.hypot(mx, mz);
+      if (md > 1e-5 && md < 3 && !flight && h < 0.05) { ballRollAx.set(mz / md, 0, -mx / md); ballMesh.rotateOnWorldAxis(ballRollAx, md / r); }
+      ballRollP.x = ball.x; ballRollP.y = ball.y; }
     ballMesh.visible = !(state === 'penalty' && splash);
     blob.position.set(ball.x, 0.12 + surfY(ball.x, ball.y), ball.y); blob.scale.setScalar(r * (1.1 + h * 0.01));
     blob.material.opacity = 0.32 * clamp(1 - h / 50, 0.15, 1);
@@ -6906,7 +7029,7 @@
   function updateHud() {
     const playing = hole && state !== 'title' && state !== 'finished';
     ['hud', 'bar', 'viewBtn', 'exitBtn', 'pinBox'].forEach(id => $(id).style.display = playing ? '' : 'none');
-    if (!playing) { $('nudge').style.display = 'none'; $('moBox').style.display = 'none'; $('aerBtn').style.display = 'none'; $('spinBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; }
+    if (!playing) { $('teeMove').style.display = 'none'; $('nudge').style.display = 'none'; $('moBox').style.display = 'none'; $('aerBtn').style.display = 'none'; $('spinBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; }
     $('mpBar').style.display = playing && MP && MP.started && state !== 'mpCard' ? '' : 'none';
     if (!playing) { $('side').style.display = 'none'; $('pinMark').style.display = 'none'; hideHosts(); return; }
     if (hostShown && strokes > 0) hideHosts();   // the coach leaves once you've hit your tee shot
@@ -6968,10 +7091,13 @@
     { const mo = course.ctp || course.range || (MP && MP.started) ? 0 : momentumPct(streak);
       $('moBox').style.display = mo ? '' : 'none'; if (mo) setText('moBox', `MOMENTUM +${mo}% · ${streak} HOLES NO BOGEY`); }
     $('nudge').style.display = ready && CLUBS[clubIdx].putter && viewMode === 'normal' && introT <= 0 ? 'flex' : 'none';
+    { const tm = $('teeMove'), show = ready && viewMode === 'normal' && introT <= 0 && onTee() && !(MP && MP.started && course.ctp);
+      tm.style.display = show ? 'flex' : 'none';
+      if (show) tm.style.bottom = $('nudge').style.display === 'flex' ? 'calc(env(safe-area-inset-bottom) + 98px)' : ''; }
     { const pb = $('pinBtn'), show = ready && viewMode === 'normal' && introT <= 0 && !hole.range && !hole.mini && !!pinGroup && distToPin() < 45;
       pb.style.display = show ? 'flex' : 'none';
       // with the aim arrows showing it sits above them; otherwise it drops down to the corner
-      pb.style.bottom = $('nudge').style.display === 'flex' ? '' : 'calc(env(safe-area-inset-bottom) + 16px)';
+      pb.style.bottom = $('nudge').style.display === 'flex' ? '' : $('teeMove').style.display === 'flex' ? 'calc(env(safe-area-inset-bottom) + 66px)' : 'calc(env(safe-area-inset-bottom) + 16px)';
       if (show) { const want = (pinPulled ? 'out' : 'in') + (hole.pinZone | 0); if (pb.dataset.k !== want) { pb.dataset.k = want; const z = PIN_ZONES[hole.pinZone | 0];
         pb.className = pinPulled ? 'out' : ''; pb.innerHTML = `<i style="background:${z.dot}"></i>${pinPulled ? 'PUT PIN BACK' : 'TAKE PIN OUT'}`; } } }
     updateReader(); updatePinMark();
@@ -7047,7 +7173,7 @@
           <div style="font-size:11px;opacity:.75;margin-top:4px">Finish round = end it now. You get paid for the holes you played only if you've played at least 9 (it won't go on the leaderboards).</div></div>`; })()}
       <div class="cdbtns">${open ? `<button class="main" data-tee="1">${c.mini ? 'Start mini golf' : 'Tee off'}</button>` : `<div class="lock" style="flex:1">${ico('lock')} ${unlockTxt(c)}</div>`}
         ${c.mini ? '' : '<button class="ghost" data-chclubs="1">Change clubs</button>'}</div>
-      ${c.mini ? `<div class="miniSw">${MINIS.map(m => `<button class="${m.id === c.id ? 'main' : 'ghost'} sm" data-minisw="${m.id}">${m.id === 'mini2' ? '✨ ' : '⭐ '}${m.name}</button>`).join('')}</div>` : ''}
+      ${c.mini ? `<div class="miniSw">${MINIS.map(m => `<button class="${m.id === c.id ? 'main' : 'ghost'} sm" data-minisw="${m.id}">${m.id === 'mini2' ? '✨ ' : m.id === 'mini3' ? '🌊 ' : '⭐ '}${m.name}</button>`).join('')}</div>` : ''}
       ${c.mini ? '<div style="font-size:12px;color:#f3d7a8;text-align:center">Par ' + c.par + ' · Max 7 strokes a hole · Payouts: 2 under $60 · 1 under (an ace on a par 2) $30 · par $10</div>'
         : `<div style="font-size:12px;color:#f3d7a8;text-align:center">In your bag: ${bag}</div>`}
       <div class="sect">THE HOLES</div><div class="holes">${holes}</div>
@@ -7087,7 +7213,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11341,7 +11467,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07a', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.07c', NEWS_NUM = '5.2';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11386,6 +11512,12 @@
   // (Nov 20 2026) Update 4.4
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   const NEWS = [
+    ['star', '<b>🌊 New mini golf course: Cliffside Links.</b> Nine holes modelled on a famous clifftop course by the Pacific: the ocean all round, a stone bridge over the chasm, cypress trees, sea rocks, a lighthouse and the lodge. Find it on the mini golf page.'],
+    ['flag', '<b>Move your ball on the tee:</b> before your first shot, use the ◀ TEE ▶ buttons to slide the ball left or right along the tee box (real golf and mini golf).'],
+    ['ball', '<b>The ball really rolls now</b> (watch a ball design turn), and mini golf putts roll out quicker, like real carpet.'],
+    ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
+  ];
+  const NEWS_51 = [
     ['flag', '<b>New: the Putting Green</b> (Clubs tab, under Practice): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
     ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
@@ -11532,7 +11664,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['5.1', 'Dec 7, 2026', NEWS.map(n => n[1])],
+    ['5.2', 'Dec 7, 2026', NEWS.map(n => n[1])],
+    ['5.1', 'Dec 7, 2026', NEWS_51.map(n => n[1])],
     ['5.0', 'Dec 5, 2026', NEWS_50.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
