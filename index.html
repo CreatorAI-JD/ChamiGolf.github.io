@@ -5148,7 +5148,7 @@
     if (SAVER) { desiredCam(0); camPos.copy(dPos); camLook.copy(dLook); placeCamera(); }   // battery saver: no fly-in, straight to the golfer
     else { overviewCam(camPos, camLook); placeCamera(); }
     let fl = ''; try { if (!(MP && MP.started) && !course.range && !course.ctp) fl = holeFlagOf(course, course.holes.indexOf(hole)); } catch (e) {}   // (Dec 5 2026)
-    showBanner(hole.name ? `${i + 1}. ${hole.name}` : `Hole ${i + 1}`, `Par ${hole.par} · ${hole.yds} yards${hole.after ? ' · After ' + hole.after : ''}${fl === 'hard' ? ' · 🚩 Hardest hole on the course' : fl === 'easy' ? ' · ⛳ Easiest hole on the course' : ''}`, fl ? 3.2 : 2.4);
+    showBanner(hole.name ? `${i + 1}. ${hole.name}` : `Hole ${i + 1}`, `Par ${hole.par}${holeHcp(course, i) ? ` · HCP ${holeHcp(course, i)}` : ''} · ${hole.yds} yards${hole.after ? ' · After ' + hole.after : ''}${fl === 'hard' ? ' · 🚩 Hardest hole on the course' : fl === 'easy' ? ' · ⛳ Easiest hole on the course' : ''}`, fl ? 3.2 : 2.4);
   }
 
   function relTotal() { let r = 0; scores.forEach((s, i) => { if (s != null) r += s - HOLES[i].par; }); return r; }
@@ -7171,7 +7171,7 @@
   function renderCourse() {
     const c = course, open = isUnlocked(c), best = save.stats.bestBy[c.id], played = save.stats.roundsBy[c.id] || 0;
     const holes = c.holes.map((h, i) => { const fl = holeFlagOf(c, i);
-      return `<div>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds<span class="hn">${h.name || ''}</span>${fl ? `<i class="hflag ${fl}">${fl === 'hard' ? '🚩 HARDEST' : '⛳ EASIEST'}</i>` : ''}<span class="hm" style="background-image:url('${holeThumb(c, i)}');margin:6px 4px 0"></span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`; }).join('');
+      return `<div>HOLE ${i + 1}<b>Par ${h.par}</b>${h.yds} yds${holeHcp(c, i) ? ` · HCP ${holeHcp(c, i)}` : ''}<span class="hn">${h.name || ''}</span>${fl ? `<i class="hflag ${fl}">${fl === 'hard' ? '🚩 HARDEST' : '⛳ EASIEST'}</i>` : ''}<span class="hm" style="background-image:url('${holeThumb(c, i)}');margin:6px 4px 0"></span>${c.mini ? '' : `<button class="aerHole" data-aerial="${i}">AERIAL</button>`}</div>`; }).join('');
     const bag = CLUBS.map(m => m.short).join(' · ');
     $('courseDetail').innerHTML = `<button class="back" data-cback="1">← All courses</button>
       <div class="cdname">${c.name}</div><div class="cddesc">${c.desc}</div>
@@ -7223,7 +7223,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -10022,7 +10022,21 @@
       try { localStorage.setItem('sg-holeflags', JSON.stringify(HOLE_FLAGS)); } catch (e) {} }).catch(() => {}); } catch (e) {}
   }
   const flagsFor = c => { const p = HOLE_FLAGS && HOLE_FLAGS.day === etDay() && HOLE_FLAGS.c && HOLE_FLAGS.c[c.id]; return p && p.hard != null ? p : courseFlags(c); };   // (Dec 7 2026) only today's flags count
-  const holeFlagOf = (c, i) => { const f = c && flagsFor(c); return !f ? '' : f.hard === i ? 'hard' : f.easy === i ? 'easy' : ''; };
+  // (Dec 7 2026) the hardest/easiest flags are for the creator only now; everyone else sees each hole's handicap instead
+  const holeFlagOf = (c, i) => { if (!isCreator()) return ''; const f = c && flagsFor(c); return !f ? '' : f.hard === i ? 'hard' : f.easy === i ? 'easy' : ''; };
+  // (Dec 7 2026) hole handicap (stroke index), like a real scorecard: 1 = the hardest hole. On 18 holes the front nine gets the odd
+  // numbers and the back nine the even ones, as on real cards. Ranked by how each hole is built (length for par, water, sand,
+  // fairway and green size), so it never changes from day to day.
+  function holeHcp(c, i) {
+    if (!c || c.mini || c.range || c.ctp || !c.holes || c.holes.length < 3) return null;
+    if (!c._hcp) {
+      const n = c.holes.length, rank = (idx, start, step) => idx.slice().sort((a, b) => holeRating(c.holes[b]) - holeRating(c.holes[a]) || a - b).forEach((k, j) => { c._hcp[k] = start + j * step; });
+      c._hcp = [];
+      if (n === 18) { rank([...Array(9).keys()], 1, 2); rank([...Array(9).keys()].map(k => k + 9), 2, 2); }
+      else rank([...Array(n).keys()], 1, 1);
+    }
+    return c._hcp[i];
+  }
   const courseFlags = c => { if (!c || c.mini || c.range || c.ctp || c.holes.length < 3) return null; const all = c.holes.map((h, i) => holeEst(c, i)).sort((a, b) => a.est - b.est); return { easy: all[0].i, hard: all[all.length - 1].i }; };
   function flaggedHtml() {
     const all = COURSES.filter(c => isUnlocked(c)).flatMap(c => c.holes.map((h, i) => holeEst(c, i))).sort((a, b) => a.est - b.est);
@@ -11246,6 +11260,7 @@
     admFound.forEach(p => { admGifted[p.uid] = d.gifts.includes(p.uid); });
   }
   let admHoles = null, admHoleMin = 3, admHoleDay = null;
+  const HOLE_DATA_MIN_ROUNDS = 10;   // (Dec 7 2026) hole data only comes from golfers who have finished 10+ rounds
   // (Dec 7 2026) every day's hole averages are kept in an archive (this device, plus the last 7 days in meta/holeFlags) that you
   // can download as a file; the flags themselves start fresh every day
   const holeArch = () => { try { return JSON.parse(localStorage.getItem('sg-holedays') || '{}') || {}; } catch (e) { return {}; } };
@@ -11329,7 +11344,7 @@
           const snap = await fbDb.collection('users').orderBy('updated', 'desc').limit(600).get(), aggD = {};
           let players = 0;
           snap.docs.forEach(d => { if (bannedSet.has(d.id)) return; let sv; try { sv = JSON.parse(d.data().data || '{}'); } catch (e) { return; }
-            const hsd = sv && sv.stats && sv.stats.hsd; if (!hsd) return; players++;
+            const hsd = sv && sv.stats && sv.stats.hsd; if (!hsd || (sv.stats.rounds | 0) < HOLE_DATA_MIN_ROUNDS) return; players++;   // (Dec 7 2026) only golfers with 10+ rounds
             for (const day in hsd) { const agg = aggD[day] || (aggD[day] = {});
               for (const k in hsd[day]) { const r = hsd[day][k]; if (!Array.isArray(r) || !r[0]) continue; const a = agg[k] || (agg[k] = { n: 0, sum: 0, who: 0 }); a.n += r[0]; a.sum += r[1]; a.who++; } } });
           // save every day we can see into the archive (a day is only replaced by a fuller read of it)
@@ -11345,7 +11360,7 @@
         rows.sort((a, b) => b.avg - a.avg);
         const row = (r, hard) => `<div class="fh ${hard ? 'hard' : 'easy'}"><span class="fl">${hard ? '🚩' : '⛳'}</span><span class="ft"><b>${esc(r.c.name)} #${r.hi + 1}</b> <small>${esc(r.h.name || '')} · Par ${r.h.par} · ${r.h.yds} yds</small></span>
           <em>${r.avg > 0 ? '+' : ''}${r.avg.toFixed(2)} avg · ${r.n} plays · ${r.who} golfers</em></div>`;
-        v.innerHTML = `<div class="tnote" style="text-align:left">Every hole's average score vs par across all golfers <b>for one day</b> (it starts fresh every day; from ${admHoles.players} golfers' saves, ${admHoles.read} read).
+        v.innerHTML = `<div class="tnote" style="text-align:left">Every hole's average score vs par across golfers with <b>${HOLE_DATA_MIN_ROUNDS}+ rounds</b> <b>for one day</b> (it starts fresh every day; from ${admHoles.players} golfers' saves, ${admHoles.read} read).
             Day: <select id="admHoleDay">${days.map(d => `<option value="${d}"${d === vDay ? ' selected' : ''}>${d === today ? 'Today' : d}</option>`).join('')}</select>
             Only holes played at least
             <select id="admHoleMin">${[3, 10, 25, 50].map(n => `<option value="${n}"${n === admHoleMin ? ' selected' : ''}>${n}</option>`).join('')}</select> times.
@@ -11507,7 +11522,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07e', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.07f', NEWS_NUM = '5.1';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11556,7 +11571,7 @@
     ['flag', '<b>Move your ball on the tee:</b> before your first shot, use the ◀ TEE ▶ buttons to slide the ball left or right along the tee box (real golf and mini golf).'],
     ['ball', '<b>The ball really rolls now</b> (watch a ball design turn), and mini golf putts roll out quicker, like real carpet.'],
     ['chart', '<b>Power Rankings for everyone:</b> no more 5 rounds, just play 9 holes and you\'re on the list. <b>1,000 now goes to the golfer with the best overall stats</b>, and golfers on the same score show as tied (T3 · Tied with #3).'],
-    ['flag', '<b>Flagged holes start fresh every day</b>, so the hardest and easiest holes are always today\'s.'],
+    ['flag', '<b>Hole handicaps:</b> every hole shows its handicap (HCP 1 = the hardest), on the course page and when you step on the tee, like a real scorecard.'],
     ['club', '<b>New-look golf bag</b> on the tee: a fuller shape, bigger logo, and it stands behind you (on the right side for lefties too) so you can read it.'],
     ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
     ['flag', '<b>New: the Putting Green</b> (Clubs tab, under Practice): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
