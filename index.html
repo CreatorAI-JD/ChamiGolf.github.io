@@ -3591,18 +3591,30 @@
   })();
   const WOOD_GEO = new THREE.SphereGeometry(0.062, 28, 18), HOSEL_GEO = new THREE.CylinderGeometry(0.0065, 0.008, 0.034, 10);
   const PUTTER_GEO = new THREE.BoxGeometry(0.024, 0.024, 0.1, 1, 1, 1), FACE_GEO = new THREE.BoxGeometry(0.003, 0.04, 0.08);
+  // (Dec 7 2026) small details on every club, nothing over the top: a gold alignment mark on the woods' crown, grooves and a
+  // gold cavity badge on the irons and wedges, and a gold face insert plus sight dot on the putter
+  const CLUB_ACC = new THREE.MeshPhongMaterial({ color: 0xF2C14E, specular: 0xfff2c0, shininess: 70 }), CLUB_GROOVE = new THREE.MeshLambertMaterial({ color: 0x2a2a2e });
+  const GROOVE_GEO = new THREE.BoxGeometry(0.0012, 0.0011, 0.044), BADGE_GEO = new THREE.BoxGeometry(0.0016, 0.011, 0.026), ALIGN_GEO = new THREE.BoxGeometry(0.014, 0.0016, 0.0035),
+    INSERT_GEO = new THREE.BoxGeometry(0.0014, 0.014, 0.056), DOT_GEO = new THREE.CylinderGeometry(0.0028, 0.0028, 0.0016, 10);
   function clubHead(kind, m) {
     const g = new THREE.Group();
+    const acc = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = false; g.add(o); return o; };
     const hosel = new THREE.Mesh(HOSEL_GEO, kind === 'wood' ? m.dark : m.metal); hosel.position.set(0, -0.013, 0); g.add(hosel);
     if (kind === 'wood') {
       const h = new THREE.Mesh(WOOD_GEO, m.headW || m.dark); h.scale.set(0.92, 0.56, 1); h.position.set(-0.028, 0.004, 0.05); g.add(h);
       const face = new THREE.Mesh(FACE_GEO, m.metal); face.position.set(0.026, 0.003, 0.05); g.add(face);
+      acc(ALIGN_GEO, CLUB_ACC, -0.004, 0.0385, 0.05);                                   // crown alignment mark
+      for (let k = 0; k < 4; k++) acc(GROOVE_GEO, CLUB_GROOVE, 0.0278, -0.009 + k * 0.006, 0.05).scale.z = 1.25;   // face lines
     } else if (kind === 'putter') {
       const h = new THREE.Mesh(PUTTER_GEO, m.headI || m.metal); h.position.set(0, -0.018, 0.045); g.add(h);
       const line = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.002, 0.004), m.glove); line.position.set(-0.002, -0.0055, 0.045); g.add(line);
+      acc(INSERT_GEO, CLUB_ACC, 0.0125, -0.018, 0.045);                                 // face insert
+      acc(DOT_GEO, CLUB_ACC, 0.008, -0.0055, 0.045);                                    // sight dot at the front of the line
     } else {
       const h = new THREE.Mesh(IRON_GEO, m.headI || m.metal); h.rotation.y = -Math.PI / 2; h.position.set(0, -0.03, -0.012);
       h.rotation.z = kind === 'wedge' ? 0 : 0; g.add(h);
+      for (let k = 0; k < (kind === 'wedge' ? 6 : 5); k++) acc(GROOVE_GEO, CLUB_GROOVE, 0.0102, -0.024 + k * (kind === 'wedge' ? 0.0052 : 0.006), 0.03);   // score lines
+      acc(BADGE_GEO, CLUB_ACC, -0.0102, -0.017, 0.034);                                 // cavity badge on the back
     }
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return g;
@@ -7223,7 +7235,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9619,10 +9631,10 @@
     const cc = col != null ? col : clubLook(c), g = cc || '#FFE08A', d = cc ? 'rgba(0,0,0,.45)' : '#C9962B', s = '#e9e4d6';
     if (!c) return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#fff" stroke="#C9962B" stroke-width="2"/>${[[19, 19], [27, 18], [24, 25], [17, 27], [30, 26], [22, 32], [29, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#d7d2c4"/>`).join('')}</svg>`;
     const shaft = `<path d="M38 4 L26 30" stroke="${s}" stroke-width="2.4" stroke-linecap="round"/>`;
-    if (c.putter) return `<svg viewBox="0 0 48 48">${shaft}<rect x="8" y="29" width="24" height="9" rx="${c.id === 'mallet' || c.id === 'claw' ? 4.5 : 1.5}" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M14 33h12" stroke="${d}" stroke-width="1.5"/></svg>`;
-    if (c.slot <= 1) { const r = c.slot === 0 ? 12 : 9; return `<svg viewBox="0 0 48 48">${shaft}<ellipse cx="${26 - r * 0.6}" cy="${36 - r * 0.25}" rx="${r + 3}" ry="${r * 0.72}" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M${14 - r * 0.4} ${37} q${r} 4 ${r * 2} -1" stroke="${d}" stroke-width="1.4" fill="none"/></svg>`; }
+    if (c.putter) return `<svg viewBox="0 0 48 48">${shaft}<rect x="8" y="29" width="24" height="9" rx="${c.id === 'mallet' || c.id === 'claw' ? 4.5 : 1.5}" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M14 33h12" stroke="${d}" stroke-width="1.5"/><circle cx="20" cy="33" r="1.4" fill="#F2C14E"/></svg>`;
+    if (c.slot <= 1) { const r = c.slot === 0 ? 12 : 9; return `<svg viewBox="0 0 48 48">${shaft}<ellipse cx="${26 - r * 0.6}" cy="${36 - r * 0.25}" rx="${r + 3}" ry="${r * 0.72}" fill="${g}" stroke="${d}" stroke-width="1.5"/><path d="M${14 - r * 0.4} ${37} q${r} 4 ${r * 2} -1" stroke="${d}" stroke-width="1.4" fill="none"/><path d="M${24 - r * 0.6} ${30 - r * 0.25}l2 2.2" stroke="#F2C14E" stroke-width="1.6" stroke-linecap="round"/></svg>`; }
     const loft = 6 + c.slot * 3;
-    return `<svg viewBox="0 0 48 48">${shaft}<path d="M27 29 L10 ${30 - loft * 0.25} L8 ${38} L28 38 Z" fill="${g}" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/>${[0, 1, 2].map(k => `<path d="M${12 + k * 1} ${33 + k * 1.6}h13" stroke="${d}" stroke-width=".9"/>`).join('')}</svg>`;
+    return `<svg viewBox="0 0 48 48">${shaft}<path d="M27 29 L10 ${30 - loft * 0.25} L8 ${38} L28 38 Z" fill="${g}" stroke="${d}" stroke-width="1.5" stroke-linejoin="round"/>${[0, 1, 2].map(k => `<path d="M${12 + k * 1} ${33 + k * 1.6}h13" stroke="${d}" stroke-width=".9"/>`).join('')}<rect x="20" y="31" width="5" height="3" rx="1" fill="#F2C14E" opacity=".9"/></svg>`;
   }
   const ownsClubCol = hex => TEST || !hex || !!save.ownedLook['club:' + hex.toLowerCase()];
   const anyTrackUp = c => tracksOf(c).some(([k]) => canUpTrack(c, k) && save.coins >= upCost(c, k, upOf(c)[k]));
@@ -9712,6 +9724,7 @@
     if (b.dataset.sel != null) { clubSel = +b.dataset.sel; clubColBuy = null; sfx.click(); renderClubs(); return; }
     if (b.dataset.stats) { statsOpen = !statsOpen; sfx.click(); renderClubs(); return; }
     if (b.dataset.range) { ensureAudio(); sfx.click(); startRange(); return; }
+    if (b.dataset.putt) { ensureAudio(); sfx.click(); startPutt(); return; }
     if (b.dataset.back) { const c = courseById(clubsReturn); clubsReturn = null; openCourse(c); return; }
     if (b.dataset.ccol != null) {
       const eq = CLUBS[clubSel], hex = b.dataset.ccol, cc = CLUB_COLORS.find(x => x[1] === hex);
@@ -10534,7 +10547,11 @@
     return `<div class="rangeMini"><div class="rmImg" style="background-image:url('${holeThumb(RANGE, 0)}')"></div><div class="rmB">
       <div class="rmT">DRIVING RANGE</div>
       <div class="rmS">${RANGE_BALLS} balls · 8 targets, 50 to 270 yds · up to <b>${money(top)}</b> a bucket<br><b>${money(d.earned)}</b> / ${money(RANGE_DAY_CAP)} today</div>
-      <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;
+      <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>
+      <div class="rangeMini" style="margin-top:10px"><div class="rmImg" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div><div class="rmB">
+      <div class="rmT">PUTTING GREEN</div>
+      <div class="rmS">${PUTT_BALLS} balls · 9 cups, 6 to 60 ft · free<br><b>${money(d.puttEarned | 0)}</b> / ${money(PUTT_DAY_CAP)} today</div>
+      <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;   // (Dec 7 2026) right under the range, at the top of the Clubs tab
   }
   $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-putt]')) { ensureAudio(); sfx.click(); startPutt(); return; } if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
   $('ctpHome').addEventListener('click', () => { ensureAudio(); sfx.click(); showHome(); setTab('ctp'); });
@@ -11522,7 +11539,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07f', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.07g', NEWS_NUM = '5.1';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11572,9 +11589,10 @@
     ['ball', '<b>The ball really rolls now</b> (watch a ball design turn), and mini golf putts roll out quicker, like real carpet.'],
     ['chart', '<b>Power Rankings for everyone:</b> no more 5 rounds, just play 9 holes and you\'re on the list. <b>1,000 now goes to the golfer with the best overall stats</b>, and golfers on the same score show as tied (T3 · Tied with #3).'],
     ['flag', '<b>Hole handicaps:</b> every hole shows its handicap (HCP 1 = the hardest), on the course page and when you step on the tee, like a real scorecard.'],
+    ['club', '<b>Club details:</b> every club got a little touch: alignment marks on the woods, grooves and a gold badge on the irons and wedges, and a gold insert on the putter.'],
     ['club', '<b>New-look golf bag</b> on the tee: a fuller shape, bigger logo, and it stands behind you (on the right side for lefties too) so you can read it.'],
     ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
-    ['flag', '<b>New: the Putting Green</b> (Clubs tab, under Practice): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
+    ['flag', '<b>New: the Putting Green</b> (top of the Clubs tab, under the Driving Range): 30 balls and nine cups from 6 to 60 feet, each with its own break. Hole putts and lag it close to earn a little cash.'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
     ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
   ];
