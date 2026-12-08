@@ -2446,7 +2446,7 @@
   };
   const bethHoles = (mk, list) => list.map(n => mk(n, ...BETH[n]));
   // ---- New courses (Oct 27 2026): Founders Park, Hearst Executive, Darby Beach and Flyers Presidential (original holes) ----
-  const FPD = { k: 1.0, fw: 1.1, gm: 1.1 }, HXD = { k: 1.35, fw: 1.0, gm: 0.95 }   /* (Nov 20 2026) Hearst Executive plays about 20% longer; (Nov 22 2026) about 10% longer again, scores were still too low */, DBD = { k: 1.04, fw: 0.98, gm: 0.98 }, FXD = { k: 1.07, fw: 0.88, gm: 0.88 };
+  const FPD = { k: 1.06, fw: 0.95, gm: 1.0 } /* (Dec 7 2026) Founders Park was scoring too low: 6% longer, narrower fairways, smaller greens */, HXD = { k: 1.35, fw: 1.0, gm: 0.95 }   /* (Nov 20 2026) Hearst Executive plays about 20% longer; (Nov 22 2026) about 10% longer again, scores were still too low */, DBD = { k: 1.04, fw: 0.98, gm: 0.98 }, FXD = { k: 1.07, fw: 0.88, gm: 0.88 };
   const FNP = (n, nm, par, y, o) => own(R(FPD, 'Founders Park', n, nm, par, y, Object.assign({ ts: 30, t: [50, 50] }, o)));
   const HXC = (n, nm, par, y, o) => own(R(HXD, 'Hearst Executive', n, nm, par, y, Object.assign({ ts: 24, t: [40, 40] }, par === 3 ? { fw: [['g-32', 'g-13', 24]] } : {}, o)));
   const DBC = (n, nm, par, y, o) => own(R(DBD, 'Darby Beach', n, nm, par, y, Object.assign({ ts: 44, t: [52, 52], tr: 6 }, o)));
@@ -2484,10 +2484,10 @@
         FNP(2, 'Charter Oak', 3, 165, { fw: [['g-40', 'g-13', 28]], cl: [['g-22', 14, 1, 12]], bk: [['g+4', -15, 5, 7]] }),
         FNP(3, 'Constitution', 5, 580, { p: [[0, 0], [0, 290], [70, 580]], fw: [[0.07, 0.55, 34], [0.66, 0.94, 28]], g: [11, 14], wt: [['g-26', -6, 12, 18]],
           bk: [['v1', -26, 10, 7], ['v1+90', 20, 6, 24], ['g-14', 15, 7, 8], ['g+8', -10, 5, 6]], wd: [['v1-40', 62, 24, 6]] }),
-        FNP(4, 'Old Mill Pond', 4, 360, { wt: [['g-26', 0, 12, 30]], bk: [['g+8', 14, 5, 6]] }),
-        FNP(5, 'The Signers', 4, 410, { p: [[0, 0], [0, 250], [-60, 410]], bk: [['v1+5', 26, 10, 7], ['g-10', -15, 6, 8]], wd: [['v1-40', -60, 22, 5]] }),
+        FNP(4, 'Old Mill Pond', 4, 390, { fw: [[0.07, 0.86, 30]], wt: [['g-28', 0, 12, 32]], bk: [['g+8', 14, 5, 6], ['g-6', -14, 5, 6], [0.5, 20, 9, 6]] }),   // (Dec 7 2026) longer, tighter
+        FNP(5, 'The Signers', 4, 435, { p: [[0, 0], [0, 260], [-60, 435]], fw: [[0.07, 0.93, 30]], bk: [['v1+5', 24, 10, 7], ['v1', -22, 8, 6], ['g-10', -15, 6, 8], ['g-6', 14, 5, 6]], wd: [['v1-40', -60, 22, 5]] }),   // (Dec 7 2026)
         FNP(6, 'Town Green', 3, 140, { fw: [['g-34', 'g-13', 26]], g: [15, 17], bk: [['g-12', -9, 5, 4], ['g-12', 9, 5, 4], ['g+12', 0, 5, 7]] }),
-        FNP(7, 'Cobblestone Creek', 4, 395, { wt: [[0.62, 0, 5, 40]], bk: [[0.42, -24, 10, 6], ['g-10', 15, 6, 8]] }),
+        FNP(7, 'Cobblestone Creek', 4, 425, { fw: [[0.07, 0.58, 30], [0.68, 0.93, 28]], wt: [[0.63, 0, 5, 44]], bk: [[0.42, -22, 10, 6], [0.48, 22, 8, 6], ['g-10', 15, 6, 8], ['g-6', -14, 5, 6]] }),   // (Dec 7 2026)
         FNP(8, 'Lamplighter', 3, 185, { fw: [['g-44', 'g-13', 28]], wt: [[0.5, -28, 44, 12]], bk: [['g-2', 16, 5, 8]] }),
         FNP(9, 'Founders Way', 5, 565, { p: [[0, 0], [0, 260], [50, 400], [40, 565]], fw: [[0.07, 0.48, 34], [0.64, 0.95, 28]], g: [11, 14], wt: [['g-48', 0, 5, 40]],
           bk: [['v2+20', 0, 6, 28], ['g-12', -15, 6, 8], ['g-8', 15, 5, 7]], wd: [['v1-20', -60, 22, 5]] }),
@@ -4514,7 +4514,7 @@
   const HILL = { mini: 0.15, range: 0.35, founders: 1.0, ott: 0.5, hearst: 0.5, darby: 0.8, flyers: 1.1, pines: 1.2, coast: 0.6, meribah: 1.7, hollow: 0.55, valley: 1.2 };   // how hilly each course is
   const LINKS = { hollow: 1, darby: 1 };
   // How much the greens break (slope, yards of rise per yard). Stryke Links is the flattest, Deans Valley the wildest.
-  const BREAK = { founders: 0.018, ott: 0.02, hearst: 0.022, darby: 0.024, flyers: 0.034, clblack: 0.05, clyellow: 0.022, pines: 0.01, coast: 0.02, meribah: 0.03, hollow: 0.026, valley: 0.045, ctp: 0.03 };
+  const BREAK = { founders: 0.026, ott: 0.02, hearst: 0.022, darby: 0.024, flyers: 0.034, clblack: 0.05, clyellow: 0.022, pines: 0.01, coast: 0.02, meribah: 0.03, hollow: 0.026, valley: 0.045, ctp: 0.03 };
   const SLOPE_G = 7.6;   // a rolling ball feels 5/7 of gravity (yd/s²) along the slope                                                         // lots of small humps and hollows
   const sm01 = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const LIP_Q = 1.28;
@@ -5558,7 +5558,7 @@
   // ---- Realistic putting ("Pace & Line") ----
   // Every course has its own green speed (Stimpmeter: how many feet a ball rolls off the stimp ramp). Faster greens
   // = the same stroke rolls further. Speeds drift a little day to day, like real greens after mowing and rain.
-  const STIMP = { par3: 9, pines: 9.5, founders: 9.5, ott: 9.5, coast: 10.5, hearst: 10, farbor: 10, darby: 10.5, flyers: 12, clyellow: 10.5, meribah: 12.5, hollow: 9.5, valley: 12, clblack: 13, ctp: 11 };
+  const STIMP = { par3: 9, pines: 9.5, founders: 10.5, ott: 9.5, coast: 10.5, hearst: 10, farbor: 10, darby: 10.5, flyers: 12, clyellow: 10.5, meribah: 12.5, hollow: 9.5, valley: 12, clblack: 13, ctp: 11 };
   const STIMP_REF = 10;   // your stroke is calibrated on a flat, Stimp-10 green
   function stimpOf(c) {
     const base = STIMP[c.id] || 10, day = etDay(), seed = [...(c.id + day)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7);
@@ -7251,7 +7251,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.07i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11572,7 +11572,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07h', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.07i', NEWS_NUM = '5.1';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11627,7 +11627,7 @@
     ['star', '<b>Gold Star Deluxe:</b> Plinko Palace is steeper and its beach is now water, and the par 5 finale got a second castle and a volcano green, so no more easy albatrosses.'],
     ['flag', '<b>New: the Putting Green</b> (top of the Clubs tab, under the Driving Range): 30 balls and nine cups from 6 to 60 feet. It\'s flat, or pick a slope and which way it runs before you start. Hole putts and lag it close to earn a little cash.'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs now, loops keep the line you rolled in on (they don\'t straighten your putt any more), and the par 5 finale is a real par 5.'],
-    ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter, the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
+    ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter (Founders Park most of all, with quicker, trickier greens), the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
   ];
   const NEWS_50 = [
     ['star', '<b>🎄 The Christmas event starts Monday Dec 7</b> and runs to Christmas Day: <b>1.5× XP</b> on every hole and round (<b>3× on Christmas Day</b>), and <b>candy canes 🍬</b> on every hole (bogey 1 · par 2 · birdie 4 · eagle 8 · ace 15).'],
