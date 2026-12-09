@@ -6156,20 +6156,20 @@
     [20, 'club', 'Spin Wedge', 'Free club', lvClubU('spinw'), 1],
     [23, 'club', 'Red clubs', 'Club colour · Clubs tab', lvClub('#B3122B')],
     [25, 'shirt', 'Tour Elite outfit', 'Purple pinstripe, satin lapels', lvOutfit('lv25'), 1],
-    [28, 'up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    [28, 'up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     [31, 'ball', 'Triple track ball', 'Ball line · Golfer › Ball', lvLine('triple')],
     [34, 'cash', '$1,500', 'Cash', lvCash(1500)],
     [37, 'club', 'Copper clubs', 'Club colour · Clubs tab', lvClub('#b8733a')],
     [40, 'bag', 'Stryke Tour Staff bag', 'Tour bag (lies down on the tee)', lvBag(), 1],
     [43, 'club', 'Tour 8 Iron', 'Free club', lvClubU('tour8'), 1],
-    [46, 'up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    [46, 'up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     [50, 'shirt', 'Stryke Platinum outfit', 'Silver herringbone suit', lvOutfit('lv50'), 1],
     [54, 'ball', 'Gold stripe ball', 'Ball line · Golfer › Ball', lvLine('gold')],
     [58, 'cash', '$3,000', 'Cash', lvCash(3000)],
     [62, 'club', 'Tour 6 Iron', 'Free club', lvClubU('tour6'), 1],
     [66, 'club', 'White clubs', 'Club colour · Clubs tab', lvClub('#f2f2ee')],
     [70, 'bag', 'Platinum Tour bag', 'Tour bag (lies down on the tee)', lvBag(), 1],
-    [74, 'up', '3 free upgrades', 'Power, Accuracy or Control', lvToken(3)],
+    [74, 'up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
     [78, 'club', 'Tour 3 Wood', 'Free club', lvClubU('tour3w'), 1],
     [82, 'club', 'Gold clubs', 'Club colour · Clubs tab', lvClub('#e5b740')],
     [86, 'cash', '$8,000', 'Cash', lvCash(8000)],
@@ -6285,23 +6285,23 @@
     ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['shirt', 'Christmas Sweater', 'Outfit · Golfer › Outfit', lvOutfit('xmas26'), 1],
     ['cash', '$900', 'Cash', lvCash(900)],
-    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['bag', 'Candy Cane bag', 'Golf bag · Golfer › Golf Bag', () => { save.unlocks.xmasBag = true; }, 1],
-    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
     ['gift', '$2,500', 'Cash', lvCash(2500), 1],
     // (Dec 8 2026) the pass goes to 25 tiers (tiers 1-12 are unchanged, so anything already claimed stays claimed)
     ['cash', '$1,000', 'Cash', lvCash(1000)],
-    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$1,200', 'Cash', lvCash(1200)],
-    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
     ['ball', 'Snowflake ball', 'Ball design · Golfer › Ball', lvLine('snowflake'), 1],
-    ['up', '3 free upgrades', 'Power, Accuracy or Control', lvToken(3)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$2,000', 'Cash', lvCash(2000)],
-    ['up', '3 free upgrades', 'Power, Accuracy or Control', lvToken(3)],
+    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$2,500', 'Cash', lvCash(2500)],
-    ['up', '4 free upgrades', 'Power, Accuracy or Control', lvToken(4)],
+    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
     ['cash', '$3,000', 'Cash', lvCash(3000)],
     ['gift', '$5,000 + badge', 'Cash and the Candy Cane Collector badge', lvCash(5000), 1],
   ].map(([ic, name, what, give, big], i) => ({ t: i + 1, need: (i + 1) * CANE_PER_TIER, ic, name, what, give, big: !!big }));
@@ -7403,7 +7403,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08r';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08s';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11889,7 +11889,7 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
-    ['gift', '<b>🎄 The Christmas Pass now has 25 tiers</b> (was 12): more cash, more free upgrades, a new <b>Snowflake ball</b> at tier 18 and <b>$5,000 + the Candy Cane Collector badge</b> at tier 25. Tiers you already claimed stay claimed.'],
+    ['gift', '<b>🎄 The Christmas Pass now has 25 tiers</b> (was 12): more cash, a new <b>Snowflake ball</b> at tier 18 and <b>$5,000 + the Candy Cane Collector badge</b> at tier 25. Tiers you already claimed stay claimed.'],
     ['shield', '<b>Ranked and Casual: no more waiting between holes.</b> Play your 6 holes at your own pace and the scores are compared at the end. Finding a match looks better too.'],
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
     ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
