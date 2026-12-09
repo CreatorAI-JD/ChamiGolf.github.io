@@ -6244,11 +6244,7 @@
     snowTabs();
     document.querySelectorAll(SNOW_SEL).forEach(el => { const chip = el.classList.contains('cchip'), i = chip ? [...el.parentNode.children].indexOf(el) : el.id ? el.id.length * 17 : 3;
       snowCap(el, chip ? { chance: 0.38, seed: 100 + i } : { seed: i }); });
-    const st = document.querySelector('.gstage');
-    if (st && !st.querySelector('.gsnow')) { const g = document.createElement('div'); g.className = 'gsnow';
-      for (let k = 0; k < 26; k++) { const b = document.createElement('b'), R = Math.random; b.style.left = (R() * 100).toFixed(1) + '%'; const sz = 2 + R() * 4; b.style.width = b.style.height = sz.toFixed(1) + 'px';
-        b.style.animationDuration = (5 + R() * 6).toFixed(1) + 's'; b.style.animationDelay = (-R() * 10).toFixed(1) + 's'; b.style.setProperty('--dx', ((R() - 0.5) * 50).toFixed(0) + 'px'); g.appendChild(b); }
-      st.appendChild(g); }
+    // (Dec 8 2026) no falling snow in the golfer preview: snow only falls from the money
   }
   let snowQ = 0;
   new MutationObserver(() => { if (snowQ || ($('home') && $('home').classList.contains('hidden'))) return; snowQ = requestAnimationFrame(() => { snowQ = 0; try { snowAll(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true });
@@ -7399,7 +7395,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11862,7 +11858,7 @@
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
     ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
     ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
-    ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling in the golfer preview, and the pine trees by the course are decorated as Christmas trees.'],
+    ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling off your money, and the pine trees by the course are decorated as Christmas trees.'],
   ];
   const NEWS_51 = [
     ['star', '<b>🌊 New mini golf course: Cliffside Links.</b> Nine holes modelled on a famous clifftop course by the Pacific: the ocean all round, a stone bridge over the chasm, cypress trees, sea rocks, a lighthouse and the lodge. Find it on the mini golf page.'],
