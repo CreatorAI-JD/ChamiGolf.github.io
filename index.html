@@ -348,7 +348,7 @@
   .wrap{max-width:560px;margin:0 auto}
   .sect{font:700 13px Inter,sans-serif;letter-spacing:.18em;color:var(--gold);margin:14px 2px 10px}
   /* (Nov 23 2026) tucked into the bottom-right corner, sitting right on top of the Stats tab (--tabsH = the tab bar's height, set from JS) */
-  .miniBtn{position:absolute;right:8px;bottom:calc(var(--tabsH, calc(env(safe-area-inset-bottom) + 63px)) + 6px);z-index:2;display:flex;align-items:center;gap:8px;
+  .miniBtn{position:absolute;right:8px;bottom:calc(var(--tabsH, calc(env(safe-area-inset-bottom) + 63px)) + 22px);   /* (Dec 8 2026) up a bit, clear of the snow on the tab bar */z-index:2;display:flex;align-items:center;gap:8px;
            padding:12px 20px 12px 14px;border-radius:999px;border:2px solid var(--gold-l);cursor:pointer;
            background:linear-gradient(180deg,#d6262f,#7A0C1D);color:#fff;font:700 18px Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;
            box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 4px rgba(242,193,78,.18)}
@@ -373,6 +373,8 @@
   .snowcap::before{width:42%;height:9px;left:var(--a,14%);top:-4px}
   .snowcap::after{width:30%;height:7px;right:var(--b,16%);top:-3px}
   .snowcap i{position:absolute;bottom:-4px;width:3.5px;height:6px;background:#fbfdff;border-radius:0 0 3px 3px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
+  .snowline{position:absolute;left:0;right:0;height:22px;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+  .snowline svg{display:block;width:100%;height:100%}
   .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
   @keyframes snowfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,8px),var(--dy,70px));opacity:0}}
   .gsnow{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -6208,7 +6210,7 @@
   // (Dec 8 2026, take 2) the snow sits right ON the yellow border lines (its flat base rests on the line, a few drips hang over):
   // along the tab bar's gold line above Play, Golfer and Clubs, on the Mini Golf button, the money, the Christmas event card and
   // only a few of the club boxes in the top row of the Clubs tab. No snow on the level chip.
-  const SNOW_SEL = '#miniBtn, #homeCoins, .xmasCard, #clubList .crack .cchip';
+  const SNOW_SEL = '#miniBtn, #homeCoins, #clubList .crack .cchip';   // (Dec 8 2026) no drift on the Christmas card (flakes still fall from it)
   const SNOW_SEED = (Date.now() / 864e5 | 0) % 1000;   // the drifts change from day to day
   function snowCap(el, opt) {
     opt = opt || {};
@@ -6226,17 +6228,18 @@
     for (let k = 0, n = R() < 0.7 ? 1 + (R() * 2 | 0) : 0; k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (3 + R() * 4).toFixed(0) + 'px'; d.style.bottom = -(bt + 2 + R() * 3).toFixed(1) + 'px'; cap.appendChild(d); }
     el.appendChild(cap);
   }
-  function snowTabs() {   // drifts on the tab bar's gold line, above Play, Golfer and Clubs
+  function snowTabs() {   // (Dec 8 2026) one lumpy drift running the whole length of the tab bar's gold line, with a few drips
     const nav = document.querySelector('nav.tabs'); if (!nav || nav.dataset.snow) return;
-    const btns = ['play', 'golfer', 'clubs'].map(t => nav.querySelector(`button[data-tab="${t}"]`)).filter(Boolean); if (!btns.length || !nav.clientWidth) return;
     nav.dataset.snow = 1; if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
-    const bt = parseFloat(getComputedStyle(nav).borderTopWidth) || 0, W = nav.clientWidth;
-    btns.forEach(b => { const R = Math.random, w = b.offsetWidth * (0.45 + R() * 0.35), x = b.offsetLeft + (b.offsetWidth - w) * (0.2 + R() * 0.6), h = 5 + R() * 4, cap = document.createElement('i');
-      cap.className = 'snowcap'; cap.setAttribute('aria-hidden', 'true');
-      Object.assign(cap.style, { left: (x / W * 100).toFixed(2) + '%', width: (w / W * 100).toFixed(2) + '%', height: h.toFixed(1) + 'px', top: (-(bt + h) + 1.5).toFixed(1) + 'px' });
-      cap.style.setProperty('--a', (8 + R() * 22).toFixed(0) + '%'); cap.style.setProperty('--b', (8 + R() * 26).toFixed(0) + '%');
-      for (let k = 0, n = 1 + (R() * 2 | 0); k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (3 + R() * 4).toFixed(0) + 'px'; d.style.bottom = -(bt + 2 + R() * 3).toFixed(1) + 'px'; cap.appendChild(d); }
-      nav.appendChild(cap); });
+    const bt = parseFloat(getComputedStyle(nav).borderTopWidth) || 0, R = makeRng(SNOW_SEED * 7 + 3), H = 12;
+    let d = `M0 ${H} L0 ${(H - 4 - R() * 3).toFixed(1)}`;
+    for (let x = 0; x < 1000;) { const step = 18 + R() * 34, nx = Math.min(1000, x + step), top = H - 3 - R() * 7.5;
+      d += ` Q${((x + nx) / 2).toFixed(0)} ${(top - 2.5).toFixed(1)} ${nx.toFixed(0)} ${(H - 3.5 - R() * 4).toFixed(1)}`; x = nx; }
+    d += ` L1000 ${H} Z`;
+    let drips = ''; for (let k = 0; k < 9; k++) { const x = 40 + R() * 920, l = 3 + R() * 5; drips += `<rect x="${x.toFixed(0)}" y="${H - 1}" width="5" height="${l.toFixed(1)}" rx="2.5"/>`; }
+    const w = document.createElement('div'); w.className = 'snowline'; w.setAttribute('aria-hidden', 'true'); w.style.top = (-(bt + H) + 2).toFixed(1) + 'px';
+    w.innerHTML = `<svg viewBox="0 0 1000 ${H + 10}" preserveAspectRatio="none"><g fill="#fbfdff"><path d="${d}"/>${drips}</g></svg>`;
+    nav.appendChild(w);
   }
   function snowAll() {
     let on = false; try { on = isXmas(); } catch (e) {}
@@ -7395,7 +7398,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
