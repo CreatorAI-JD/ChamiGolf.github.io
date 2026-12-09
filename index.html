@@ -6282,26 +6282,26 @@
     ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['ball', 'Candy Cane ball', 'Ball line · Golfer › Ball', lvLine('candy'), 1],
     ['cash', '$600', 'Cash', lvCash(600)],
-    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['cash', '$700', 'Cash', lvCash(700)],
     ['shirt', 'Christmas Sweater', 'Outfit · Golfer › Outfit', lvOutfit('xmas26'), 1],
     ['cash', '$900', 'Cash', lvCash(900)],
-    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['cash', '$1,000', 'Cash', lvCash(1000)],
     ['bag', 'Candy Cane bag', 'Golf bag · Golfer › Golf Bag', () => { save.unlocks.xmasBag = true; }, 1],
     ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
     ['gift', '$2,500', 'Cash', lvCash(2500), 1],
     // (Dec 8 2026) the pass goes to 25 tiers (tiers 1-12 are unchanged, so anything already claimed stays claimed)
     ['cash', '$1,000', 'Cash', lvCash(1000)],
-    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['cash', '$1,100', 'Cash', lvCash(1100)],
     ['cash', '$1,200', 'Cash', lvCash(1200)],
-    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['cash', '$1,300', 'Cash', lvCash(1300)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
     ['ball', 'Snowflake ball', 'Ball design · Golfer › Ball', lvLine('snowflake'), 1],
     ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
     ['cash', '$2,000', 'Cash', lvCash(2000)],
-    ['up', '1 free upgrade', 'Power, Accuracy or Control', lvToken(1)],
+    ['cash', '$2,200', 'Cash', lvCash(2200)],
     ['cash', '$2,500', 'Cash', lvCash(2500)],
-    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['cash', '$2,750', 'Cash', lvCash(2750)],
     ['cash', '$3,000', 'Cash', lvCash(3000)],
     ['gift', '$5,000 + badge', 'Cash and the Candy Cane Collector badge', lvCash(5000), 1],
   ].map(([ic, name, what, give, big], i) => ({ t: i + 1, need: (i + 1) * CANE_PER_TIER, ic, name, what, give, big: !!big }));
@@ -7403,7 +7403,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08s';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08t';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
