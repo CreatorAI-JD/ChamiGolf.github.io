@@ -2279,9 +2279,9 @@
   // (a maxed Thunder Driver carries about 267 instead of 281), so short par 4s still need a second shot.
   // (Dec 5 2026, later) AMATEUR TO TOUR PRO: every club starts at average-amateur distance (90% of its listed carry: the free
   // driver carries ~216) and Power upgrades take it up to its own fully-upgraded carry. The longest model in each slot,
-  // fully upgraded, hits tour-pro numbers (a Scottie Scheffler-style bag: driver ~295 carry, 3 wood ~265, 4 iron ~220,
+  // fully upgraded, hits tour-pro numbers (a Scottie Scheffler-style bag: driver ~280 carry (Dec 8 2026: was 295), 3 wood ~262, 4 iron ~220,
   // 6 iron ~192, 8 iron ~165, PW ~145, SW ~118). Other models top out below that, by how long they are.
-  const TOUR_MAX = [295, 265, 220, 192, 165, 145, 118];
+  const TOUR_MAX = [280, 262, 220, 192, 165, 145, 118];   // (Dec 8 2026) the top driver fully upgraded carries ~280 and goes about 310 with the roll (was 295 carry, ~350 with roll)
   const slotTop = {}; MODELS.forEach(m => { if (!m.putter) slotTop[m.slot] = Math.max(slotTop[m.slot] || 0, m.carry); });
   const maxCarryOf = c => c.putter ? c.carry : Math.max(c.carry * 0.95, TOUR_MAX[c.slot] * Math.pow(c.carry / slotTop[c.slot], 1.5));
   const distMultU = (c, u) => c.putter ? 1 : (c.carry * 0.9 + (maxCarryOf(c) - c.carry * 0.9) * Math.min(1, Math.max(0, (u.p || 0) / MAX_LV))) / c.carry;
@@ -2436,12 +2436,13 @@
   // (Nov 23 2026) Ott Fields: a 9-hole course where every hole is straight and narrow side to side (tight out of bounds, trees close in),
   // so a whole hole fits on screen. Fairways are a touch wider to make up for the out of bounds being closer.
   // (Dec 5 2026) Ott Fields plays harder: about 6% longer, fairways 15% narrower, greens 14% smaller, and out of bounds/trees pulled in closer
-  const OTT = { k: 1.06, fw: 0.88, gm: 0.86 };
+  const OTT = { k: 1.1, fw: 0.82, gm: 0.82 };   // (Dec 8 2026) still too easy: 4% longer again, narrower, smaller greens
   const OF = (n, nm, par, y, o) => own(R(OTT, 'Ott Fields', n, nm, par, y, Object.assign({ m: [38, 38], mb: 20, t: [31, 31], ts: 22, tr: 7, fw: par === 3 ? [] : [[0.08, 0.93, 34]] }, o)));
   const FL = (n, nm, par, y, o) => own(R(LAKE, 'Faerber Lake', n, nm, par, y, Object.assign({ ts: 30, t: [50, 50] }, o)));
   const CL_PAL = { outer: '#2f6f30', rough: '#3f8b3c', fairEdge: '#4f9d48', fair: '#66c05c', fringe: '#5cb854', green: '#88da7f', sand: '#f7ebc8', sandRim: '#7d6638',
              tee: '#74cd6a', far: 0x2f6f30, sky: ['#3f8fd6', '#b9dcf3', '#eef6fb'], fog: 0xd3e8f4, sun: 0xfff0d0, leaves: [0x2d6e2f, 0x245f29, 0x387a34], style: 'round' };
-  const TPC = (n, nm, par, y, o) => R(MED, 'TPC Sawgrass', n, nm, par, y, Object.assign({ ts: 28 }, o));
+  const TPD = { k: 1.06, fw: 0.9, gm: 0.94 };   // (Dec 8 2026) TPC Saragosa was playing too easy: 6% longer, narrower fairways, smaller greens
+  const TPC = (n, nm, par, y, o) => R(TPD, 'TPC Sawgrass', n, nm, par, y, Object.assign({ ts: 28 }, o));
   const AU = (n, nm, par, y, o) => R(MEDH, 'Augusta National', n, nm, par, y, Object.assign({ ts: 26, t: [44, 44] }, o));
   const SA = (n, nm, par, y, o) => R(HARD, 'St Andrews Old Course', n, nm, par, y, Object.assign({ t: [44, 44], ts: 40, tr: 3.5 }, o));
   const PB = (n, nm, par, y, o) => R(BRUTAL, 'Pebble Beach', n, nm, par, y, Object.assign({ ts: 24, t: [38, 38] }, o));
@@ -2519,24 +2520,24 @@
       pal: { outer: '#6b7a34', rough: '#7c9440', fairEdge: '#86a84a', fair: '#9ccc5a', fringe: '#90bd52', green: '#a8e07a', sand: '#f1e2b8', sandRim: '#7d6a3a',
              tee: '#94c95a', far: 0x7a7a3a, sky: ['#4f8fd0', '#bcd8ef', '#f7ecd2'], fog: 0xe6dcc0, sun: 0xffe3a6, leaves: [0x4f7a2a, 0x6a8a30, 0x3f6a26], style: 'round' },
       holes: [
-        OF(1, 'Barn Door', 4, 360, { bk: [[0.6, 20, 9, 6], ['g-10', -13, 5, 6]] }),
-        OF(2, 'Hay Bales', 4, 385, { bk: [[0.5, -19, 8, 6], [0.62, 19, 8, 6], ['g-10', 13, 5, 6]] }),
+        OF(1, 'Barn Door', 4, 390, { bk: [[0.6, 18, 9, 6], [0.5, -18, 8, 6], ['g-10', -13, 5, 6], ['g-6', 12, 4, 5]] }),
+        OF(2, 'Hay Bales', 4, 410, { bk: [[0.5, -19, 8, 6], [0.62, 19, 8, 6], ['g-10', 13, 5, 6]] }),
         OF(3, 'Corn Row', 3, 165, { fw: [['g-34', 'g-13', 24]], bk: [['g-8', -13, 5, 6], ['g-8', 13, 5, 6]] }),
         // (Dec 7 2026) flagged: the easiest hole in the game (-1.27 avg). Longer, a creek across in front of the green and a split fairway
         OF(4, 'The Long Field', 5, 585, { fw: [[0.07, 0.6, 30], [0.72, 0.95, 26]], g: [11, 13], wt: [['g-62', 0, 6, 38]],
           bk: [[0.45, 17, 9, 6], [0.62, -17, 9, 6], ['g-12', 13, 5, 6], ['g-12', -13, 5, 6], ['g+8', 0, 4, 8]] }),
-        OF(5, 'Split Rail Creek', 4, 400, { wt: [[0.7, 0, 6, 38]], bk: [['g-8', -13, 5, 6]] }),
+        OF(5, 'Split Rail Creek', 4, 425, { wt: [[0.7, 0, 6, 38]], bk: [['g-8', -13, 5, 6], ['g-8', 13, 5, 6], [0.5, 17, 9, 6]] }),
         OF(6, 'Scarecrow', 3, 140, { fw: [['g-30', 'g-12', 24]], g: [12, 14], bk: [['g-10', 0, 4, 9], ['g+9', 10, 4, 4]] }),
-        OF(7, 'Fence Line', 4, 370, { bk: [[0.55, 18, 10, 5], ['g-9', -13, 5, 6], ['g+8', 11, 4, 4]] }),
+        OF(7, 'Fence Line', 4, 400, { bk: [[0.55, 18, 10, 5], ['g-9', -13, 5, 6], ['g+8', 11, 4, 4]] }),
         OF(8, 'Windmill', 3, 185, { fw: [['g-40', 'g-13', 24]], wt: [[0.45, 0, 8, 34]], bk: [['g+6', -12, 4, 5]] }),
-        OF(9, 'Harvest Home', 5, 505, { fw: [[0.07, 0.48, 36], [0.6, 0.95, 34]], wt: [[0.54, 0, 7, 38]], bk: [['g-12', -13, 5, 6], ['g-12', 13, 5, 6]] }),
+        OF(9, 'Harvest Home', 5, 545, { fw: [[0.07, 0.48, 30], [0.6, 0.95, 28]], wt: [[0.54, 0, 7, 38]], bk: [['g-12', -13, 5, 6], ['g-12', 13, 5, 6]] }),
       ] },
-    { id: 'coast', name: 'TPC Saragosa', unlock: 'pines', desc: 'Stadium golf modeled on TPC Sawgrass. Water everywhere, doglegs around lakes and the famous island green.', wind: 14,
+    { id: 'coast', name: 'TPC Saragosa', unlock: 'pines', desc: 'Stadium golf modeled on TPC Sawgrass. Water everywhere, doglegs around lakes and the famous island green.', wind: 16,
       pal: { outer: '#6f8f4a', rough: '#8fa54f', fairEdge: '#6fae55', fair: '#7cc663', fringe: '#6dbd5c', green: '#93de86', sand: '#f8eecd', sandRim: '#806a3a',
              tee: '#80d070', far: 0x3f6f35, sky: ['#2f86d6', '#a9d8f5', '#f3f9fb'], fog: 0xdcecf5, sun: 0xfff6e0, leaves: [0x3e6b3a, 0x4b7a40, 0x35602f], style: 'pine' },
       holes: [
-        TPC(1, 'Opening Drive', 4, 423, { p: [[0, 0], [0, 250], [30, 423]], wt: [[0.5, -46, 70, 14]], bk: [['v1', 26, 10, 7], ['g-10', 15, 6, 8]] }),
-        TPC(4, 'Lagoon Left', 4, 384, { p: [[0, 0], [0, 240], [-40, 384]], wt: [['g-30', -36, 40, 16]], bk: [['g+2', 18, 6, 9], ['v1', 26, 10, 6]] }),
+        TPC(1, 'Opening Drive', 4, 440, { p: [[0, 0], [0, 260], [30, 440]], fw: [[0.07, 0.93, 32]], wt: [[0.5, -40, 70, 14]], bk: [['v1', 24, 10, 7], ['g-10', 15, 6, 8], ['g-6', -14, 5, 6]] }),
+        TPC(4, 'Lagoon Left', 4, 410, { p: [[0, 0], [0, 250], [-40, 410]], fw: [[0.07, 0.93, 32]], wt: [['g-30', -32, 40, 16]], bk: [['g+2', 18, 6, 9], ['v1', 24, 10, 6]] }),
         TPC(8, 'Sebonac', 3, 237, { fw: [['g-55', 'g-14', 30]], bk: [['g-4', -19, 6, 9], ['g-6', 19, 6, 9]], wt: [[0.45, 40, 40, 14]] }),
         // (Dec 7 2026) flagged #4 and #5: longer, tighter, and water in play on the second and third shots
         TPC(9, 'Montauk', 5, 615, { p: [[0, 0], [0, 290], [-50, 440], [-40, 615]], fw: [[0.07, 0.55, 34], [0.66, 0.95, 28]], g: [11, 14],
@@ -2544,7 +2545,7 @@
         TPC(11, 'Risk & Reward', 5, 595, { p: [[0, 0], [0, 260], [90, 380], [60, 595]], fw: [[0.07, 0.48, 36], [0.62, 0.94, 28]], g: [11, 14],
           wt: [['v2-20', -40, 60, 22], ['g-2', -29, 14, 12]], bk: [['v1', -26, 10, 7], ['g-14', 18, 8, 6], ['g+10', -12, 6, 8]], wd: [['v1+10', 60, 22, 5]] }),
         TPC(13, 'Lakeside', 3, 181, { fw: [['g-40', 'g-14', 28]], wt: [['g+0', -26, 18, 26]], bk: [['g-6', 17, 6, 8], ['g+10', 0, 5, 7]] }),
-        TPC(16, 'The Oak', 5, 523, { p: [[0, 0], [0, 270], [-70, 523]], wt: [['g-40', 40, 75, 22]], cl: [['v1', -26, 1, 14]], bk: [['g+4', -18, 7, 9]] }),
+        TPC(16, 'The Oak', 5, 560, { p: [[0, 0], [0, 285], [-70, 560]], fw: [[0.07, 0.55, 34], [0.65, 0.94, 28]], wt: [['g-40', 34, 80, 22]], cl: [['v1', -26, 1, 14]], bk: [['g+4', -18, 7, 9], ['g-8', 15, 5, 7], ['v1+15', 24, 9, 6]] }),   // (Dec 8 2026) longer, tighter
         TPC(17, 'Island Green', 3, 137, { g: [12, 16], wt: [['g+0', 0, 32, 38]], t: [58, 58] }),
         TPC(18, 'Lagoon Home', 4, 462, { p: [[0, 0], [0, 230], [-110, 420]], wt: [['v1+40', -50, 70, 40]], t: [0, 50], bk: [['g-6', 20, 7, 8], ['v1', 30, 12, 7]] }),
       ] },
@@ -4543,7 +4544,7 @@
   const HILL = { mini: 0.15, range: 0.35, founders: 1.0, ott: 0.5, hearst: 0.5, darby: 0.8, flyers: 1.1, pines: 1.2, coast: 0.6, meribah: 1.7, hollow: 0.55, valley: 1.2 };   // how hilly each course is
   const LINKS = { hollow: 1, darby: 1 };
   // How much the greens break (slope, yards of rise per yard). Stryke Links is the flattest, Deans Valley the wildest.
-  const BREAK = { founders: 0.026, ott: 0.02, hearst: 0.022, darby: 0.024, flyers: 0.034, clblack: 0.05, clyellow: 0.022, pines: 0.01, coast: 0.02, meribah: 0.03, hollow: 0.026, valley: 0.045, ctp: 0.03 };
+  const BREAK = { founders: 0.026, ott: 0.028, hearst: 0.022, darby: 0.024, flyers: 0.034, clblack: 0.05, clyellow: 0.022, pines: 0.01, coast: 0.028, meribah: 0.03, hollow: 0.026, valley: 0.045, ctp: 0.03 };
   const SLOPE_G = 7.6;   // a rolling ball feels 5/7 of gravity (yd/s²) along the slope                                                         // lots of small humps and hollows
   const sm01 = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const LIP_Q = 1.28;
@@ -5622,7 +5623,7 @@
   // ---- Realistic putting ("Pace & Line") ----
   // Every course has its own green speed (Stimpmeter: how many feet a ball rolls off the stimp ramp). Faster greens
   // = the same stroke rolls further. Speeds drift a little day to day, like real greens after mowing and rain.
-  const STIMP = { par3: 9, pines: 9.5, founders: 10.5, ott: 9.5, coast: 10.5, hearst: 10, farbor: 10, darby: 10.5, flyers: 12, clyellow: 10.5, meribah: 12.5, hollow: 9.5, valley: 12, clblack: 13, ctp: 11 };
+  const STIMP = { par3: 9, pines: 9.5, founders: 10.5, ott: 10.5, coast: 11.5, hearst: 10, farbor: 10, darby: 10.5, flyers: 12, clyellow: 10.5, meribah: 12.5, hollow: 9.5, valley: 12, clblack: 13, ctp: 11 };
   const STIMP_REF = 10;   // your stroke is calibrated on a flat, Stimp-10 green
   function stimpOf(c) {
     const base = STIMP[c.id] || 10, day = etDay(), seed = [...(c.id + day)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 9973, 7);
@@ -5756,7 +5757,7 @@
     ball.vx = f.dirEnd.x * vh; ball.vy = f.dirEnd.y * vh;
     ball.z = 0; ball.vz = -vin * Math.sin(theta); ball.rollT = 0; ball.full = true;
     // how far this shot is allowed to run out after it lands (a backstop so a lucky bounce can never roll forever)
-    ball.rollD = 0; ball.rollCap = (f.carry * (0.06 + (c.roll != null ? c.roll : 0.04)) + 6) * (sMode < 0 ? 1 + 1.4 * -bk : 1);
+    ball.rollD = 0; ball.rollCap = (f.carry * (0.06 + (c.slot === 0 ? Math.min(0.05, c.roll != null ? c.roll : 0.04) : (c.roll != null ? c.roll : 0.04))) + 6) * (sMode < 0 ? 1 + 1.4 * -bk : 1);
     state = 'rolling';
     if (!hole.range && Math.hypot(hole.pin.x - ball.x, hole.pin.y - ball.y) < CUP_R) { enterCup(ball.vz); ball.vz = 0; return; }   // dunked it
     touchdown(t);
@@ -7399,7 +7400,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08n';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08p';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11839,7 +11840,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.08b', NEWS_NUM = '5.2';
+  const NEWS_VER = '2026.12.08p', NEWS_NUM = '5.2';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11889,6 +11890,7 @@
     ['shield', '<b>Ranked and Casual: no more waiting between holes.</b> Play your 6 holes at your own pace and the scores are compared at the end. Finding a match looks better too.'],
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
     ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
+    ['flag', '<b>Tougher courses and real driver distances:</b> Ott Fields and TPC Saragosa play longer and tighter with quicker greens, and a fully upgraded top driver now carries about 280 and goes about 310 with the roll.'],
     ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
     ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling off the Christmas event card, and the pine trees by the course are decorated as Christmas trees.'],
   ];
