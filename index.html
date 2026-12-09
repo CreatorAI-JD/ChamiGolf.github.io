@@ -7399,7 +7399,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08k';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08l';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -10101,10 +10101,10 @@
     ['pob', 'Par or better', 0.15, 0.12, false, v => Math.round(v * 100) + '%'],
     ['pu', 'Putts per hole', 0.15, 0.2, true, v => v.toFixed(2)],
     ['pf', 'Perfect strikes', 0.1, 0.1, false, v => Math.round(v * 100) + '%']];
-  const POW_AVG0 = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.4 };   // used until this week's real average is in
+  const POW_AVG0 = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.56 };   // used until this week's real average is in
   // (Dec 7 2026) the "average Stryker" is never easier than this standard: about even par per 18. The real weekly average was
   // far too easy to beat (lots of new golfers), so decent golfers shot up the rankings. Each stat uses whichever is tougher.
-  const POW_STD = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.4 };
+  const POW_STD = { sc: 0, pob: 0.68, bir: 0.2, pu: 1.75, pf: 0.56 };   // (Dec 8 2026) the average golfer's perfect-strike rate is about 56%, not 40%
   const POW_TIPS = {
     sc: (m, a) => `You average ${m} vs par per 18 holes; the average Stryker is ${a}. This counts most: aim at the middle of greens, take your medicine after a bad shot and kill the double bogeys.`,
     bir: (m, a) => `You make birdie or better on ${m} of holes (average Stryker: ${a}). Hit more fairways so you're attacking with wedges and short irons, and go for the short par 4s and par 5s.`,
