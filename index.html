@@ -367,12 +367,12 @@
   .selbox.on{background:rgba(242,193,78,.25);border-color:var(--gold-l)}
   .selbar{display:flex;gap:8px;margin:0 0 10px;position:sticky;top:0;z-index:2}
   /* (Dec 8 2026) Christmas snow: little drifts of snow sitting on top of buttons and boxes, and flakes that now and then fall off */
-  .snowcap{position:absolute;top:-5px;height:9px;pointer-events:none;z-index:3;background:#fbfdff;border-radius:9px 11px 4px 4px / 8px 9px 3px 3px;
-    box-shadow:0 1.5px 1.5px rgba(0,0,0,.28),inset 0 -2px 2px rgba(170,200,235,.55)}
+  .snowcap{position:absolute;top:-5px;height:9px;pointer-events:none;z-index:3;background:#fbfdff;border-radius:10px 12px 2px 2px / 9px 10px 1px 1px;
+    box-shadow:0 1px 1px rgba(0,0,0,.22),inset 0 -1.5px 1.5px rgba(170,200,235,.6)}
   .snowcap::before,.snowcap::after{content:'';position:absolute;background:#fbfdff;border-radius:50%}
   .snowcap::before{width:42%;height:9px;left:var(--a,14%);top:-4px}
   .snowcap::after{width:30%;height:7px;right:var(--b,16%);top:-3px}
-  .snowcap i{position:absolute;bottom:-4px;width:4px;height:6px;background:#fbfdff;border-radius:0 0 3px 3px}
+  .snowcap i{position:absolute;bottom:-4px;width:3.5px;height:6px;background:#fbfdff;border-radius:0 0 3px 3px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
   .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
   @keyframes snowfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,8px),var(--dy,70px));opacity:0}}
   .gsnow{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -6205,21 +6205,45 @@
   // (Dec 8 2026) Christmas snow on the menus (see .snowcap): Play, Golfer and Clubs tabs, the Mini Golf button, the money and
   // level up top (flakes fall off them now and then), the golfer preview (snow falling), and the boxes in the Clubs tab.
   // Every drift gets a random size and spot so it looks like it fell there. Only during the Christmas event.
-  const SNOW_SEL = '.tabs button[data-tab="play"], .tabs button[data-tab="golfer"], .tabs button[data-tab="clubs"], #miniBtn, #homeLv, #homeCoins, #clubList .cchip, #clubList .chero, #clubList .upcard';
-  function snowCap(el) {
-    if (el.querySelector(':scope > .snowcap')) return;
-    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-    const R = Math.random, w = 45 + R() * 45, l = R() * (100 - w), cap = document.createElement('i');
+  // (Dec 8 2026, take 2) the snow sits right ON the yellow border lines (its flat base rests on the line, a few drips hang over):
+  // along the tab bar's gold line above Play, Golfer and Clubs, on the Mini Golf button, the money, the Christmas event card and
+  // only a few of the club boxes in the top row of the Clubs tab. No snow on the level chip.
+  const SNOW_SEL = '#miniBtn, #homeCoins, .xmasCard, #clubList .crack .cchip';
+  const SNOW_SEED = (Date.now() / 864e5 | 0) % 1000;   // the drifts change from day to day
+  function snowCap(el, opt) {
+    opt = opt || {};
+    if (el.dataset.snow) return;
+    el.dataset.snow = 1;
+    const R = makeRng(SNOW_SEED + (opt.seed | 0) * 131 + 7);   // seeded, so a box keeps the same drift when the screen redraws
+    if (opt.chance != null && R() > opt.chance) return;
+    const cs = getComputedStyle(el); if (cs.position === 'static') el.style.position = 'relative';
+    const bt = parseFloat(cs.borderTopWidth) || 0, round = parseFloat(cs.borderTopLeftRadius) > 14;
+    const w = opt.w != null ? opt.w : (round ? 30 + R() * 25 : 35 + R() * 35), lo = round ? 18 : 3, l = opt.l != null ? opt.l : lo + R() * Math.max(0, 100 - 2 * lo - w);
+    const h = 5 + R() * 4, cap = document.createElement('i');
     cap.className = 'snowcap'; cap.setAttribute('aria-hidden', 'true');
-    cap.style.left = l + '%'; cap.style.width = w + '%'; cap.style.height = (6 + R() * 5).toFixed(1) + 'px';
-    cap.style.setProperty('--a', (5 + R() * 25).toFixed(0) + '%'); cap.style.setProperty('--b', (5 + R() * 30).toFixed(0) + '%');
-    for (let k = 0, n = R() < 0.6 ? 1 + (R() * 2 | 0) : 0; k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (4 + R() * 4).toFixed(0) + 'px'; cap.appendChild(d); }
+    Object.assign(cap.style, { left: l.toFixed(1) + '%', width: w.toFixed(1) + '%', height: h.toFixed(1) + 'px', top: (-(bt + h) + 1.5).toFixed(1) + 'px' });
+    cap.style.setProperty('--a', (8 + R() * 22).toFixed(0) + '%'); cap.style.setProperty('--b', (8 + R() * 26).toFixed(0) + '%');
+    for (let k = 0, n = R() < 0.7 ? 1 + (R() * 2 | 0) : 0; k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (3 + R() * 4).toFixed(0) + 'px'; d.style.bottom = -(bt + 2 + R() * 3).toFixed(1) + 'px'; cap.appendChild(d); }
     el.appendChild(cap);
+  }
+  function snowTabs() {   // drifts on the tab bar's gold line, above Play, Golfer and Clubs
+    const nav = document.querySelector('nav.tabs'); if (!nav || nav.dataset.snow) return;
+    const btns = ['play', 'golfer', 'clubs'].map(t => nav.querySelector(`button[data-tab="${t}"]`)).filter(Boolean); if (!btns.length || !nav.clientWidth) return;
+    nav.dataset.snow = 1; if (getComputedStyle(nav).position === 'static') nav.style.position = 'relative';
+    const bt = parseFloat(getComputedStyle(nav).borderTopWidth) || 0, W = nav.clientWidth;
+    btns.forEach(b => { const R = Math.random, w = b.offsetWidth * (0.45 + R() * 0.35), x = b.offsetLeft + (b.offsetWidth - w) * (0.2 + R() * 0.6), h = 5 + R() * 4, cap = document.createElement('i');
+      cap.className = 'snowcap'; cap.setAttribute('aria-hidden', 'true');
+      Object.assign(cap.style, { left: (x / W * 100).toFixed(2) + '%', width: (w / W * 100).toFixed(2) + '%', height: h.toFixed(1) + 'px', top: (-(bt + h) + 1.5).toFixed(1) + 'px' });
+      cap.style.setProperty('--a', (8 + R() * 22).toFixed(0) + '%'); cap.style.setProperty('--b', (8 + R() * 26).toFixed(0) + '%');
+      for (let k = 0, n = 1 + (R() * 2 | 0); k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (3 + R() * 4).toFixed(0) + 'px'; d.style.bottom = -(bt + 2 + R() * 3).toFixed(1) + 'px'; cap.appendChild(d); }
+      nav.appendChild(cap); });
   }
   function snowAll() {
     let on = false; try { on = isXmas(); } catch (e) {}
     if (!on) return;
-    document.querySelectorAll(SNOW_SEL).forEach(snowCap);
+    snowTabs();
+    document.querySelectorAll(SNOW_SEL).forEach(el => { const chip = el.classList.contains('cchip'), i = chip ? [...el.parentNode.children].indexOf(el) : el.id ? el.id.length * 17 : 3;
+      snowCap(el, chip ? { chance: 0.38, seed: 100 + i } : { seed: i }); });
     const st = document.querySelector('.gstage');
     if (st && !st.querySelector('.gsnow')) { const g = document.createElement('div'); g.className = 'gsnow';
       for (let k = 0; k < 26; k++) { const b = document.createElement('b'), R = Math.random; b.style.left = (R() * 100).toFixed(1) + '%'; const sz = 2 + R() * 4; b.style.width = b.style.height = sz.toFixed(1) + 'px';
@@ -6233,7 +6257,7 @@
   setInterval(() => {
     let on = false; try { on = isXmas(); } catch (e) {}
     if (!on || document.hidden || $('home').classList.contains('hidden') || Math.random() < 0.45) return;
-    const el = $(Math.random() < 0.5 ? 'homeCoins' : 'homeLv'), b = el && el.getBoundingClientRect(); if (!b || !b.width) return;
+    const el = $('homeCoins'), b = el && el.getBoundingClientRect(); if (!b || !b.width) return;
     for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) setTimeout(() => {
       const f = document.createElement('i'); f.className = 'snowflake'; const sz = 3 + Math.random() * 4;
       f.style.width = f.style.height = sz.toFixed(1) + 'px'; f.style.left = (b.left + 6 + Math.random() * (b.width - 12)) + 'px'; f.style.top = (b.top - 2) + 'px';
@@ -7375,7 +7399,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
