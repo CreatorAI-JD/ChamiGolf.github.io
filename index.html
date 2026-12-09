@@ -7278,7 +7278,8 @@
     $('nudge').style.display = ready && CLUBS[clubIdx].putter && viewMode === 'normal' && introT <= 0 ? 'flex' : 'none';
     { const tm = $('teeMove'), show = ready && viewMode === 'normal' && introT <= 0 && onTee() && !(MP && MP.started && course.ctp);
       tm.style.display = show ? 'flex' : 'none';
-      if (show) tm.style.bottom = $('nudge').style.display === 'flex' ? 'calc(env(safe-area-inset-bottom) + 98px)' : ''; }
+      if (show) { const hc = $('hostCard'), coach = hostShown && hc.classList.contains('show') ? Math.ceil(hc.getBoundingClientRect().height) + 18 : 0;   // (Dec 8 2026) above the coach on 3C and Crimson
+        tm.style.bottom = coach ? `calc(env(safe-area-inset-bottom) + ${Math.max(coach, $('nudge').style.display === 'flex' ? 98 : 0)}px)` : $('nudge').style.display === 'flex' ? 'calc(env(safe-area-inset-bottom) + 98px)' : ''; } }
     { const pb = $('pinBtn'), show = ready && viewMode === 'normal' && introT <= 0 && !hole.range && !hole.mini && !!pinGroup && distToPin() < 45;
       pb.style.display = show ? 'flex' : 'none';
       // with the aim arrows showing it sits above them; otherwise it drops down to the corner
@@ -7398,7 +7399,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08j';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08k';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
