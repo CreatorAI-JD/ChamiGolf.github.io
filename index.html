@@ -6208,7 +6208,7 @@
   // (Dec 8 2026, take 2) the snow sits right ON the yellow border lines (its flat base rests on the line, a few drips hang over):
   // along the tab bar's gold line above Play, Golfer and Clubs, on the Mini Golf button, the money, the Christmas event card and
   // only a few of the club boxes in the top row of the Clubs tab. No snow on the level chip.
-  const SNOW_SEL = '#miniBtn, #homeCoins, #clubList .crack .cchip';   // (Dec 8 2026) not on the Christmas event card
+  const SNOW_SEL = '#miniBtn, #homeCoins, .xmasCard, #clubList .crack .cchip';
   const SNOW_SEED = (Date.now() / 864e5 | 0) % 1000;   // the drifts change from day to day
   function snowCap(el, opt) {
     opt = opt || {};
@@ -6244,16 +6244,16 @@
     snowTabs();
     document.querySelectorAll(SNOW_SEL).forEach(el => { const chip = el.classList.contains('cchip'), i = chip ? [...el.parentNode.children].indexOf(el) : el.id ? el.id.length * 17 : 3;
       snowCap(el, chip ? { chance: 0.38, seed: 100 + i } : { seed: i }); });
-    // (Dec 8 2026) no falling snow in the golfer preview: snow only falls from the money
+    // (Dec 8 2026) no falling snow in the golfer preview: snow only falls from the Christmas event card
   }
   let snowQ = 0;
   new MutationObserver(() => { if (snowQ || ($('home') && $('home').classList.contains('hidden'))) return; snowQ = requestAnimationFrame(() => { snowQ = 0; try { snowAll(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true });
   setTimeout(() => { try { snowAll(); } catch (e) {} }, 500);
-  // now and then a few flakes drop off the money and the level
+  // now and then a few flakes drop off the Christmas event card (nowhere else)
   setInterval(() => {
     let on = false; try { on = isXmas(); } catch (e) {}
-    if (!on || document.hidden || $('home').classList.contains('hidden') || Math.random() < 0.45) return;
-    const el = $('homeCoins'), b = el && el.getBoundingClientRect(); if (!b || !b.width) return;
+    if (!on || document.hidden || $('home').classList.contains('hidden') || tab !== 'play' || Math.random() < 0.45) return;
+    const el = document.querySelector('#xmasCard .xmasCard'), b = el && el.getBoundingClientRect();   // (Dec 8 2026) flakes only fall from the Christmas event card if (!b || !b.width) return;
     for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) setTimeout(() => {
       const f = document.createElement('i'); f.className = 'snowflake'; const sz = 3 + Math.random() * 4;
       f.style.width = f.style.height = sz.toFixed(1) + 'px'; f.style.left = (b.left + 6 + Math.random() * (b.width - 12)) + 'px'; f.style.top = (b.top - 2) + 'px';
@@ -7395,7 +7395,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11858,7 +11858,7 @@
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
     ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
     ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
-    ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling off your money, and the pine trees by the course are decorated as Christmas trees.'],
+    ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling off the Christmas event card, and the pine trees by the course are decorated as Christmas trees.'],
   ];
   const NEWS_51 = [
     ['star', '<b>🌊 New mini golf course: Cliffside Links.</b> Nine holes modelled on a famous clifftop course by the Pacific: the ocean all round, a stone bridge over the chasm, cypress trees, sea rocks, a lighthouse and the lodge. Find it on the mini golf page.'],
