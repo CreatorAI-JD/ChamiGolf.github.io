@@ -3146,6 +3146,7 @@
 
   // ================= Helpers =================
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const PEN_PAD = 2.1;   // how far past the water's edge the penalty area (the yellow stakes' line) reaches
   const inEl = (p, e, pad = 0) => ((p.x - e.x) / (e.rx + pad)) ** 2 + ((p.y - e.y) / (e.ry + pad)) ** 2 <= 1;
   // (Nov 11 2026, Update 4.0) no sand on the greens, on ANY hole: every bunker (and its grass lip) must sit fully outside the
   // green and its fringe. Overlapping bunkers slide straight out from the green; a big one that would have to slide a long
@@ -5140,7 +5141,7 @@
   function terrainAt(p) {
     if (hole.mini) return !inPoly(p, hole.area) ? 'oob' : onBridge(p, hole) ? 'green' : hole.water.some(e => inEl(p, e)) ? 'water' : (hole.sands || []).some(e => inEl(p, e)) ? 'sand' : 'green';
     const b = hole.bounds;
-    if (p.x < b.x || p.y < b.y || p.x > b.x + b.w || p.y > b.y + b.h) return hole.water.some(e => inEl(p, e)) ? 'water' : 'oob';
+    if (p.x < b.x || p.y < b.y || p.x > b.x + b.w || p.y > b.y + b.h) return hole.water.some(e => inEl(p, e)) ? 'water' : 'oob';   // past the red stakes by any amount is out of bounds
     // (Nov 11 2026, 4.0) the green always wins: there's no sand on a putting surface (and clearGreens keeps bunkers off it)
     if (inEl(p, hole.green)) return 'green';
     for (const e of hole.bunkers) if (inEl(p, e)) return 'sand';
@@ -5148,7 +5149,9 @@
     // (1.9 yds + a little slack), right up to the green's edge
     for (const e of hole.bunkers) if (inEl(p, e, 2.1)) return 'rough';
     if (inEl(p, hole.green, 2.5)) return 'fringe';
-    for (const e of hole.water) if (inEl(p, e)) return 'water';
+    // (Dec 8 2026) the penalty area runs out to the yellow stakes (they stand 2.2 yds outside the water's edge), like real golf:
+    // a ball that finishes inside the stakes is in the penalty area even if it's on the grass between the stakes and the water
+    for (const e of hole.water) if (inEl(p, e, PEN_PAD)) return 'water';
     if (onPath(p, hole)) return 'path';
     if (Math.abs(p.x - hole.tee.x) < 7 && Math.abs(p.y - hole.tee.y) < 4.5) return 'tee';
     for (const f of hole.fairways) if (inFairway(p, f)) return 'fairway';
@@ -7400,7 +7403,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08q';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08r';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11840,7 +11843,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.08p', NEWS_NUM = '5.2';
+  const NEWS_VER = '2026.12.08r', NEWS_NUM = '5.2';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11892,6 +11895,7 @@
     ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
     ['flag', '<b>Tougher courses and real driver distances:</b> Ott Fields and TPC Saragosa play longer and tighter with quicker greens (greens are back to full size everywhere), and a fully upgraded top driver now carries about 280 and goes about 310 with the roll.'],
     ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
+    ['flag', '<b>Penalty areas go out to the yellow stakes</b>, like real golf: finish inside the stakes and it\'s a penalty, even on the grass before the water. Past the red stakes by any amount is out of bounds.'],
     ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling off the Christmas event card, and the pine trees by the course are decorated as Christmas trees.'],
   ];
   const NEWS_51 = [
