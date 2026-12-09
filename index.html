@@ -7399,7 +7399,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08m';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08n';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -10230,7 +10230,7 @@
       // ties: the same Power Score shares a rank (T3 = tied for 3rd)
       const cnt = {}; ranked.forEach(r => { cnt[r.ps] = (cnt[r.ps] || 0) + 1; });
       ranked.forEach((r, i) => { r.rank = i && ranked[i - 1].ps === r.ps ? ranked[i - 1].rank : i + 1; r.tied = cnt[r.ps] > 1; });
-      powTop = ranked.slice(0, 100); powTopAt = Date.now();
+      powTop = ranked.slice(0, 10); powTopAt = Date.now();
       const mr = ranked.find(r => r.uid === me); powMyRank = mr ? mr.rank : null; powMyTied = !!(mr && mr.tied); powTotal = ranked.length;
     } catch (e) { powTop = powTop || []; }
     powTopLoading = false; if (tab === 'stats') renderPower();
@@ -10266,7 +10266,7 @@
       const rows = powTop.map((r, i) => { const t = powTier(r.ps | 0);
         return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${r.tied ? 'T' : ''}${r.rank || i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.tied ? `<b style="color:#FFE08A">Tied with #${r.rank}</b> · ` : ''}${r.r | 0} rounds · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps | 0}</b></td></tr>`; }).join('');
       const meRow = mine && !powTop.some(r => r.uid === uid) ? `<tr class="me powYou"><td class="rk">${powMyRank ? (powMyTied ? 'T' : '') + powMyRank : '—'}</td><td>You<div style="font-size:11px;color:#c9a98a">${powMyTied ? `<b style="color:#FFE08A">Tied with #${powMyRank}</b> · ` : ''}${me.r} rounds · ${(me.sc > 0 ? '+' : '') + me.sc.toFixed(1)} per 18</div></td><td style="color:${powTier(mine.score)[2]};font-size:12px;font-weight:800">${powTier(mine.score)[1]}</td><td><b>${mine.score}</b></td></tr>` : '';
-      board = `<div style="max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch"><table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table></div><div class="gnote" style="text-align:center">${powTotal} ranked golfers${powMyRank ? ` · you're ${powMyTied ? 'tied for ' : ''}#${powMyRank}` : ''}</div><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
+      board = `<div><table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table></div><div class="gnote" style="text-align:center">${powTotal} ranked golfers${powMyRank ? ` · you're ${powMyTied ? 'tied for ' : ''}#${powMyRank}` : ''}</div><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
     }
     box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS<span style="letter-spacing:.06em">500 = average · 1000 = the best</span></div>${card}${board}
       <details class="gfold" style="margin-top:10px"><summary>HOW IT WORKS</summary><div class="gnote" style="margin:0 0 12px">Only skill counts: scoring vs par per 18 holes (40%), birdie-or-better rate (20%), par-or-better rate (15%), putts per hole (15%) and perfect strikes (10%). Gear like driving distance doesn't.
