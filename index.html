@@ -7398,7 +7398,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08j';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -10113,8 +10113,9 @@
   const POW_TIERS = [[900, 'Elite Stryker', '#ff6b7d'], [750, 'Contender', '#7cc7ff'], [600, 'Above average', '#F2C14E'], [400, 'Average Stryker', '#c9cdd3'], [250, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
   const powTier = sc => POW_TIERS.find(t => sc >= t[0]);
   const powWeek = () => { const d = new Date(etDay() + 'T12:00:00Z'), k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10); };
-  function myPowerStats() {
-    const st = save.stats, h = st.holes | 0, r = st.rounds | 0, R = v => Math.round(v * 1000) / 1000;
+  function myPowerStats() { return powStatsOf(save.stats); }
+  function powStatsOf(st) {
+    st = st || {}; const h = st.holes | 0, r = st.rounds | 0, R = v => Math.round(v * 1000) / 1000;
     if (h < 1) return null;
     return { r, h, sc: st.parTotal ? R((st.strokesTotal - st.parTotal) / st.parTotal * 72) : 0,
       bir: R(Math.min(1, ((st.birdies | 0) + (st.eagles | 0) + (st.aces | 0)) / h)), pob: R(Math.min(1, ((st.pars | 0) + (st.birdies | 0) + (st.eagles | 0) + (st.aces | 0)) / h)),
@@ -10161,6 +10162,30 @@
   }
   const curAvg = () => { const a = Object.assign({}, POW_AVG0, powAvg || {});
     POW_STATS.forEach(([k, , , , low]) => { a[k] = low ? Math.min(a[k], POW_STD[k]) : Math.max(a[k], POW_STD[k]); }); return a; };
+  // (Dec 8 2026) put EVERY golfer with a score on the Power Rankings, not just the ones who have opened the game since: the creator's
+  // game reads the saves and writes each golfer's Power row (needs the updated firestore.rules, which let the creator do that).
+  // Runs by itself once a day on the creator's device, and from the button in Creator tools > Leaderboards.
+  async function powBackfill(manual) {
+    if (!isCreator() || !fbDb) return 'Creator only';
+    await admSyncBans(); await loadPowerAvg();
+    const avg = curAvg(), wk = powWeek(), snap = await fbDb.collection('users').orderBy('updated', 'desc').limit(800).get();
+    let done = 0, skip = 0, fail = 0, denied = false; const jobs = [];
+    snap.docs.forEach(d => {
+      const u = d.data(), name = String(u.name || '').trim();
+      if (bannedSet.has(d.id) || !hasRealName(name) || name.length > 14) { skip++; return; }
+      let sv; try { sv = JSON.parse(u.data || '{}'); } catch (e) { skip++; return; }
+      const p = powStatsOf(sv && sv.stats); if (!p) { skip++; return; }
+      const ps = Math.max(0, Math.min(1000, powerScore(p, avg).score | 0));
+      jobs.push(() => fbDb.collection('power').doc(d.id).set(Object.assign({ ps, wk, name, uid: d.id, at: Date.now(), t: serverTime() }, p))
+        .then(() => { done++; }).catch(e => { fail++; if (e && e.code === 'permission-denied') denied = true; }));
+    });
+    for (let i = 0; i < jobs.length; i += 20) await Promise.all(jobs.slice(i, i + 20).map(f => f()));
+    powAll = null; powTop = null;
+    try { localStorage.setItem('sg-powfill', etDay()); } catch (e) {}
+    return denied && !done ? 'The server said no: the new firestore.rules (which let you fill in everyone\'s Power row) aren\'t live yet. Publish them in the Firebase console (Firestore > Rules) and try again.'
+      : `Put ${done} golfer${done === 1 ? '' : 's'} on the Power Rankings${fail ? ` (${fail} couldn't be saved)` : ''}${skip ? `, skipped ${skip} with no name, no holes or banned` : ''}.`;
+  }
+  setTimeout(() => { try { if (isCreator() && localStorage.getItem('sg-powfill') !== etDay()) powBackfill().catch(() => {}); } catch (e) {} }, 20000);
   function powerSync() {
     try {
       if (TEST || !ONLINE || !fbDb || banned() || needsName()) return;
@@ -11646,8 +11671,10 @@
           fbDb.collection('meta').doc('holeFlags').set({ c: pub, day: today, at: Date.now(), hist }).then(() => { HOLE_FLAGS = { c: pub, day: today }; }).catch(() => {}); }
       } else if (admView === 'boards') {
         const list = COURSES.concat(MINIS);
+        v.dataset.powfill = 1;
         const rows = await fetchBoard(admCid, admMode === 'daily' ? etDay() : null, 25);
-        v.innerHTML = `<div class="opts" style="flex-wrap:wrap;margin-bottom:8px">${list.map(c => `<button data-adm-cid="${c.id}" class="${admCid === c.id ? 'on' : ''}" style="flex:0 1 auto">${esc(c.name)}</button>`).join('')}</div>
+        v.innerHTML = `<div class="mpli" style="margin-bottom:10px"><div class="nm"><b>⚡ Power Rankings</b><small>Puts every golfer who has a score on the Power Rankings now (it also runs by itself once a day).</small></div><button class="main sm" data-adm-powfill="1">Fill in everyone</button></div>
+          <div class="opts" style="flex-wrap:wrap;margin-bottom:8px">${list.map(c => `<button data-adm-cid="${c.id}" class="${admCid === c.id ? 'on' : ''}" style="flex:0 1 auto">${esc(c.name)}</button>`).join('')}</div>
           <div class="seg"><button data-adm-mode="daily" class="${admMode === 'daily' ? 'on' : ''}">TODAY</button><button data-adm-mode="all" class="${admMode === 'all' ? 'on' : ''}">ALL-TIME</button></div>
           <div class="mplist">${rows.map((r, i) => `<div class="mpli"><div class="nm"><b>${i + 1}. ${badgeHtml(r.badge, r.wins)}${pName(r.pid, r.name)}</b><small>${fmtRel(r.rel)} (${r.strokes}) · ${fmtDate(r.date)}</small></div>
             <button class="ghost sm" data-adm-gift="${r.pid}" data-n="${esc(r.name)}" title="Give or take back Creator's Pick">🎁</button><button class="ghost sm" data-adm-del="${r.pid}">Remove</button><button class="main sm" data-adm-ban="${r.pid}" data-n="${esc(r.name)}">Ban</button></div>`).join('') || '<div class="empty">No scores on this board.</div>'}</div>
@@ -11698,6 +11725,7 @@
   $('adminBody').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b || !isCreator()) return;
     { const d0 = b.dataset;
+      if (d0.admPowfill) { b.disabled = true; b.textContent = 'Working…'; let msg; try { msg = await powBackfill(true); } catch (err) { msg = 'That didn\'t work: ' + (err.code || err.message); } alert(msg); renderAdmin(); return; }
       if (d0.admSel) { e.stopPropagation(); admSel.has(d0.admSel) ? admSel.delete(d0.admSel) : admSel.add(d0.admSel); renderAdmin(); return; }
       if (d0.admSelall) { const all = admSelIds.every(id => admSel.has(id)); admSelIds.forEach(id => all ? admSel.delete(id) : admSel.add(id)); renderAdmin(); return; }
       if (d0.admDelsel) { const ids = [...admSel]; if (!ids.length) return; b.disabled = true; b.textContent = 'Deleting…';
