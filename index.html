@@ -6208,7 +6208,7 @@
   // (Dec 8 2026, take 2) the snow sits right ON the yellow border lines (its flat base rests on the line, a few drips hang over):
   // along the tab bar's gold line above Play, Golfer and Clubs, on the Mini Golf button, the money, the Christmas event card and
   // only a few of the club boxes in the top row of the Clubs tab. No snow on the level chip.
-  const SNOW_SEL = '#miniBtn, #homeCoins, .xmasCard, #clubList .crack .cchip';
+  const SNOW_SEL = '#miniBtn, #homeCoins, #clubList .crack .cchip';   // (Dec 8 2026) not on the Christmas event card
   const SNOW_SEED = (Date.now() / 864e5 | 0) % 1000;   // the drifts change from day to day
   function snowCap(el, opt) {
     opt = opt || {};
@@ -7395,7 +7395,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
