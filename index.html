@@ -7375,7 +7375,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -10757,29 +10757,29 @@
     const box = $('rangeCard'); if (!box) return;
     const d = rangeDay(), top = Math.max(...RANGE_SPOTS.map(x => rangePay(3, x[0])));
     // (Nov 9 2026) the range lives in the Clubs tab now, styled like the other Clubs cards
-    box.innerHTML = `<div class="sect">PRACTICE</div><div class="gcard rangeG">
-      <div class="sect">DRIVING RANGE <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.earned)} / ${money(RANGE_DAY_CAP)} today</span></div>
-      <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(RANGE, 0)}')"></div>
-        <div class="rtx">${RANGE_BALLS} balls · 8 targets from 50 to 270 yds. Drop one in a bucket for up to <b>${money(top)}</b>.<br>
-          ${d.earned >= RANGE_DAY_CAP ? 'Today\'s range money is maxed out: buckets are still free for practice.' : 'Free to play · earn up to ' + money(RANGE_DAY_CAP) + ' a day, max ' + money(RANGE_AREA_CAP) + ' from any one target.'} ${d.holed || 0} in the bucket all-time.</div>
-        <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>
-      <div class="gcard rangeG">
+    box.innerHTML = `<div class="sect">PRACTICE</div>      <div class="gcard rangeG">
       <div class="sect">PUTTING GREEN <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.puttEarned | 0)} / ${money(PUTT_DAY_CAP)} today</span></div>
       <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div>
         <div class="rtx">${PUTT_BALLS} balls · 9 cups from 6 to 60 ft, flat or sloped (you pick). Hole one for up to <b>${money(puttPay(3, 60))}</b>, and good lags pay a little.<br>
           Free to play · earn up to ${money(PUTT_DAY_CAP)} a day.</div>
-        <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;
+        <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>
+      <div class="gcard rangeG">
+      <div class="sect">DRIVING RANGE <span style="float:right;color:#fff;letter-spacing:.04em">${money(d.earned)} / ${money(RANGE_DAY_CAP)} today</span></div>
+      <div class="rrow"><div class="rth" style="background-image:url('${holeThumb(RANGE, 0)}')"></div>
+        <div class="rtx">${RANGE_BALLS} balls · 8 targets from 50 to 270 yds. Drop one in a bucket for up to <b>${money(top)}</b>.<br>
+          ${d.earned >= RANGE_DAY_CAP ? 'Today\'s range money is maxed out: buckets are still free for practice.' : 'Free to play · earn up to ' + money(RANGE_DAY_CAP) + ' a day, max ' + money(RANGE_AREA_CAP) + ' from any one target.'} ${d.holed || 0} in the bucket all-time.</div>
+        <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;
   }
   function rangeMiniHtml() {
     const d = rangeDay(), top = Math.max(...RANGE_SPOTS.map(x => rangePay(3, x[0])));
-    return `<div class="rangeMini"><div class="rmImg" style="background-image:url('${holeThumb(RANGE, 0)}')"></div><div class="rmB">
-      <div class="rmT">DRIVING RANGE</div>
-      <div class="rmS">${RANGE_BALLS} balls · 8 targets, 50 to 270 yds · up to <b>${money(top)}</b> a bucket<br><b>${money(d.earned)}</b> / ${money(RANGE_DAY_CAP)} today</div>
-      <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>
-      <div class="rangeMini" style="margin-top:10px"><div class="rmImg" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div><div class="rmB">
+    return `<div class="rangeMini"><div class="rmImg" style="background-image:url('${holeThumb(PUTTG, 0)}')"></div><div class="rmB">
       <div class="rmT">PUTTING GREEN</div>
       <div class="rmS">${PUTT_BALLS} balls · 9 cups, 6 to 60 ft · free<br><b>${money(d.puttEarned | 0)}</b> / ${money(PUTT_DAY_CAP)} today</div>
-      <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>`;   // (Dec 7 2026) right under the range, at the top of the Clubs tab
+      <button class="main sm" data-putt="1">Grab some balls ›</button></div></div>
+      <div class="rangeMini" style="margin-top:10px"><div class="rmImg" style="background-image:url('${holeThumb(RANGE, 0)}')"></div><div class="rmB">
+      <div class="rmT">DRIVING RANGE</div>
+      <div class="rmS">${RANGE_BALLS} balls · 8 targets, 50 to 270 yds · up to <b>${money(top)}</b> a bucket<br><b>${money(d.earned)}</b> / ${money(RANGE_DAY_CAP)} today</div>
+      <button class="main sm" data-range="1">Grab a bucket ›</button></div></div>`;   // (Dec 8 2026) the Putting Green first, then the range, at the top of the Clubs tab
   }
   $('rangeCard').addEventListener('click', e => { if (e.target.closest('[data-putt]')) { ensureAudio(); sfx.click(); puttSetup(); return; } if (e.target.closest('[data-range]')) { ensureAudio(); sfx.click(); startRange(); } });
   $('ctpHome').addEventListener('click', () => { ensureAudio(); sfx.click(); showHome(); setTab('ctp'); });
