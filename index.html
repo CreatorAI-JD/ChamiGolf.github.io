@@ -363,6 +363,18 @@
   i.md{display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.35em;border-radius:50%;font:800 .72em/1 Inter,sans-serif;font-style:normal;color:#3a2600;vertical-align:-.15em;margin-right:2px}
   .md1{background:linear-gradient(180deg,#ffe58f,#d4a017)} .md2{background:linear-gradient(180deg,#f2f2f2,#a9adb5)} .md3{background:linear-gradient(180deg,#f0c39a,#b06a33)}
   .tabs button.on{color:var(--gold-l);background:rgba(242,193,78,.12)}
+  /* (Dec 8 2026) Christmas snow: little drifts of snow sitting on top of buttons and boxes, and flakes that now and then fall off */
+  .snowcap{position:absolute;top:-5px;height:9px;pointer-events:none;z-index:3;background:#fbfdff;border-radius:9px 11px 4px 4px / 8px 9px 3px 3px;
+    box-shadow:0 1.5px 1.5px rgba(0,0,0,.28),inset 0 -2px 2px rgba(170,200,235,.55)}
+  .snowcap::before,.snowcap::after{content:'';position:absolute;background:#fbfdff;border-radius:50%}
+  .snowcap::before{width:42%;height:9px;left:var(--a,14%);top:-4px}
+  .snowcap::after{width:30%;height:7px;right:var(--b,16%);top:-3px}
+  .snowcap i{position:absolute;bottom:-4px;width:4px;height:6px;background:#fbfdff;border-radius:0 0 3px 3px}
+  .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
+  @keyframes snowfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,8px),var(--dy,70px));opacity:0}}
+  .gsnow{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+  .gsnow b{position:absolute;top:-8px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:gsnow linear infinite}
+  @keyframes gsnow{to{transform:translate(var(--dx,10px),330px)}}
 
   .course{display:flex;gap:12px;align-items:stretch;background:linear-gradient(180deg,rgba(142,15,34,.9),rgba(79,7,18,.95));border:2px solid rgba(242,193,78,.55);
           border-radius:18px;padding:10px;margin-bottom:12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -558,7 +570,12 @@
   @media (max-width:520px){.qmModes{grid-template-columns:1fr}}
   .qmBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qmBtns button{padding:14px 8px;font-size:17px}
   .qmSearch{display:flex;gap:14px;align-items:center;margin:8px 0}.qmSearch b{display:block;font-size:16px}.qmSearch small{opacity:.8}
-  .qmSpin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--gold-l);animation:qmspin 1s linear infinite}
+  .qmSpin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--gold-l);animation:qmspin 1s linear infinite;position:relative;flex:none}
+  .qmBall{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#d9d9d9);animation:qmspin 1s linear infinite reverse}
+  .qmSteps{display:flex;gap:6px;margin:6px 0 8px}.qmSteps span{flex:1;text-align:center;font:700 11px Inter,sans-serif;letter-spacing:.04em;padding:6px 4px;border-radius:8px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.55)}
+  .qmSteps span.on{background:rgba(242,193,78,.2);color:var(--gold-l);animation:qmpulse 1.4s ease-in-out infinite}
+  @keyframes qmpulse{50%{opacity:.6}}
+  .qmTip{font-size:12.5px;color:#f3d7a8;background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;min-height:34px}
   @keyframes qmspin{to{transform:rotate(360deg)}}
   .rankTag{display:inline-block;font:800 10px Inter;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;vertical-align:1px;white-space:nowrap}
   .rankTag.t4{background:rgba(242,193,78,.25);color:var(--gold-l)}.rankTag.t5{background:linear-gradient(90deg,#5ad1ff55,#c27bff55);color:#fff}
@@ -3395,7 +3412,7 @@
   const BALL_LINES = [['none', 'No line', 0], ['black', 'Black line', 200], ['red', 'Red line', 400], ['triple', 'Triple track', 1200], ['gold', 'Gold stripe', 1800], ['candy', 'Candy cane', 0],
     // (Dec 5 2026) full ball designs
     ['smile', 'Smiley', 800], ['dots', 'Polka dots', 900], ['half', 'Two-tone', 1200], ['stars', 'Stars', 1500], ['checker', 'Checkered', 2000],
-    ['flame', 'Flames', 2500], ['galaxy', 'Galaxy', 5000]].map(([i, n, p]) => [i, n, salePrice(p)]);   // candy cane: Christmas Pass only
+    ['flame', 'Flames', 2500], ['galaxy', 'Galaxy', 5000], ['snowflake', 'Snowflake', 0]].map(([i, n, p]) => [i, n, salePrice(p)]);   // candy cane and snowflake: Christmas Pass only
   // (Dec 5 2026) ball trails: the line your ball leaves in the air. Rainbow and fire change colour as it flies.
   const TRAILS = [['gold', 'Gold', 0, '#FFE08A'], ['white', 'White', 300, '#ffffff'], ['red', 'Red', 600, '#ff4a5e'], ['sky', 'Sky', 600, '#7cc7ff'],
     ['lime', 'Lime', 600, '#8ef07a'], ['purple', 'Purple', 900, '#c49bff'], ['fire', 'Fire', 2500, 'fire'], ['rainbow', 'Rainbow', 4000, 'rainbow']].map(([i, n, p, c]) => [i, n, salePrice(p), c]);
@@ -3426,6 +3443,12 @@
       g.fillStyle = '#222'; g.beginPath(); g.arc(cx - 10, cy - 8, 4, 0, Math.PI * 2); g.arc(cx + 10, cy - 8, 4, 0, Math.PI * 2); g.fill();
       g.strokeStyle = '#222'; g.lineWidth = 3.5; g.beginPath(); g.arc(cx, cy + 2, 15, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); }
     if (look.line === 'candy') { for (let k = -2; k <= 2; k++) band(H / 2 + k * 9 - 2, 5, k % 2 ? '#1f8a3e' : '#d81f3a'); }
+    if (look.line === 'snowflake') {   // (Dec 8 2026) Christmas Pass tier 18: icy blue with white snowflakes
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#dff1ff'); gr.addColorStop(1, '#9fd0f5'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+      for (let y = 18; y < H; y += 40) for (let x = (y / 40 % 2) * 26 + 14; x < W; x += 52) { const rr = 9; g.lineWidth = 2.2;
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, ex = x + Math.cos(a) * rr, ey = y + Math.sin(a) * rr; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey);
+          const bx = x + Math.cos(a) * rr * 0.6, by = y + Math.sin(a) * rr * 0.6; g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + 0.7) * 3.5, by + Math.sin(a + 0.7) * 3.5); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a - 0.7) * 3.5, by + Math.sin(a - 0.7) * 3.5); g.stroke(); } } }
     if (look.line === 'triple') { band(H / 2 - 11, 5, '#d81f3a'); band(H / 2 - 3, 6, '#2747a8'); band(H / 2 + 6, 5, '#d81f3a'); }
     // little brand mark
     g.save(); g.translate(W * 0.25, H / 2 + (['none', 'smile', 'dots', 'stars', 'galaxy'].includes(look.line) ? 0 : look.line === 'half' ? -14 : 18)); const [lr, lg, lb] = hexRgb(c[1]); g.fillStyle = c[3] === 'matte' || lr * 0.3 + lg * 0.59 + lb * 0.11 < 95 ? '#e8e8e8' : '#1c1c22';
@@ -4946,7 +4969,29 @@
       else { leaf.scale.set(t.r, t.r * 1.05, t.r); leaf.position.set(t.x, ty + lift + t.r, t.y); }
       leaf.rotation.y = i * 1.7; leaf.castShadow = true;
       holeGroup.add(trunk, leaf);
+      if (pine && i < h.trees.length) t.xb = ty + lift - 1;   // (for the Christmas decorations below)
     });
+    // (Dec 8 2026) Christmas: the pine trees by the course (not the far-off scenery) are dressed as Christmas trees,
+    // with red, gold and blue baubles and a gold star on top
+    let xmasNow = false; try { xmasNow = isXmas(); } catch (e) {}
+    if (pine && xmasNow && !h.mini && h.trees.length) {
+      const cols = [0xd81f3a, 0xF2C14E, 0x3a7bd5, 0xffffff], per = 9, trees = h.trees.filter(t => t.xb != null);
+      const oGeo = new THREE.SphereGeometry(1, 10, 8), sGeo = new THREE.OctahedronGeometry(1, 0); disposables.push(oGeo, sGeo);
+      const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
+      const rr = makeRng(h.yds * 3 + 17);
+      cols.forEach((c, ci) => {
+        const mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: ci === 3 ? 0.5 : 0.35, roughness: 0.3, metalness: 0.4 }); disposables.push(mat);
+        const inst = new THREE.InstancedMesh(oGeo, mat, trees.length * per); let n = 0;
+        trees.forEach((t, ti) => { const R = t.r * 0.85, H = t.r * 2.2;
+          for (let k = 0; k < per; k++) { if ((k + ti + ci) % cols.length) continue; const f = 0.12 + rr() * 0.72, a = rr() * Math.PI * 2, rad = R * (1 - f) + 0.15, sz = Math.max(0.22, t.r * 0.055);
+            V.set(t.x + Math.cos(a) * rad, t.xb + f * H, t.y + Math.sin(a) * rad); S.set(sz, sz, sz); M4.compose(V, Q, S); inst.setMatrixAt(n++, M4); } });
+        inst.count = n; inst.instanceMatrix.needsUpdate = true; if (n) holeGroup.add(inst);
+      });
+      const starMat = new THREE.MeshStandardMaterial({ color: 0xFFE08A, emissive: 0xF2C14E, emissiveIntensity: 0.8, metalness: 0.6, roughness: 0.25 }); disposables.push(starMat);
+      const stars = new THREE.InstancedMesh(sGeo, starMat, trees.length);
+      trees.forEach((t, i) => { const sz = Math.max(0.35, t.r * 0.12); V.set(t.x, t.xb + t.r * 2.2 + sz * 0.5, t.y); S.set(sz * 0.8, sz * 1.2, sz * 0.8); M4.compose(V, Q, S); stars.setMatrixAt(i, M4); });
+      stars.instanceMatrix.needsUpdate = true; holeGroup.add(stars);
+    }
 
     if (h.mini) buildMiniProps(h);
     // tee markers
@@ -6152,8 +6197,47 @@
   // ================= (Dec 5 2026) Christmas event: Mon Dec 7 – Christmas Day (Dec 25) 2026, Eastern time =================
   // · 1.5× XP on every hole and round for the whole event, 3× on Christmas Day
   // · Candy canes 🍬: a temporary event currency earned while playing (they only count during the event and disappear after it)
-  // · the Christmas Pass: a short, easy 12-tier pass unlocked with candy canes (claim each tier in the Awards tab)
+  // · the Christmas Pass: a 25-tier pass (was 12) unlocked with candy canes (claim each tier in the Awards tab)
   // · limited-time badges: earn them during their window or they're gone for good
+  // (Dec 8 2026) Christmas snow on the menus (see .snowcap): Play, Golfer and Clubs tabs, the Mini Golf button, the money and
+  // level up top (flakes fall off them now and then), the golfer preview (snow falling), and the boxes in the Clubs tab.
+  // Every drift gets a random size and spot so it looks like it fell there. Only during the Christmas event.
+  const SNOW_SEL = '.tabs button[data-tab="play"], .tabs button[data-tab="golfer"], .tabs button[data-tab="clubs"], #miniBtn, #homeLv, #homeCoins, #clubList .cchip, #clubList .chero, #clubList .upcard';
+  function snowCap(el) {
+    if (el.querySelector(':scope > .snowcap')) return;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    const R = Math.random, w = 45 + R() * 45, l = R() * (100 - w), cap = document.createElement('i');
+    cap.className = 'snowcap'; cap.setAttribute('aria-hidden', 'true');
+    cap.style.left = l + '%'; cap.style.width = w + '%'; cap.style.height = (6 + R() * 5).toFixed(1) + 'px';
+    cap.style.setProperty('--a', (5 + R() * 25).toFixed(0) + '%'); cap.style.setProperty('--b', (5 + R() * 30).toFixed(0) + '%');
+    for (let k = 0, n = R() < 0.6 ? 1 + (R() * 2 | 0) : 0; k < n; k++) { const d = document.createElement('i'); d.style.left = (15 + R() * 70).toFixed(0) + '%'; d.style.height = (4 + R() * 4).toFixed(0) + 'px'; cap.appendChild(d); }
+    el.appendChild(cap);
+  }
+  function snowAll() {
+    let on = false; try { on = isXmas(); } catch (e) {}
+    if (!on) return;
+    document.querySelectorAll(SNOW_SEL).forEach(snowCap);
+    const st = document.querySelector('.gstage');
+    if (st && !st.querySelector('.gsnow')) { const g = document.createElement('div'); g.className = 'gsnow';
+      for (let k = 0; k < 26; k++) { const b = document.createElement('b'), R = Math.random; b.style.left = (R() * 100).toFixed(1) + '%'; const sz = 2 + R() * 4; b.style.width = b.style.height = sz.toFixed(1) + 'px';
+        b.style.animationDuration = (5 + R() * 6).toFixed(1) + 's'; b.style.animationDelay = (-R() * 10).toFixed(1) + 's'; b.style.setProperty('--dx', ((R() - 0.5) * 50).toFixed(0) + 'px'); g.appendChild(b); }
+      st.appendChild(g); }
+  }
+  let snowQ = 0;
+  new MutationObserver(() => { if (snowQ || ($('home') && $('home').classList.contains('hidden'))) return; snowQ = requestAnimationFrame(() => { snowQ = 0; try { snowAll(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => { try { snowAll(); } catch (e) {} }, 500);
+  // now and then a few flakes drop off the money and the level
+  setInterval(() => {
+    let on = false; try { on = isXmas(); } catch (e) {}
+    if (!on || document.hidden || $('home').classList.contains('hidden') || Math.random() < 0.45) return;
+    const el = $(Math.random() < 0.5 ? 'homeCoins' : 'homeLv'), b = el && el.getBoundingClientRect(); if (!b || !b.width) return;
+    for (let k = 0, n = 2 + (Math.random() * 3 | 0); k < n; k++) setTimeout(() => {
+      const f = document.createElement('i'); f.className = 'snowflake'; const sz = 3 + Math.random() * 4;
+      f.style.width = f.style.height = sz.toFixed(1) + 'px'; f.style.left = (b.left + 6 + Math.random() * (b.width - 12)) + 'px'; f.style.top = (b.top - 2) + 'px';
+      f.style.setProperty('--dx', ((Math.random() - 0.5) * 30).toFixed(0) + 'px'); f.style.setProperty('--dy', (50 + Math.random() * 50).toFixed(0) + 'px'); f.style.setProperty('--t', (1.8 + Math.random() * 1.6).toFixed(2) + 's');
+      document.body.appendChild(f); setTimeout(() => f.remove(), 3600);
+    }, k * 260);
+  }, 4000);
   const XMAS_START = '2026-12-07', XMAS_END = '2026-12-25', XMAS_DAY = '2026-12-25', XMAS_TEASE = '2026-11-30';
   const evDay = () => window.__sgDay || etYMD();   // (window.__sgDay = 'YYYY-MM-DD' in the console to preview another day)
   const isXmas = () => { const d = evDay(); return d >= XMAS_START && d <= XMAS_END; };
@@ -6161,7 +6245,7 @@
   const daysLeftTo = end => { const a = new Date(evDay() + 'T12:00:00Z'), b = new Date(end + 'T12:00:00Z'); return Math.max(0, Math.round((b - a) / 864e5)); };
   save.xmas = save.xmas || { cc: 0, got: {} };
   if (!save.xmas.got) save.xmas.got = {};
-  const CANE_PER_TIER = 25;
+  const CANE_PER_TIER = 20;   // (Dec 8 2026) 25 tiers now, so a tier takes 20 canes instead of 25
   // [icon, name, what, give, big?]
   const XPASS = [
     ['cash', '$300', 'Cash', lvCash(300)],
@@ -6175,7 +6259,21 @@
     ['bag', 'Candy Cane bag', 'Golf bag · Golfer › Golf Bag', () => { save.unlocks.xmasBag = true; }, 1],
     ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
     ['cash', '$1,500', 'Cash', lvCash(1500)],
-    ['gift', '$2,500 + badge', 'Cash and the Candy Cane Collector badge', lvCash(2500), 1],
+    ['gift', '$2,500', 'Cash', lvCash(2500), 1],
+    // (Dec 8 2026) the pass goes to 25 tiers (tiers 1-12 are unchanged, so anything already claimed stays claimed)
+    ['cash', '$1,000', 'Cash', lvCash(1000)],
+    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['cash', '$1,200', 'Cash', lvCash(1200)],
+    ['up', '2 free upgrades', 'Power, Accuracy or Control', lvToken(2)],
+    ['cash', '$1,500', 'Cash', lvCash(1500)],
+    ['ball', 'Snowflake ball', 'Ball design · Golfer › Ball', lvLine('snowflake'), 1],
+    ['up', '3 free upgrades', 'Power, Accuracy or Control', lvToken(3)],
+    ['cash', '$2,000', 'Cash', lvCash(2000)],
+    ['up', '3 free upgrades', 'Power, Accuracy or Control', lvToken(3)],
+    ['cash', '$2,500', 'Cash', lvCash(2500)],
+    ['up', '4 free upgrades', 'Power, Accuracy or Control', lvToken(4)],
+    ['cash', '$3,000', 'Cash', lvCash(3000)],
+    ['gift', '$5,000 + badge', 'Cash and the Candy Cane Collector badge', lvCash(5000), 1],
   ].map(([ic, name, what, give, big], i) => ({ t: i + 1, need: (i + 1) * CANE_PER_TIER, ic, name, what, give, big: !!big }));
   const xmasTier = () => Math.min(XPASS.length, Math.floor((save.xmas.cc | 0) / CANE_PER_TIER));
   const xpassReady = () => isXmas() ? XPASS.filter(r => r.t <= xmasTier() && !save.xmas.got[r.t]) : [];
@@ -7265,7 +7363,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.07k';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8310,6 +8408,7 @@
       if (pl.join && !(MP && MP.started)) { const err = await joinMatch(pl.join); if (err) { setMsg(err); setTab('match'); } }
     }
     renderMpCard(); if (tab === 'match') renderMatchTab();
+    rkCheckReturn().catch(() => {});
   }
 
   // ---- Matches: create, join, lobby ----
@@ -8446,7 +8545,9 @@
     while (HOLES.length <= h0) HOLES.push(mpHole(HOLES.length));
     const res = mpResult();
     if (res.done) { MP.h = Math.max(0, h0 - 1); loadHole(MP.h); MP.holeDone = true; return mpFinish(res); }
-    if (h0 > 0 && res.next < h0) { MP.h = h0 - 1; loadHole(MP.h); MP.holeDone = true; showMpCard(); return; }
+    if (h0 > 0 && res.next < h0 && !(mpIndep() && h0 < MP.n)) { MP.h = h0 - 1; loadHole(MP.h); MP.holeDone = true; showMpCard(); return; }
+    if (h0 === 0 && m.qm) { const o = MP.teams[1 - MP.team] && MP.teams[1 - MP.team][0];   // (Dec 8 2026) a proper "match found" intro
+      setTimeout(() => showBanner(m.ranked ? '⚔️ RANKED MATCH' : '🤝 CASUAL MATCH', `You vs ${o ? mpName(o) : 'Golfer'}${m.ranked && o && m.players[o] ? ` (${rankOf(m.players[o].rp | 0).name})` : ''} · ${MP.n} holes · ${MP.course.name.replace(/ · Random \d+/, '')}`, 3), 200); }
     mpLoadHole(h0);
   }
   function mpLoadHole(h) {
@@ -8594,6 +8695,11 @@
       + `<span class="ms">${esc(st)}</span>`;
   }
 
+  // (Dec 8 2026) in Ranked and Casual (1v1 stroke play) you don't wait for the other golfer between holes: play your 6 holes at
+  // your own pace and the scores are compared at the end (a playoff still needs both of you).
+  const mpIndep = () => !!(MP && MP.doc && MP.doc.qm && !MP.coop && !mpTeamFmt());
+  const myNextHole = () => { let h = 0; while (h < MP.n && teamScore(h, MP.team) != null) h++; return h; };
+  const oppThru = () => { const o = MP.teams.map((_, t) => t).find(t => t !== MP.team); let k = 0; while (k < MP.n && teamScore(k, o) != null) k++; return { t: o, k }; };
   // Between holes: the match card. "Next hole" waits until every team has finished this hole.
   function showMpCard() {
     state = 'mpCard';
@@ -8625,7 +8731,13 @@
     $('mpEarn').innerHTML = '';
     $('mpHome').style.display = 'none';
     let stat;
-    if (!hDone) {
+    const ind = mpIndep() && !res.done && !res.playoff, myN = ind ? myNextHole() : 0;
+    if (ind) {
+      const o = oppThru(), mine = relOf(MP.team, MP.n), theirs = relOf(o.t, MP.n), away = m.players && Object.entries(m.players).some(([u, p]) => u !== fbUser.uid && p.away && !(p.back > p.away) && !p.left);
+      stat = myN < MP.n ? `You're <b>${fmtRel(mine.r)}</b> thru ${mine.k} · ${esc(teamLabel(o.t))} is <b>${fmtRel(theirs.r)}</b> thru ${o.k}. No waiting: play on!`
+        : `You're done at <b>${fmtRel(mine.r)}</b>! Waiting for ${esc(teamLabel(o.t))} to finish (thru ${o.k} of ${MP.n}, ${fmtRel(theirs.r)})…`;
+      if (away) stat += `<div class="gnote">⏳ ${esc(teamLabel(o.t))} left the game. If they're not back in a few seconds, you win by forfeit.</div>`;
+    } else if (!hDone) {
       const waiting = (res.lead || []).filter(t => teamScore(MP.h, t) == null).map(t => teamLabel(t));
       stat = `Waiting for <b>${esc(waiting.join(' and '))}</b> to finish hole ${MP.h + 1}…` + LOAD_NOTE;
     } else if (MP.coop) {
@@ -8641,8 +8753,8 @@
     const out = res.playoff && !res.lead.includes(MP.team);
     $('mpStat').innerHTML = stat;
     const go = $('mpGo');
-    go.style.display = ''; go.disabled = !hDone || out;
-    go.textContent = !hDone || out ? 'Waiting…' : res.next >= MP.n ? 'Playoff hole ▶︎' : 'Next hole ▶︎';
+    go.style.display = ''; go.disabled = ind ? myN >= MP.n : (!hDone || out);
+    go.textContent = ind ? (myN >= MP.n ? 'Waiting for the other golfer…' : `Hole ${myN + 1} ▶︎`) : !hDone || out ? 'Waiting…' : res.next >= MP.n ? 'Playoff hole ▶︎' : 'Next hole ▶︎';
     const ff = $('mpForfeit'); ff.style.display = MP.coop ? 'none' : ''; ff.textContent = m.ranked ? `🏳️ Forfeit match (−${RANK_FORFEIT} RP)` : '🏳️ Forfeit match';
   }
   $('mpForfeit').addEventListener('click', () => { ensureAudio(); sfx.click(); if (MP && MP.started && !MP.over && confirm(mpQuitMsg())) mpQuit(); });
@@ -8653,6 +8765,7 @@
     const res = mpResult();
     if (res.done) return mpFinish(res);
     if (res.playoff && !res.lead.includes(MP.team)) return;
+    if (mpIndep() && !res.playoff) { const n = myNextHole(); if (n < MP.n) mpLoadHole(n); return; }
     if (res.next > MP.h) mpLoadHole(res.next);
   });
   $('mpHome').addEventListener('click', () => { ensureAudio(); sfx.click(); closeMatch(); showHome(); setTab('play'); });
@@ -8694,22 +8807,68 @@
     if (won) { burst(160); sfx.perfect(); }
   }
   const RANK_FORFEIT = 25;   // leaving a ranked match costs more than losing it (-18), so quitting never pays
+  // ================= (Dec 8 2026) Ranked: reloading = forfeit unless you're back within 10 seconds; 4+ forfeits in a week = no Ranked =================
+  //  · Leaving the page (reload, closing the tab) in the middle of a ranked match marks you "away" (in the match and on this device).
+  //    Back within 10 seconds and the game puts you straight back in the match. Any later and it's a forfeit (−25 RP).
+  //  · Your opponent's game sees you away; after 12 seconds with no sign of you it marks you as left and they win by forfeit.
+  //  · Forfeit more than 3 ranked matches in 7 days and Ranked is switched off for you until the oldest one is a week old.
+  const RK_BACK_MS = 10000, RK_FF_MAX = 3, RK_FF_WINDOW = 7 * 86400000;
+  const BOOT_AT = Date.now();
+  const rkFFs = () => (save.rkFF || []).filter(t => Date.now() - t < RK_FF_WINDOW);
+  const rankedLockedUntil = () => { const f = rkFFs().sort((a, b) => a - b); return f.length > RK_FF_MAX ? f[f.length - RK_FF_MAX - 1] + RK_FF_WINDOW : 0; };
+  function rkCountForfeit() { save.rkFF = rkFFs().concat(Date.now()); persist(); }
+  function rkAwayGet() { try { return JSON.parse(localStorage.getItem('sg-rkaway') || 'null'); } catch (e) { return null; } }
+  function rkAwaySet(v) { try { if (v) localStorage.setItem('sg-rkaway', JSON.stringify(v)); else localStorage.removeItem('sg-rkaway'); } catch (e) {} }
+  window.addEventListener('pagehide', () => {
+    if (!MP || !MP.started || MP.over || !MP.doc || !MP.doc.ranked || !fbUser) return;
+    const now = Date.now(); rkAwaySet({ id: MP.id, at: now });
+    try { matchRef(MP.id).update(FP('players', fbUser.uid, 'away'), now); } catch (e) {}
+  });
+  // the ranked penalty when you forfeit (the button, or not coming back in time)
+  function rkPenalty(id, why) {
+    const rr = save.mp[id] || (save.mp[id] = { at: Date.now() });
+    if (rr.ranked != null || rr.settled || !fbUser) return;
+    const before = save.rank.rp | 0;
+    save.rank.rp = Math.max(0, before - RANK_FORFEIT); save.rank.l = (save.rank.l | 0) + 1;
+    rr.ranked = save.rank.rp - before; rr.settled = 1;
+    rkCountForfeit();
+    ranksRef().doc(fbUser.uid).set({ name: boardName(), uid: fbUser.uid, rp: save.rank.rp, w: save.rank.w | 0, l: save.rank.l, at: Date.now() }).catch(() => {});
+    rankLb = null;
+    const left = RK_FF_MAX + 1 - rkFFs().length;
+    setTimeout(() => setMsg(`${why || 'You forfeited the ranked match'}: ${rr.ranked} RP.${rankedLockedUntil() ? ' Ranked is off for you for now: too many forfeits this week.' : left <= 1 ? ` One more forfeit this week and Ranked is switched off for you.` : ''}`), 300);
+  }
+  // after signing in: came back from a reload in the middle of a ranked match?
+  async function rkCheckReturn() {
+    const a = rkAwayGet(); if (!a || !fbUser) return;
+    rkAwaySet(null);
+    if (BOOT_AT - a.at <= RK_BACK_MS && save.mpActive === a.id) {
+      try { await matchRef(a.id).update(FP('players', fbUser.uid, 'back'), Date.now()); } catch (e) {}
+      const err = await joinMatch(a.id); if (!err) { setTimeout(() => showBanner('Back in the match', 'You made it back in time: no forfeit', 2.2), 800); return; }
+    }
+    // too late: it's a forfeit
+    try { await matchRef(a.id).update(FP('players', fbUser.uid, 'left'), true); } catch (e) {}
+    rkPenalty(a.id, `You left a ranked match and didn't come back within ${RK_BACK_MS / 1000} seconds, so it's a forfeit`);
+    if (save.mpActive === a.id) { save.mpActive = null; persist(); }
+    renderMpCard();
+  }
+  // in a match: an opponent who left the page and hasn't come back in 12 seconds is marked as left (you win by forfeit)
+  setInterval(() => {
+    if (!MP || !MP.started || MP.over || !MP.doc || !MP.doc.ranked || !fbUser) return;
+    const now = Date.now();
+    for (const [u, p] of Object.entries(MP.doc.players || {})) {
+      if (u === fbUser.uid || p.left || !p.away || (p.back && p.back > p.away)) continue;
+      if (now - p.away > RK_BACK_MS + 2000) matchRef(MP.id).update(FP('players', u, 'left'), true).catch(() => {});
+      else if (state === 'mpCard') { const e = $('mpStat'); if (e && !e.dataset.away) { e.dataset.away = 1; } }
+    }
+  }, 2000);
   function mpQuitMsg() {
     const m = MP.doc || {};
-    if (m.ranked) return `Forfeit this ranked match? It counts as a loss and you lose ${RANK_FORFEIT} RP.`;
+    if (m.ranked) return `Forfeit this ranked match? It counts as a loss, you lose ${RANK_FORFEIT} RP, and it's forfeit ${rkFFs().length + 1} of ${RK_FF_MAX} allowed this week (more than that and Ranked switches off for a week).`;
     return m.wager ? `Forfeit the match? Your team loses and you lose your ${money(m.wager)} wager.` : 'Forfeit the match? It counts as a loss.';
   }
   async function mpQuit() {
     const id = MP.id, m = MP.doc || {};
-    const rr = save.mp[id] || (save.mp[id] = { at: Date.now() });
-    if (m.ranked && rr.ranked == null && !rr.settled && fbUser) {
-      const before = save.rank.rp | 0;
-      save.rank.rp = Math.max(0, before - RANK_FORFEIT); save.rank.l = (save.rank.l | 0) + 1;
-      rr.ranked = save.rank.rp - before;
-      ranksRef().doc(fbUser.uid).set({ name: boardName(), uid: fbUser.uid, rp: save.rank.rp, w: save.rank.w | 0, l: save.rank.l, at: Date.now() }).catch(() => {});
-      rankLb = null;
-      setTimeout(() => setMsg(`You forfeited the ranked match: ${rr.ranked} RP.`), 300);
-    }
+    if (m.ranked) rkPenalty(id);   // (Dec 8 2026) also counts toward the 3-a-week forfeit limit
     try { await matchRef(id).update(FP('players', fbUser.uid, 'left'), true); } catch (e) {}
     const rec = save.mp[id] || (save.mp[id] = {}); rec.settled = 1; save.mpActive = null; persist();
     closeMatch(); showHome(); setTab('play');
@@ -8772,6 +8931,10 @@
   let QM = null;   // { kind, at, unsub, timer, poll }
   async function qmFind(kind) {
     if (QM || (MP && MP.doc)) return '';
+    if (kind === 'ranked' && rankedLockedUntil()) {
+      const t = new Date(rankedLockedUntil());
+      return `Ranked is off for you: you forfeited more than ${RK_FF_MAX} ranked matches this week. It's back ${t.toLocaleDateString(undefined, { weekday: 'long' })} at ${t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}. Casual is still open.`;
+    }
     const uid = fbUser.uid, at = Date.now();
     QM = { kind, at };
     renderMatchTab();
@@ -8896,17 +9059,22 @@
     el.innerHTML = rankLb.length ? `<div class="rows">${rankLb.map((r, i) => `<div${r.uid === me ? ' style="color:var(--gold-l)"' : ''}><span>${i + 1}. ${esc(r.name || 'Golfer')} ${rankHtml(r.rp)}</span><b>${r.rp} RP</b></div>`).join('')}</div>`
       : '<div class="empty">No ranked matches yet. Be the first!</div>';
   }
+  const QM_TIPS = ['Tip: you can slide your ball left or right on the tee before your first shot.', 'Tip: in Ranked you play at your own pace: no waiting between holes.',
+    'Tip: beating a higher-ranked golfer is worth more RP.', 'Tip: leaving or reloading in Ranked is a forfeit unless you\'re back within 10 seconds.', 'Tip: a tie after 6 holes goes to a sudden-death playoff.'];
+  setInterval(() => { const e = document.getElementById('qmTip'); if (e && QM) { const i = Math.floor((Date.now() - QM.at) / 5000) % QM_TIPS.length; if (e.textContent !== QM_TIPS[i]) e.textContent = QM_TIPS[i]; } }, 1000);
   function qmHtml() {
     const r = rankOf(save.rank.rp), rk = save.rank;
     if (QM) return `<div class="mpbox qmBox"><div class="lh">${QM.kind === 'ranked' ? 'RANKED' : 'CASUAL'} · SEARCHING</div>
-        <div class="qmSearch"><div class="qmSpin"></div><div><b>Looking for a golfer…</b><small id="qmTime">0s</small><small id="qmWait" style="display:block;margin-top:2px;opacity:.85"></small></div></div>
-        <div class="gnote">1v1 stroke play · random ${QM_HOLES} holes. Stay on this screen; the match starts as soon as someone is found.</div>${LOAD_NOTE}
+        <div class="qmSearch"><div class="qmSpin"><i class="qmBall"></i></div><div><b>Looking for a golfer…</b><small id="qmTime">0s</small><small id="qmWait" style="display:block;margin-top:2px;opacity:.85"></small></div></div>
+        <div class="qmSteps"><span class="on">1 · Searching</span><span>2 · Golfer found</span><span>3 · Teeing off</span></div>
+        <div class="qmTip" id="qmTip">${QM_TIPS[0]}</div>
+        <div class="gnote">1v1 stroke play · random ${QM_HOLES} holes${QM.kind === 'ranked' ? ' · matched with golfers close to your rank (the range widens the longer you wait)' : ''}. Stay on this screen; the match starts as soon as someone is found, and you never wait between holes.</div>
         <button class="ghost" data-qmcancel="1" style="width:100%;margin-top:10px">Cancel</button></div>`;
     // (Nov 19 2026) Ranked and Casual are now two big, colour-coded cards you tap to search: no more guessing which is which
     return `<div class="mpbox qmBox"><div class="lh">PLAY ONLINE · PICK A MODE</div>
         <div class="qmModes">
           <button class="qmMode rk" data-qm="ranked"><span class="qmTag">COMPETITIVE</span><b>⚔️ Ranked</b><div class="qmAct" id="qmAct-ranked">${qActHtml('ranked')}</div>
-            <ul><li>Win = <b>gain RP</b>, lose = <b>lose RP</b></li><li>Climb ranks up to 💎 Pure Striker</li><li>Leaving = forfeit (−${RANK_FORFEIT} RP)</li></ul><em>Find ranked match ›</em></button>
+            <ul><li>Win = <b>gain RP</b>, lose = <b>lose RP</b></li><li>Climb ranks up to 💎 Pure Striker</li><li>Leaving or reloading = forfeit (−${RANK_FORFEIT} RP) unless you're back in 10s</li>${rankedLockedUntil() ? '<li style="color:#ffb3b3"><b>Off for you this week</b>: too many forfeits</li>' : rkFFs().length ? `<li>Forfeits this week: <b>${rkFFs().length}/${RK_FF_MAX}</b></li>` : ''}</ul><em>Find ranked match ›</em></button>
           <button class="qmMode cs" data-qm="casual"><span class="qmTag">JUST FOR FUN</span><b>🤝 Casual</b><div class="qmAct" id="qmAct-casual">${qActHtml('casual')}</div>
             <ul><li><b>No RP</b>: your rank never changes</li><li>Practice against real golfers</li><li>Leave any time, no penalty</li></ul><em>Find casual match ›</em></button>
         </div>
@@ -9060,7 +9228,7 @@
     if (P.w !== w || P.h !== h) { prevDirty = true; P.r.setSize(w, h, false); P.cam.aspect = w / h; P.cam.updateProjectionMatrix(); P.w = w; P.h = h; }
     const kind = clubKind(CLUBS[0]), B = P.g.B[kind];
     const hs = hand();
-    P.g.root.position.set(0, 0, -B / 2 * hs); P.ball.position.set(0, 0.04, B / 2 * hs); P.g.root.scale.z = hs; P.shadow.position.z = -B / 2 * hs + 0.05 * hs;
+    P.g.root.position.set(0, 0, -B / 2 * hs); P.ball.position.set(0.075, 0.04, (B / 2 + 0.04) * hs);   /* (Dec 8 2026) just in front of the clubface, not inside the club */ P.g.root.scale.z = hs; P.shadow.position.z = -B / 2 * hs + 0.05 * hs;
     if (P.paintFor !== CLUBS[0].id + clubColOf(CLUBS[0])) { P.paintFor = CLUBS[0].id + clubColOf(CLUBS[0]); paintClub(previewMats, CLUBS[0]); }
     // (update 2.4) the golfer stands still at address; drag the picture with your finger to spin it round
     P.turn.rotation.y = prevRot;
@@ -9230,7 +9398,7 @@
       return `<button data-ballc="${c}" title="${n}" class="${c.toLowerCase() === String(L.color).toLowerCase() ? 'on' : ''}" style="background:${fin === 'metal' ? `radial-gradient(circle at 35% 30%,#fff3b0,${c} 55%,#8a6416)` : fin === 'pearl' ? `radial-gradient(circle at 35% 30%,#fff,${c} 60%,#d9cdb8)` : c}">${own ? '' : `<em>${pr >= 1000 ? '$' + pr / 1000 + 'k' : '$' + pr}</em>`}</button>`;
     }).join('');
     const trails = TRAILS.map(([id, n, pr, c]) => `<button data-balltr="${id}" class="${(L.trail || 'gold') === id ? 'on' : ''}"><i class="trsw" style="background:${c === 'rainbow' ? 'linear-gradient(90deg,#ff4a5e,#ffb84a,#ffe066,#8ef07a,#7cc7ff,#c49bff)' : c === 'fire' ? 'linear-gradient(90deg,#ffe066,#ff7a1a,#d81f1f)' : c}"></i>${n}${ownsBall('trail', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
-    const lines = BALL_LINES.filter(([id]) => id !== 'candy' || TEST || save.ownedLook['ball-line:candy']).map(([id, n, pr]) => `<button data-balll="${id}" class="${L.line === id ? 'on' : ''}">${n}${ownsBall('line', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
+    const lines = BALL_LINES.filter(([id]) => (id !== 'candy' && id !== 'snowflake') || TEST || save.ownedLook['ball-line:' + id]).map(([id, n, pr]) => `<button data-balll="${id}" class="${L.line === id ? 'on' : ''}">${n}${ownsBall('line', id, pr) ? '' : `<br><small style="font:800 10px Inter;color:var(--gold)">${money(pr)}</small>`}</button>`).join('');
     const cn = ballColOf(L)[0], ln = (BALL_LINES.find(x => x[0] === L.line) || BALL_LINES[0])[1];
     return `<div class="gcard"><div class="sect" style="display:flex;justify-content:space-between">GOLF BALL<span>${money(save.coins)}</span></div>
       <div class="ballpv"><canvas id="ballPv" width="320" height="320"></canvas><div><b>${cn}</b><span>${ln}</span>
@@ -9888,7 +10056,7 @@
   // (Monday, Eastern time) and shared through meta/powerAvg. How far above or below average you are (in typical spreads)
   // is weighted, then squeezed through an S-curve: the average golfer scores 500, clearly better ~750, elite ~900, and 1000
   // can't quite be reached. Golfers with few holes are pulled toward 500 until they've played enough for the numbers to mean much.
-  const POW_MIN_HOLES = 9, POW_MIN_ROUNDS = 5;   // (Dec 7 2026) 9 holes gets you ranked (was 27 holes and 5 rounds); 5 rounds is only for the weekly average
+  const POW_MIN_HOLES = 1, POW_MIN_ROUNDS = 5;   // (Dec 8 2026) everyone who has played a hole is on the list, whatever their score (was 9 holes); 5 rounds is only for the weekly average
   const POW_STATS = [
     // key, label, weight, typical spread, lower is better?, format
     ['sc', 'Scoring vs par (per 18)', 0.4, 6, true, v => (v > 0 ? '+' : '') + v.toFixed(1)],
@@ -10000,7 +10168,7 @@
       // ties: the same Power Score shares a rank (T3 = tied for 3rd)
       const cnt = {}; ranked.forEach(r => { cnt[r.ps] = (cnt[r.ps] || 0) + 1; });
       ranked.forEach((r, i) => { r.rank = i && ranked[i - 1].ps === r.ps ? ranked[i - 1].rank : i + 1; r.tied = cnt[r.ps] > 1; });
-      powTop = ranked.slice(0, 10); powTopAt = Date.now();
+      powTop = ranked.slice(0, 100); powTopAt = Date.now();
       const mr = ranked.find(r => r.uid === me); powMyRank = mr ? mr.rank : null; powMyTied = !!(mr && mr.tied); powTotal = ranked.length;
     } catch (e) { powTop = powTop || []; }
     powTopLoading = false; if (tab === 'stats') renderPower();
@@ -10031,16 +10199,16 @@
     if (!ONLINE) board = '<div class="gnote">The global Power Rankings need the internet.</div>';
     else if (powTopLoading) board = '<div class="gnote">Loading the top 10…</div>';
     else if (!powTop) board = `<button class="main" data-powtop="1" style="width:100%">🏆 Show the global top 10</button>`;
-    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet. Play 9 holes with a leaderboard name to be the first!</div>';
+    else if (!powTop.length) board = '<div class="gnote">No ranked golfers yet. Play a hole with a leaderboard name to be the first!</div>';
     else {
       const rows = powTop.map((r, i) => { const t = powTier(r.ps | 0);
         return `<tr class="${r.uid === uid ? 'me' : ''}"><td class="rk">${r.tied ? 'T' : ''}${r.rank || i + 1}</td><td>${pName(r.uid, r.name)}<div style="font-size:11px;color:#c9a98a">${r.tied ? `<b style="color:#FFE08A">Tied with #${r.rank}</b> · ` : ''}${r.r | 0} rounds · ${(r.sc > 0 ? '+' : '') + Number(r.sc).toFixed(1)} per 18</div></td><td style="color:${t[2]};font-size:12px;font-weight:800">${t[1]}</td><td><b>${r.ps | 0}</b></td></tr>`; }).join('');
       const meRow = mine && !powTop.some(r => r.uid === uid) ? `<tr class="me powYou"><td class="rk">${powMyRank ? (powMyTied ? 'T' : '') + powMyRank : '—'}</td><td>You<div style="font-size:11px;color:#c9a98a">${powMyTied ? `<b style="color:#FFE08A">Tied with #${powMyRank}</b> · ` : ''}${me.r} rounds · ${(me.sc > 0 ? '+' : '') + me.sc.toFixed(1)} per 18</div></td><td style="color:${powTier(mine.score)[2]};font-size:12px;font-weight:800">${powTier(mine.score)[1]}</td><td><b>${mine.score}</b></td></tr>` : '';
-      board = `<table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table><div class="gnote" style="text-align:center">${powTotal} ranked golfers${powMyRank ? ` · you're ${powMyTied ? 'tied for ' : ''}#${powMyRank}` : ''}</div><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
+      board = `<div style="max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch"><table class="board powBoard"><tr><th></th><th>GOLFER</th><th>TIER</th><th>POWER</th></tr>${rows}${meRow}</table></div><div class="gnote" style="text-align:center">${powTotal} ranked golfers${powMyRank ? ` · you're ${powMyTied ? 'tied for ' : ''}#${powMyRank}` : ''}</div><button class="ghost sm" data-powtop="1" style="display:block;margin:8px auto 0">Refresh</button>`;
     }
     box.innerHTML = `<div class="sect" style="display:flex;justify-content:space-between">⚡ POWER RANKINGS<span style="letter-spacing:.06em">500 = average · 1000 = the best</span></div>${card}${board}
       <details class="gfold" style="margin-top:10px"><summary>HOW IT WORKS</summary><div class="gnote" style="margin:0 0 12px">Only skill counts: scoring vs par per 18 holes (40%), birdie-or-better rate (20%), par-or-better rate (15%), putts per hole (15%) and perfect strikes (10%). Gear like driving distance doesn't.
-        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, recalculated every Monday, but never easier than a golfer who shoots about <b>even par</b> per 18 (the rankings themselves never reset)${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average and <b>1,000 belongs to the golfer with the best overall stats</b> in the game (everyone above average is measured against them). Golfers on the same score are tied and share a rank (T3 = tied for #3). Until you've played a lot of holes your score is pulled toward 500. Ranked after ${POW_MIN_HOLES} holes; it updates after every round.</div></details>`;
+        Each one is compared with the <b>average Stryker</b>: the real average of every golfer with 5+ rounds, recalculated every Monday, but never easier than a golfer who shoots about <b>even par</b> per 18 (the rankings themselves never reset)${powAvgN ? ` (this week: ${powAvgN} golfers)` : ''}. Being better than average pushes you up a curve: 500 is average and <b>1,000 belongs to the golfer with the best overall stats</b> in the game (everyone above average is measured against them). Golfers on the same score are tied and share a rank (T3 = tied for #3). Until you've played a lot of holes your score is pulled toward 500. Everyone who has played is on the list; it updates after every round.</div></details>`;
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powtop]'); if (!b) return; e.stopPropagation(); ensureAudio(); sfx.click(); loadPowerTop(); }, true);
   // ================= (Dec 5 2026) Flagged holes: the easiest and hardest holes =================
@@ -11586,7 +11754,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.07j', NEWS_NUM = '5.1';
+  const NEWS_VER = '2026.12.08a', NEWS_NUM = '5.2';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11632,10 +11800,17 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
+    ['gift', '<b>🎄 The Christmas Pass now has 25 tiers</b> (was 12): more cash, more free upgrades, a new <b>Snowflake ball</b> at tier 18 and <b>$5,000 + the Candy Cane Collector badge</b> at tier 25. Tiers you already claimed stay claimed.'],
+    ['shield', '<b>Ranked and Casual: no more waiting between holes.</b> Play your 6 holes at your own pace and the scores are compared at the end. Finding a match looks better too.'],
+    ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
+    ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
+    ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling in the golfer preview, and the pine trees by the course are decorated as Christmas trees.'],
+  ];
+  const NEWS_51 = [
     ['star', '<b>🌊 New mini golf course: Cliffside Links.</b> Nine holes modelled on a famous clifftop course by the Pacific: the ocean all round, a stone bridge over the chasm, cypress trees, sea rocks, a lighthouse and the lodge. Find it on the mini golf page.'],
     ['flag', '<b>New: the Putting Green</b> (top of the Clubs tab, under the Driving Range): 30 balls and nine cups from 6 to 60 feet. It\'s flat, or pick a slope and which way it runs before you start. Hole putts and lag it close to earn a little cash.'],
     ['flag', '<b>Move your ball on the tee:</b> before your first shot, use the ◀ TEE ▶ buttons to slide the ball left or right along the tee box (real golf and mini golf).'],
-    ['chart', '<b>Power Rankings for everyone:</b> no more 5 rounds, just play 9 holes and you\'re on the list. <b>1,000 now goes to the golfer with the best overall stats</b>, and golfers on the same score show as tied (T3 · Tied with #3).'],
+    ['chart', '<b>Power Rankings for everyone:</b> no more 5 rounds or minimum holes: whatever your score is, you\'re on the list. <b>1,000 now goes to the golfer with the best overall stats</b>, and golfers on the same score show as tied (T3 · Tied with #3).'],
     ['star', '<b>Gold Star Deluxe fixes:</b> plinko pegs bounce like real pegs, loops keep the line you rolled in on (no more auto-straightening), Plinko Palace is steeper and its beach is now water, and the par 5 finale is a real par 5 with two castles and a volcano green.'],
     ['chart', '<b>Tougher holes and Power Rankings:</b> the holes everyone was tearing apart are longer and tighter (Founders Park most of all, with quicker, trickier greens), the average Stryker in Power Rankings now shoots about even par, and there\'s a new <b>pink</b> club colour.'],
     ['flag', '<b>Hole handicaps:</b> every hole shows its handicap (HCP 1 = the hardest), on the course page and when you step on the tee, like a real scorecard. Lots of holes also have proper golf names now.'],
@@ -11785,7 +11960,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['5.1', 'Dec 7, 2026', NEWS.map(n => n[1])],
+    ['5.2', 'Dec 8, 2026', NEWS.map(n => n[1])],
+    ['5.1', 'Dec 7, 2026', NEWS_51.map(n => n[1])],
     ['5.0', 'Dec 5, 2026', NEWS_50.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
     ['4.3', 'Nov 19, 2026', NEWS_43.map(n => n[1])],
