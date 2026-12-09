@@ -7155,8 +7155,17 @@
     for (const q of path) { const al = (q.x - ball.x) * u.x + (q.y - ball.y) * u.y; lat = (q.x - ball.x) * ur.x + (q.y - ball.y) * ur.y; if (al >= d) break; }
     const ft = Math.abs(lat) * 3, rise = (terrainH(hole, pin.x, pin.y) - terrainH(hole, ball.x, ball.y)) * 36;
     // a caddie's read, not a laser: break in rounded cups, the slope in inches and how fast the green is
-    const cups = Math.round(ft / 0.35), side = lat > 0 ? '▶︎' : '◀︎';
-    $('readerBreak').textContent = cups < 1 ? (ft < 0.08 ? 'Straight' : 'Inside the cup') : cups > 8 ? `Big break ${side}` : `About ${cups} cup${cups > 1 ? 's' : ''} ${side}`;
+    // (Dec 8 2026) the read now says where to AIM (the opposite side to the break), in golfer's steps: inside the edge, the edge,
+    // a ball outside the edge, then cups (in halves). Before it only showed the break as "About 1 cup ▶", which people read as aim
+    // right, so straight-looking putts slid off to the side.
+    const inch = Math.abs(lat) * 36, aimSide = lat > 0 ? 'left' : 'right', brk = lat > 0 ? 'right' : 'left', arrow = lat > 0 ? '◀︎' : '▶︎';
+    const cupsH = Math.round(inch / 4.25 * 2) / 2, cupTxt = n => `${n === Math.floor(n) ? n : (Math.floor(n) || '') + '½'} cup${n > 1 ? 's' : ''}`;
+    $('readerBreak').textContent = inch < 0.75 ? 'Straight · aim at the middle'
+      : inch < 1.6 ? `${arrow} Aim inside the ${aimSide} edge`
+      : inch < 2.7 ? `${arrow} Aim at the ${aimSide} edge`
+      : inch < 4.6 ? `${arrow} Aim 1 ball outside the ${aimSide} edge`
+      : cupsH > 8 ? `${arrow} Big break: aim 8+ cups ${aimSide}`
+      : `${arrow} Aim ${cupTxt(Math.max(1, cupsH))} ${aimSide} (breaks ${brk})`;
     $('readerSlope').textContent = (Math.abs(rise) < 0.5 ? 'Flat' : `${rise > 0 ? '▲ Uphill' : '▼ Downhill'} ${Math.abs(rise).toFixed(0)} in`)
       + (hole.mini ? '' : ` · Stimp ${hole.stimp} (${stimpName(hole.stimp)})`);
   }
@@ -7363,7 +7372,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.08b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11754,7 +11763,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.08a', NEWS_NUM = '5.2';
+  const NEWS_VER = '2026.12.08b', NEWS_NUM = '5.2';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11803,6 +11812,7 @@
     ['gift', '<b>🎄 The Christmas Pass now has 25 tiers</b> (was 12): more cash, more free upgrades, a new <b>Snowflake ball</b> at tier 18 and <b>$5,000 + the Candy Cane Collector badge</b> at tier 25. Tiers you already claimed stay claimed.'],
     ['shield', '<b>Ranked and Casual: no more waiting between holes.</b> Play your 6 holes at your own pace and the scores are compared at the end. Finding a match looks better too.'],
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
+    ['flag', '<b>Clearer putting reads:</b> the green reader now tells you where to <b>aim</b>: inside the edge, the edge, 1 ball outside the edge, or how many cups (in halves) left or right, plus which way it breaks.'],
     ['chart', '<b>Power Rankings: everyone is on the list</b>, whatever your score, as soon as you\'ve played a hole.'],
     ['star', '<b>❄️ It\'s snowing:</b> snow on the menus, flakes falling in the golfer preview, and the pine trees by the course are decorated as Christmas trees.'],
   ];
