@@ -375,6 +375,9 @@
   .snowcap i{position:absolute;bottom:-4px;width:3.5px;height:6px;background:#fbfdff;border-radius:0 0 3px 3px;box-shadow:0 1px 1px rgba(0,0,0,.15)}
   .snowline{position:absolute;left:0;right:0;height:22px;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
   .snowline svg{display:block;width:100%;height:100%}
+  .powHome{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(135deg,rgba(242,193,78,.18),rgba(30,3,8,.6));color:#fff;text-align:left;cursor:pointer}
+  .powHome .pwI{font-size:24px}.powHome .pwT{flex:1;display:flex;flex-direction:column}.powHome .pwT b{font:800 13px Inter,sans-serif;letter-spacing:.08em;color:var(--gold-l)}
+  .powHome .pwT small{font-size:12px;color:#f3d7a8;margin-top:2px}.powHome .pwS{min-width:48px;text-align:center;font:800 18px Oswald,Inter,sans-serif;border:2px solid;border-radius:10px;padding:4px 6px}
   .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
   @keyframes snowfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,8px),var(--dy,70px));opacity:0}}
   .gsnow{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -1358,7 +1361,7 @@
   <main class="hbody">
     <div class="wrap">
       <div id="err" class="hidden">Your browser couldn't start 3D graphics. Try Chrome or Safari with hardware acceleration turned on.</div>
-      <section id="tab-play"><aside class="playSide"><div class="adSlot" data-slot="home"></div><div id="xmasCard"></div><div id="aceBar"></div><div id="mpCard"></div><div id="ctpCard"></div><div id="cupCard"></div><div id="tourCard"></div></aside>
+      <section id="tab-play"><aside class="playSide"><div class="adSlot" data-slot="home"></div><div id="xmasCard"></div><div id="powHome"></div><div id="aceBar"></div><div id="mpCard"></div><div id="ctpCard"></div><div id="cupCard"></div><div id="tourCard"></div></aside>
         <div class="playMain"><div class="sect">CHOOSE A COURSE</div><div id="courseList"></div></div></section>
       <section id="tab-admin" class="hidden"><div id="adminBody"></div></section>
       <section id="tab-course" class="hidden"><div id="courseDetail"></div></section>
@@ -6350,7 +6353,7 @@
     if (b.dataset.xopen) { sfx.click(); showHome(); setTab('awards'); return; }
     claimXmas(b.dataset.xclaimall ? xpassReady() : XPASS.filter(r => r.t === +b.dataset.xclaim));
     if (tab === 'awards') renderAwards();
-    if (tab === 'play') renderXmasCard();
+    if (tab === 'play') { renderXmasCard(); try { renderPowHome(); } catch (e) {} }
   }, true);
   // the Play tab card: a teaser the week before, then the live event
   function renderXmasCard() {
@@ -7403,7 +7406,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.08u';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8662,8 +8665,50 @@
     }
     return { done: true, win: -1, lead, tot, playoff: PLAYOFF_MAX };
   }
+  // ================= (Dec 9 2026) Idle timeout in matches =================
+  // Someone who just sits there (so the other golfer gives up and leaves, handing them the pot) now gets timed out:
+  //  · your game sends "last active" every 20 s while you play (taps, swings, keys);
+  //  · a golfer who owes a shot (still has holes to play, and in friend matches is the one everyone is waiting for)
+  //    and hasn't touched the game for 2 minutes is timed out by the other golfers' games: it's a forfeit (the pot goes
+  //    to the others, and in Ranked it costs RP like leaving).
+  //  · you get a warning after 90 s idle, and the other golfers see a countdown on you.
+  const MP_IDLE_MS = 120000, MP_IDLE_WARN = 90000;
+  let mpLastInput = Date.now(), mpActSent = 0;
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { mpLastInput = Date.now(); }, { passive: true, capture: true }));
+  const mpFin = t => { let k = 0; while (k < MP.n && teamScore(k, t) != null) k++; return k; };
+  function mpOwes(u) {   // does this golfer have a shot to play that someone is waiting on?
+    const t = MP.teams.findIndex(a => a.includes(u)); if (t < 0) return false;
+    const f = mpFin(t); if (f >= MP.n) return false;
+    if (mpIndep()) return true;
+    return f <= Math.min(...MP.teams.map((_, i) => mpFin(i)));
+  }
+  setInterval(() => {
+    if (!MP || !MP.started || MP.over || !MP.doc || !fbUser) return;
+    const now = Date.now(), me = fbUser.uid, P = MP.doc.players || {};
+    if (P[me] && P[me].left) return;
+    // send my "last active" now and then
+    if (now - mpActSent > 20000 && mpLastInput > mpActSent) { mpActSent = now; matchRef(MP.id).update(FP('players', me, 'act'), mpLastInput).catch(() => {}); }
+    // warn me if I'm the one holding things up
+    if (mpOwes(me) && now - mpLastInput > MP_IDLE_WARN && state !== 'mpCard') {
+      const left = Math.max(0, Math.ceil((MP_IDLE_MS - (now - mpLastInput)) / 1000));
+      showRating(`STILL THERE? TAKE YOUR SHOT · TIMED OUT IN ${left}s`, '#ffb3b3');
+    }
+    // time out an idle golfer who owes a shot
+    for (const [u, p] of Object.entries(P)) {
+      if (u === me || p.left || !mpOwes(u)) continue;
+      const last = Math.max(p.act || 0, MP.doc.startedAt || MP.doc.at || 0, MP.startT || 0);
+      if (!last) continue;
+      if (now - last > MP_IDLE_MS + 5000) { matchRef(MP.id).update(FP('players', u, 'left'), true, FP('players', u, 'idle'), true).catch(() => {}); }
+      else if (now - last > MP_IDLE_WARN && state === 'mpCard') { const e = $('mpStat'); if (e && !e.querySelector('.idleW')) e.insertAdjacentHTML('beforeend', `<div class="gnote idleW">⏳ ${esc(mpName(u))} hasn't played for a while: if they don't play soon they're timed out and you win.</div>`); }
+    }
+  }, 5000);
   function mpTick() {
     if (!MP || !MP.started || MP.over) return;
+    if (!MP.startT) MP.startT = Date.now();
+    { const P = MP.doc && MP.doc.players, mine = P && fbUser && P[fbUser.uid];   // (Dec 9 2026) was I timed out for being idle?
+      if (mine && mine.left && mine.idle && !MP.idleOut) { MP.idleOut = true;
+        if (MP.doc.ranked) rkPenalty(MP.id, 'You were timed out for not playing for 2 minutes');
+        else setTimeout(() => setMsg('You were timed out for not playing for 2 minutes, so it counts as a forfeit.'), 300); } }
     const res = mpResult();
     if (res.done && (res.forfeit || state === 'mpCard')) return mpFinish(res);
     if (mpTeamFmt() && (state === 'wait' || state === 'ready')) mpTeamSync();
@@ -10325,6 +10370,15 @@
       <div class="fhH">EASIEST · your best birdie chances</div>${easy.map(x => row(x, false)).join('')}
       <div class="gnote">Starts fresh every day: from how each hole is built, then more and more from your own scores on it today (your average vs par).</div></div>`;
   }
+  // (Dec 9 2026) Power Rankings were hard to find (inside Stats): a card on the Play tab shows your Power and rank and opens them
+  function renderPowHome() {
+    const box = $('powHome'); if (!box) return;
+    const me = myPowerStats(), ready = me && me.h >= POW_MIN_HOLES;
+    if (!ready || TEST) { box.innerHTML = ''; return; }
+    const sc = powScale(powerScore(me, curAvg()).score), t = powTier(sc);
+    box.innerHTML = `<button class="powHome" data-powhome="1"><span class="pwI">⚡</span><span class="pwT"><b>POWER RANKINGS</b><small>${t[1]}${powMyRank ? ` · ${powMyTied ? 'tied ' : ''}#${powMyRank}` : ''} · see the top 10 ›</small></span><span class="pwS" style="border-color:${t[2]}">${sc}</span></button>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powhome]'); if (!b) return; ensureAudio(); sfx.click(); setTab('stats'); setStView('power'); renderPower(); });
   // (Dec 5 2026) Stats sub-views
   let stView = 'me';
   function setStView(v) { stView = v; document.querySelectorAll('#stSeg button').forEach(b => b.classList.toggle('on', b.dataset.stv === v));
@@ -11843,7 +11897,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.08r', NEWS_NUM = '5.2';
+  const NEWS_VER = '2026.12.09a', NEWS_NUM = '5.3';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11889,6 +11943,10 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
+    ['shield', '<b>No more stalling in matches:</b> if it\'s your turn and you don\'t play for 2 minutes, you\'re timed out and it counts as a forfeit (the other golfer wins the pot, and in Ranked you lose RP). You get a warning first.'],
+    ['chart', '<b>⚡ Power Rankings are easier to find:</b> your Power score and rank are now on the Play tab. Tap it to see the top 10.'],
+  ];
+  const NEWS_52 = [
     ['gift', '<b>🎄 The Christmas Pass now has 25 tiers</b> (was 12): more cash, a new <b>Snowflake ball</b> at tier 18 and <b>$1,500 + the Candy Cane Collector badge</b> at tier 25. Tiers you already claimed stay claimed.'],
     ['shield', '<b>Ranked and Casual: no more waiting between holes.</b> Play your 6 holes at your own pace and the scores are compared at the end. Finding a match looks better too.'],
     ['shield', '<b>Ranked forfeits:</b> leaving or reloading during a ranked match is a forfeit unless you\'re back within 10 seconds. Forfeit more than 3 ranked matches in a week and Ranked is switched off for you for a week.'],
@@ -12052,7 +12110,8 @@
     ['shield', '<b>Fair play:</b> rounds that can\'t be real don\'t go on the leaderboards. Nobody gets banned automatically.'],
   ];
   const UPDATES = [
-    ['5.2', 'Dec 8, 2026', NEWS.map(n => n[1])],
+    ['5.3', 'Dec 9, 2026', NEWS.map(n => n[1])],
+    ['5.2', 'Dec 8, 2026', NEWS_52.map(n => n[1])],
     ['5.1', 'Dec 7, 2026', NEWS_51.map(n => n[1])],
     ['5.0', 'Dec 5, 2026', NEWS_50.map(n => n[1])],
     ['4.4', 'Nov 20, 2026', NEWS_44.map(n => n[1])],
