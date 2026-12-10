@@ -378,6 +378,14 @@
   .powHome{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;border:2px solid var(--gold);background:linear-gradient(135deg,rgba(242,193,78,.18),rgba(30,3,8,.6));color:#fff;text-align:left;cursor:pointer}
   .powHome .pwI{font-size:24px}.powHome .pwT{flex:1;display:flex;flex-direction:column}.powHome .pwT b{font:800 13px Inter,sans-serif;letter-spacing:.08em;color:var(--gold-l)}
   .powHome .pwT small{font-size:12px;color:#f3d7a8;margin-top:2px}.powHome .pwS{min-width:48px;text-align:center;font:800 18px Oswald,Inter,sans-serif;border:2px solid;border-radius:10px;padding:4px 6px}
+  .lkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .lkSlot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:14px;background:rgba(0,0,0,.22);border:2px solid rgba(242,193,78,.35);text-align:center}
+  .lkSlot.on{border-color:var(--gold-l);background:rgba(242,193,78,.14)}
+  .lkSlot .mini{width:64px;height:64px;border-radius:10px;overflow:hidden}
+  .lkSlot b{font:800 13px Inter,sans-serif;color:#fff}
+  .lkSlot.empty{justify-content:center;border-style:dashed;min-height:150px}.lkEmpty{color:rgba(255,255,255,.45);font-size:12px}
+  .lkSw{display:flex;gap:4px}.lkSw i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.35)}.lkSw i.ball{border-radius:50%}
+  .lkBtns{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.lkBtns .sm{padding:6px 9px;min-width:0}
   .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
   @keyframes snowfall{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx,8px),var(--dy,70px));opacity:0}}
   .gsnow{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
@@ -1377,7 +1385,7 @@
             <div id="gNameWarn" class="nameWarn hidden"></div>
           </div>
           <div class="gright">
-            <div class="gtabs" id="gTabs"><button data-gtab="outfit" class="on"><i data-ic="shirt"></i> Outfit</button><button data-gtab="bag"><i data-ic="bag"></i> Golf Bag</button><button data-gtab="ball"><i data-ic="ball"></i> Ball</button></div>
+            <div class="gtabs" id="gTabs"><button data-gtab="outfit" class="on"><i data-ic="shirt"></i> Outfit</button><button data-gtab="bag"><i data-ic="bag"></i> Golf Bag</button><button data-gtab="ball"><i data-ic="ball"></i> Ball</button><button data-gtab="locker">🔒 Locker</button></div>
             <div id="gPanel"></div>
             <div id="hrBox"></div>
             <div id="badgeBox"></div>
@@ -1881,15 +1889,11 @@
   // and bought colours carry over: jacket = the top, shirt = the collar (or the polo under a vest/sweater), tie = the accent
   // (polo placket and sleeve rims, the quarter-zip's zip, the vest's trim), trim = the sweater's sleeve stripe.
   const LOOK_DEF = { style: 'polo', legs: 'pants', hat: 'cap', hatc: '#B3122B', pat: '', patc: '' };
+  // (Dec 9 2026) the shop outfits are gone: only the starter outfit and outfits you EARN (achievements, badges, levels, the
+  // Christmas Pass) are left. Your own combinations live in the Locker now. Anyone who bought a shop outfit keeps every colour
+  // and pattern from it, so they can still wear it (and save it in the Locker).
   const LOOK_PRESETS = [
     { name: 'Stryke Classic', look: { style: 'polo', jacket: '#eeeeea', shirt: '#B3122B', tie: '#B3122B', pants: '#1f2c4d', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#B3122B', trim: '#F2C14E', pat: '', patc: '', skin: '#e0ac7e', hair: '#3b2416' } },
-    { name: 'Red & Gold', price: 1500, look: { style: 'polo', jacket: '#B3122B', shirt: '#F2C14E', tie: '#F2C14E', pants: '#111113', legs: 'pants', shoes: '#0a0a0a', hat: 'cap', hatc: '#111113', pat: '', patc: '' } },
-    { name: 'Summer Shorts', price: 1200, look: { style: 'polo', jacket: '#ef7a63', shirt: '#ffffff', tie: '#f2f2ee', pants: '#d8cfb8', legs: 'shorts', shoes: '#eeeeea', hat: 'visor', hatc: '#eeeeea', pat: '', patc: '' } },
-    { name: 'Sky Quarter-Zip', price: 1600, look: { style: 'quarter', jacket: '#6fb3e0', shirt: '#ffffff', tie: '#f2f2ee', pants: '#d8cfb8', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#eeeeea', pat: '', patc: '' } },
-    { name: 'Tour Blackout', price: 1800, look: { style: 'quarter', jacket: '#111113', shirt: '#111113', tie: '#f2f2ee', pants: '#3a3d42', legs: 'pants', shoes: '#0a0a0a', hat: 'cap', hatc: '#111113', pat: '', patc: '' } },
-    { name: 'Retro Stripe', price: 2000, look: { style: 'polo', jacket: '#eeeeea', shirt: '#1f2c4d', tie: '#1f2c4d', pants: '#b9a47c', legs: 'pants', shoes: '#4a2c17', hat: 'flat', hatc: '#b9a47c', pat: 'stripe', patc: '#1f2c4d' } },
-    { name: 'Links Vest', price: 2200, look: { style: 'vest', jacket: '#1f2c4d', shirt: '#bcd6f2', tie: '#f2f2ee', pants: '#8a8d93', legs: 'pants', shoes: '#4a2c17', hat: 'flat', hatc: '#1f2c4d', pat: '', patc: '' } },
-    { name: 'Gold Rush', price: 4000, look: { style: 'polo', jacket: '#C9962B', shirt: '#111113', tie: '#09090a', pants: '#eeeeea', legs: 'pants', shoes: '#eeeeea', hat: 'visor', hatc: '#eeeeea', pat: '', patc: '' } },
     { name: 'Clubhouse Sweater', lock: 'senior', look: { style: 'sweater', jacket: '#f4f1ea', trim: '#F2C14E', shirt: '#bcd6f2', tie: '#2747a8', pants: '#8a8d93', legs: 'pants', shoes: '#111111', hat: 'flat', hatc: '#8a8d93', pat: '', patc: '' } },
     { name: 'Champion\'s Green', lock: 'masters', look: { style: 'vest', jacket: '#1f5a34', shirt: '#ffffff', tie: '#F2C14E', pants: '#b9a47c', legs: 'pants', shoes: '#eeeeea', hat: 'cap', hatc: '#1f5a34', pat: '', patc: '' } },
     // (Nov 3 2026) the hardest outfit in the game: finish UNDER par on every course
@@ -2078,7 +2082,7 @@
   // The Green Jacket's green and the Gold Jacket's gold (and anything close to them) can't be put on a jacket from the shop or
   // the colour mixer, so nobody can make a replica. You get them by earning the Green Jacket or buying the Gold Jacket outfit.
   // (Anyone who already bought one of those jacket colours before Oct 27 2026 keeps it.)
-  const RESERVED = [{ hex: '#1f5a34', name: 'Champion\'s Green' }, { hex: '#C9962B', name: 'Gold Rush' }];
+  const RESERVED = [{ hex: '#1f5a34', name: 'Champion\'s Green' }];   // (Dec 9 2026) Gold Rush is gone, so its gold is a normal colour you can buy
   const colorDist = (a, b) => { const [r1, g1, b1] = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), [r2, g2, b2] = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
     const rm = (r1 + r2) / 2, dr = r1 - r2, dg = g1 - g2, db = b1 - b2; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
   const RESERVED_DIST = 90;   // "redmean" colour distance: about this close and it reads as the same jacket
@@ -7406,7 +7410,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9391,6 +9395,37 @@
       ${legs}<rect x="12.5" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/><rect x="21" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/>
       ${arms}<rect x="11" y="13" width="18" height="14" rx="3" fill="${fillTop}"/>${k.style === 'vest' && !k.pat ? '' : ''}${neck}<rect x="18.4" y="10" width="3.2" height="3.5" fill="${sk}"/><circle cx="20" cy="8" r="4.6" fill="${sk}"/>${hat}</svg>${extra || ''}</span>`;
   }
+  // ================= (Dec 9 2026) The Locker: save up to 6 full looks (outfit, golf bag, ball and club colours) and swap in one tap =================
+  const LOCKER_N = 6;
+  const lockerSnap = () => ({ look: Object.assign({}, save.look), gbag: Object.assign({}, save.gbag), ball: Object.assign({}, save.ballLook), clubs: Object.assign({}, save.clubCol), at: Date.now() });
+  const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function lockerPanel() {
+    const L = save.locker || (save.locker = []);
+    const cur = lockerSnap();
+    const slots = Array.from({ length: LOCKER_N }, (_, i) => {
+      const p = L[i];
+      if (!p) return `<div class="lkSlot empty"><div class="lkEmpty">Empty</div><b>Slot ${i + 1}</b><button class="main sm" data-lksave="${i}">Save what I'm wearing</button></div>`;
+      const on = sameJSON(p.look, cur.look) && sameJSON(p.gbag, cur.gbag) && sameJSON(p.ball, cur.ball);
+      return `<div class="lkSlot${on ? ' on' : ''}">${outfitIcon(p.look, '')}
+        <div class="lkSw"><i style="background:${p.gbag.body}" title="Bag"></i><i style="background:${p.gbag.trim}"></i><i class="ball" style="background:${(p.ball && p.ball.color) || '#f7f7f2'}" title="Ball"></i></div>
+        <b>${esc(p.name || 'Look ' + (i + 1))}</b>
+        <div class="lkBtns">${on ? '<button class="ghost sm" disabled>Wearing</button>' : `<button class="main sm" data-lkwear="${i}">Wear</button>`}
+          <button class="ghost sm" data-lksave="${i}" title="Replace with what you're wearing">Save</button><button class="ghost sm" data-lkname="${i}" title="Rename">✎</button><button class="ghost sm" data-lkdel="${i}" title="Empty this slot">✕</button></div></div>`;
+    }).join('');
+    return `<div class="gnote" style="margin:0 0 10px">Save up to ${LOCKER_N} looks: your outfit, golf bag, ball and club colours together. Tap <b>Wear</b> to switch in one go.</div><div class="lkGrid">${slots}</div>`;
+  }
+  function lockerAct(d) {
+    const L = save.locker || (save.locker = []);
+    if (d.lksave != null) { const i = +d.lksave, old = L[i]; L[i] = Object.assign(lockerSnap(), { name: old && old.name || `Look ${i + 1}` }); persist(); setTimeout(cloudSaveSoon, 0); showRating('SAVED TO YOUR LOCKER', '#7be08a'); return true; }
+    if (d.lkwear != null) { const p = L[+d.lkwear]; if (!p) return true;
+      setLook(Object.assign({}, LOOK_DEF, p.look)); setBag(Object.assign({}, p.gbag));
+      if (p.ball) { save.ballLook = Object.assign({}, save.ballLook, p.ball); applyBallLook(); }
+      if (p.clubs) save.clubCol = Object.assign({}, p.clubs);
+      persist(); setTimeout(cloudSaveSoon, 0); try { golfer.paintFor = ''; } catch (e) {} return true; }
+    if (d.lkname != null) { const p = L[+d.lkname]; if (!p) return true; const n = prompt('Name this look', p.name || ''); if (n != null) { p.name = String(n).trim().slice(0, 16) || p.name; persist(); } return true; }
+    if (d.lkdel != null) { L[+d.lkdel] = null; persist(); return true; }
+    return false;
+  }
   function outfitPanel() {
     const L = save.look;
     if (!partShown(gPart, L)) gPart = 'jacket';
@@ -9628,7 +9663,7 @@
     $('gBadge').style.display = own.length ? '' : 'none';
     renderHeadBadges();
     document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('on', b.dataset.gtab === gTab));
-    $('gPanel').innerHTML = gTab === 'bag' ? bagPanel() : gTab === 'ball' ? ballPanel() : outfitPanel();
+    $('gPanel').innerHTML = gTab === 'bag' ? bagPanel() : gTab === 'ball' ? ballPanel() : gTab === 'locker' ? lockerPanel() : outfitPanel();
     if (gTab === 'ball') drawBallPreview();
     cpInit();
     // trying something on: the preview golfer wears it, but nothing is bought or saved
@@ -9676,6 +9711,7 @@
     if (d.tut) { save.tut = { off: false, seen: {} }; persist(); renderGolfer(); return; }
     if (d.baghr) { save.bagHr = d.baghr === '1'; persist(); setTimeout(cloudSaveSoon, 0); applyBag(playerBagMats, save.gbag); applyBag(previewBagMats, save.gbag); renderGolfer(); return; }
     if (d.gtab) gTab = d.gtab;
+    else if ((d.lksave != null || d.lkwear != null || d.lkname != null || d.lkdel != null) && lockerAct(d)) { renderGolfer(); return; }
     else if (d.preset != null) {
       const pr = LOOK_PRESETS[+d.preset];
       if (pr.lock && !unlocked(pr.lock)) { gLockMsg = pr.lock; tryLook = pr.look; }
@@ -11897,7 +11933,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.09a', NEWS_NUM = '5.3';
+  const NEWS_VER = '2026.12.09b', NEWS_NUM = '5.3';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11943,6 +11979,7 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
+    ['user', '<b>🔒 New: the Locker</b> (Golfer tab): save up to 6 looks, each with your outfit, golf bag, ball and club colours, and switch between them in one tap. The shop outfits are gone; outfits you earn stay, and if you bought one you keep all its colours and patterns.'],
     ['shield', '<b>No more stalling in matches:</b> if it\'s your turn and you don\'t play for 2 minutes, you\'re timed out and it counts as a forfeit (the other golfer wins the pot, and in Ranked you lose RP). You get a warning first.'],
     ['chart', '<b>⚡ Power Rankings are easier to find:</b> your Power score and rank are now on the Play tab. Tap it to see the top 10.'],
   ];
