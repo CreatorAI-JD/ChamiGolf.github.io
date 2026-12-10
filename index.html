@@ -2237,6 +2237,7 @@
     ['ott', '🌾', 'Field Day', 'Finish Ott Fields under par', s => [s.bestBy.ott != null && s.bestBy.ott < 0 ? 1 : 0, 1], 1000],
     ['tgiv', '🦃', 'Thanksgiving Tee Time', 'Finish a round on Thanksgiving Day', s => [s.tgivRounds | 0, 1], 1500],
     // (Dec 9 2026) SECRET: hit an ornament on one of the Christmas trees. Hidden from the list until you earn it, and no pop-up.
+    ['chosen1', '👑', 'The Chosen One', 'Reach 1000 Power: be #1 on the Power Rankings', s => [s.pow1 | 0, 1], 5000],
     ['ornament', '🎄', 'Tinsel Tapper', 'Hit an ornament on a Christmas tree', s => [s.ornHit | 0, 1], 1000, 1],
   ].map(([id, icon, name, how, prog, pay, secret]) => ({ id, icon, name, how, prog, pay, secret: !!secret }));
   // (Dec 5 2026) the easy achievements paid too much: these pay less now (the hard ones are unchanged)
@@ -7454,7 +7455,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -7518,6 +7519,11 @@
       blurb: 'Won a day. Finish 1st on any Daily Tournament board or the Daily Closest to the Pin when the day ends.' },
     { id: 'ace', icon: '🎯', name: 'Hole in One', how: 'Make a hole in one.',
       blurb: 'Holed a tee shot in one on a real course. Mini golf aces don\'t count.' },
+    // (Dec 9 2026) Power Rankings: "The Chosen One" is yours for good once you reach 1000; "#1" can only be worn while you hold it
+    { id: 'chosen', icon: '👑', name: 'The Chosen One', how: 'Reach 1000 Power: be #1 on the Power Rankings.',
+      blurb: 'Reached 1000 Power and stood at #1 on the Power Rankings. Yours to keep.' },
+    { id: 'no1', icon: '🥇', name: '#1', how: 'Hold #1 on the Power Rankings (1000 Power). Only while you hold it.',
+      blurb: 'The current #1 on the Power Rankings. It comes off the moment someone passes you.' },
   ];
   let remoteBadges = {};   // Creator's Pick is checked online, so it can't be faked
   // (update 2.5) the creator picks which Creator's Pick a member gets. Everyone else sees the 🎁 Creator's Pick badge;
@@ -7539,7 +7545,10 @@
   const myLook = b => { const g = b && b.id === 'gift' && hasBadge('gift') && giftLook(); return g ? Object.assign({}, b, { icon: g.icon, name: g.name, blurb: g.blurb, tag: g.tag, notes: giftNotes() }) : b; };
   const badgeOf = id => id === 'creator' ? CREATOR_BADGE : BADGES.find(b => b.id === id);
   const ownedBadges = () => (hasBadge('creator') ? [CREATOR_BADGE] : []).concat(BADGES.filter(b => hasBadge(b.id)));
-  const hasBadge = id => id === 'creator' ? isCreator() : id === 'ace' ? !!(save.badges.ace || save.stats.aces > 0) : id === 'champ' ? !!save.badges.champ : !!remoteBadges[id];
+  const hasBadge = id => id === 'creator' ? isCreator() : id === 'ace' ? !!(save.badges.ace || save.stats.aces > 0) : id === 'champ' ? !!save.badges.champ
+    : id === 'chosen' ? !!save.badges.chosen : id === 'no1' ? (typeof powIsTop !== 'undefined' && powIsTop) : !!remoteBadges[id];
+  // the leaderboards' server only knows these badges, so the Power Rankings ones stay on your profile (and the Power board)
+  const postBadge = () => { const b = myBadge(); return ['ace', 'champ', 'creator', 'gift', 'firstace'].includes(b) ? b : ''; };
   const myBadge = () => (save.badge && hasBadge(save.badge) ? save.badge : '');
   // Daily Champion shows how many days you've won next to the trophy (🏆3), on every leaderboard too
   const champWins = () => Math.max(save.badges.champ ? 1 : 0, save.stats.champWins | 0);
@@ -7752,7 +7761,7 @@
   { const cut = prevDay(prevDay(etDay())); for (const k in save.posted || {}) { const d = k.split('|').pop(); if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < cut) delete save.posted[k]; } }
   async function postOnline(cid, entry) {
     if (banned()) throw new Error('banned');
-    const u = await ensureOnlineUser(), day = etDay(new Date(entry.date)), uid = u.uid, b = myBadge();
+    const u = await ensureOnlineUser(), day = etDay(new Date(entry.date)), uid = u.uid, b = postBadge();
     const doc = nb => Object.assign({ name: boardName(), uid, rel: entry.rel, strokes: entry.strokes, date: entry.date, day }, b && !nb ? Object.assign({ badge: b }, winsDoc(b)) : {});
     const send = nb => Promise.all([postBest(scoresRef(cid).doc(uid), doc(nb), o => entry.rel < o.rel, `${uid}|${cid}`), postBest(scoresRef(cid, day).doc(uid), doc(nb), o => entry.rel < o.rel, `${uid}|${cid}|${day}`)]);
     await send(false);
@@ -7772,7 +7781,7 @@
   }
   async function postCtp(yd) {
     if (banned()) throw new Error('banned');
-    const u = await ensureOnlineUser(), day = ctpCourse().day, uid = u.uid, b = myBadge();
+    const u = await ensureOnlineUser(), day = ctpCourse().day, uid = u.uid, b = postBadge();
     const ydr = Math.round(yd * 1000) / 1000, now = Date.now();
     await postBest(ctpRef(day).doc(uid), Object.assign({ name: boardName(), uid, yd: ydr, date: now, day }, b ? Object.assign({ badge: b }, winsDoc(b)) : {}), o => yd < o.yd, `${uid}|ctp|${day}`);
     (save.tourney[day] || (save.tourney[day] = {})).ctp = true; persist();
@@ -8200,7 +8209,7 @@
   async function postAce(c, i, h) {
     if (!ONLINE || banned()) return;
     try {
-      const u = await ensureOnlineUser(), day = etDay(), b = myBadge(), cname = c.ctp ? 'Closest to the Pin' : c.name;
+      const u = await ensureOnlineUser(), day = etDay(), b = postBadge(), cname = c.ctp ? 'Closest to the Pin' : c.name;
       const doc = Object.assign({ name: boardName(), uid: u.uid, cid: c.id, course: cname, hole: i + 1, yds: h.yds | 0, date: Date.now() }, b ? Object.assign({ badge: b }, winsDoc(b)) : {});
       if (needsName()) pendingAces.push({ day, doc }); else await addAce(day, doc);
       acesCache = null; bumpDaily({ aces: 1 }); regBadges();
@@ -10243,7 +10252,8 @@
     pob: (m, a) => `You make par or better on ${m} of holes (average Stryker: ${a}). Cut the blow-up holes: a 3 wood or hybrid off the tee near water and out of bounds, and lay up instead of forcing it.`,
     pu: (m, a) => `You take ${m} putts per hole; the average Stryker takes ${a}. Read the slope on the green map and lag long putts inside 3 feet.`,
     pf: (m, a) => `${m} of your swings are perfect strikes (average Stryker: ${a}). Let go inside the gold zone: slow down, and upgrade Control and Accuracy to widen it.` };
-  const POW_TIERS = [[900, 'Elite Stryker', '#ff6b7d'], [750, 'Contender', '#7cc7ff'], [600, 'Above average', '#F2C14E'], [400, 'Average Stryker', '#c9cdd3'], [250, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
+  // (Dec 9 2026) 1000 belongs to ONE golfer only, the #1, and they're "The Chosen One". Never shared: even the tiniest edge wins it.
+  const POW_TIERS = [[1000, 'The Chosen One', '#FFE08A'], [900, 'Elite Stryker', '#ff6b7d'], [750, 'Contender', '#7cc7ff'], [600, 'Above average', '#F2C14E'], [400, 'Average Stryker', '#c9cdd3'], [250, 'Developing', '#c07a3e'], [0, 'Rookie', '#8a8d93']];
   const powTier = sc => POW_TIERS.find(t => sc >= t[0]);
   const powWeek = () => { const d = new Date(etDay() + 'T12:00:00Z'), k = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10); };
   function myPowerStats() { return powStatsOf(save.stats); }
@@ -10267,7 +10277,8 @@
       const d = Math.max(-4, Math.min(4, (low ? avg[k] - v : v - avg[k]) / sp)); z += w * d; return { k, d, w };
     });
     z *= (p.h | 0) / ((p.h | 0) + 90);                     // few holes played: pulled toward the average (Dec 7 2026: takes twice as many holes)
-    return { score: Math.min(999, Math.max(1, Math.round(1000 / (1 + Math.exp(-0.85 * z))))), parts };   // (Dec 7 2026) flatter curve: high scores are harder to reach
+    const f = 1000 / (1 + Math.exp(-0.85 * z));
+    return { score: Math.min(999, Math.max(1, Math.round(f))), f, parts };   // f: the exact (unrounded) score, used to break ties for #1   // (Dec 7 2026) flatter curve: high scores are harder to reach
   }
   // this week's average Stryker: one shared record; the first golfer to look in a new week works it out for everyone
   let powAvg = null, powAvgN = 0, powAvgWk = '', powAvgLoading = null;
@@ -10336,6 +10347,8 @@
   // (Dec 7 2026) 1000 belongs to the best golfer in the game: scores above average are stretched so the top golfer's raw score
   // reads exactly 1000 (500 is still the average Stryker). The top raw score is remembered between loads.
   let powTopRaw = +(localStorage.getItem('sg-powtop') || 0) || null;
+  var powIsTop = (() => { try { const v = JSON.parse(localStorage.getItem('sg-pow1') || 'null'); return !!(v && v.top && Date.now() - v.at < 864e5); } catch (e) { return false; } })();
+  const powShow = raw => { const v = powScale(raw); return v >= 1000 && !powIsTop ? 999 : v; };   // your own score: 1000 only while you ARE the #1
   const powScale = raw => { const t = powTopRaw; if (!t || t <= 520 || raw <= 500) return Math.min(1000, raw); return Math.min(1000, Math.round(500 + (raw - 500) / (t - 500) * 500)); };
   // (Dec 5 2026 fix) the board is EVERY golfer who has ever posted a Power line (it never resets). Each golfer's score is worked
   // out here from their saved stats against this week's average, so older entries (saved before scores were stored) count too.
@@ -10350,30 +10363,37 @@
         powAll = snap.docs.map(d => d.data()).filter(r => !bannedSet.has(r.uid) && hasRealName(r.name) && (r.h | 0) >= POW_MIN_HOLES && (r.at || 0) >= SEASON_START);
       }
       const avg = curAvg(), me = meUser() && meUser().uid, mine = myPowerStats();
-      const ranked = powAll.map(r => Object.assign({}, r, { raw: powerScore(r, avg).score }));
+      const ranked = powAll.map(r => { const P = powerScore(r, avg); return Object.assign({}, r, { raw: P.score, rf: P.f }); });
       // your own row always uses your latest stats
       if (me && mine && mine.h >= POW_MIN_HOLES) {
-        const i = ranked.findIndex(r => r.uid === me), row = Object.assign({ uid: me, name: boardName() }, mine, { raw: powerScore(mine, avg).score });
+        const P = powerScore(mine, avg), i = ranked.findIndex(r => r.uid === me), row = Object.assign({ uid: me, name: boardName() }, mine, { raw: P.score, rf: P.f });
         if (i >= 0) ranked[i] = row; else ranked.push(row);
       }
       if (ranked.length) { powTopRaw = Math.max(...ranked.map(r => r.raw)); try { localStorage.setItem('sg-powtop', String(powTopRaw)); } catch (e) {} }
-      ranked.forEach(r => { r.ps = powScale(r.raw); });
-      ranked.sort((a, b) => b.ps - a.ps);
+      // the one best golfer (exact score, then more holes played, then who got there first) is #1 with 1000; nobody else can have 1000
+      ranked.sort((a, b) => b.rf - a.rf || (b.h | 0) - (a.h | 0) || (a.at || 0) - (b.at || 0));
+      ranked.forEach((r, i) => { r.ps = i === 0 ? 1000 : Math.min(999, powScale(r.raw)); });
+      ranked.sort((a, b) => b.ps - a.ps || b.rf - a.rf);
       // ties: the same Power Score shares a rank (T3 = tied for 3rd)
       const cnt = {}; ranked.forEach(r => { cnt[r.ps] = (cnt[r.ps] || 0) + 1; });
       ranked.forEach((r, i) => { r.rank = i && ranked[i - 1].ps === r.ps ? ranked[i - 1].rank : i + 1; r.tied = cnt[r.ps] > 1; });
+      { const top = !!(me && ranked.length && ranked[0].uid === me), was = powIsTop; powIsTop = top;   // am I the Chosen One?
+        try { localStorage.setItem('sg-pow1', JSON.stringify({ top, at: Date.now() })); } catch (e) {}
+        if (top && !save.badges.chosen) { save.badges.chosen = 1; save.stats.pow1 = 1; persist(); checkAwards(); }
+        if (!top && was && save.badge === 'no1') { save.badge = ''; persist(); } }
       powTop = ranked.slice(0, 10); powTopAt = Date.now();
       const mr = ranked.find(r => r.uid === me); powMyRank = mr ? mr.rank : null; powMyTied = !!(mr && mr.tied); powTotal = ranked.length;
     } catch (e) { powTop = powTop || []; }
     powTopLoading = false; if (tab === 'stats') renderPower();
   }
   let powTotal = 0;
+  setTimeout(() => { try { if (ONLINE && fbDb) loadPowerTop(); } catch (e) {} }, 15000);   // (Dec 9 2026) find out early who's the #1
   function renderPower() {
     const box = document.getElementById('powerBox'); if (!box) return;
     if (TEST) { box.innerHTML = '<div class="empty">Test account: no Power Score.</div>'; return; }
     if (!powAvg && ONLINE && !powAvgLoading) loadPowerAvg().then(a => { if (a && tab === 'stats') renderPower(); });
     const avg = curAvg(), me = myPowerStats(), uid = meUser() && meUser().uid;
-    const ready = me && me.h >= POW_MIN_HOLES, mine0 = ready ? powerScore(me, avg) : null, mine = mine0 && Object.assign({}, mine0, { score: powScale(mine0.score) });
+    const ready = me && me.h >= POW_MIN_HOLES, mine0 = ready ? powerScore(me, avg) : null, mine = mine0 && Object.assign({}, mine0, { score: powShow(mine0.score) });
     let card;
     if (!mine) card = `<div class="powMe"><div class="powT"><b>Not ranked yet</b><span>Play ${Math.max(1, POW_MIN_HOLES - ((me && me.h) | 0))} more hole${POW_MIN_HOLES - ((me && me.h) | 0) === 1 ? '' : 's'} to get your Power Score.</span></div></div>`;
     else {
@@ -10385,7 +10405,7 @@
         return `<div class="powRow"><span>${label}<small>${Math.round(w * 100)}%</small></span><b class="${!has ? '' : d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${has ? fm(v) : '—'}</b><em>${fm(avg[k])}</em></div>`; }).join('');
       const nxt = POW_TIERS.slice().reverse().find(x => x[0] > mine.score);
       card = `<div class="powMe"><div class="powScore" style="border-color:${t[2]}"><b>${mine.score}</b><small>POWER</small></div>
-        <div class="powT"><b style="color:${t[2]}">${t[1]}${powMyRank ? ` · ${powMyTied ? 'Tied #' : '#'}${powMyRank}` : ''}</b><span>${mine.score >= 1000 ? 'The best in the game' : nxt ? `${nxt[0] - mine.score} to ${nxt[1]}` : 'Top tier'}${best && best.d > 0.05 ? ` · Best at: ${S(best.k)[1].toLowerCase()}` : ''}</span></div></div>
+        <div class="powT"><b style="color:${t[2]}">${t[1]}${powMyRank ? ` · ${powMyTied ? 'Tied #' : '#'}${powMyRank}` : ''}</b><span>${mine.score >= 1000 ? '👑 The best in the game' : nxt ? `${nxt[0] - mine.score} to ${nxt[1]}` : 'Top tier'}${best && best.d > 0.05 ? ` · Best at: ${S(best.k)[1].toLowerCase()}` : ''}</span></div></div>
         <div class="powTip"><b>How to raise it:</b> ${tip}</div>
         <div class="powCmp"><div class="powRow powHd"><span>SKILL · WEIGHT</span><b>YOU</b><em>AVG STRYKER</em></div>${cmp}</div>`;
     }
@@ -10458,7 +10478,7 @@
     const box = $('powHome'); if (!box) return;
     const me = myPowerStats(), ready = me && me.h >= POW_MIN_HOLES;
     if (!ready || TEST) { box.innerHTML = ''; return; }
-    const sc = powScale(powerScore(me, curAvg()).score), t = powTier(sc);
+    const sc = powShow(powerScore(me, curAvg()).score), t = powTier(sc);
     box.innerHTML = `<button class="powHome" data-powhome="1"><span class="pwI">⚡</span><span class="pwT"><b>POWER RANKINGS</b><small>${t[1]}${powMyRank ? ` · ${powMyTied ? 'tied ' : ''}#${powMyRank}` : ''} · see the top 10 ›</small></span><span class="pwS" style="border-color:${t[2]}">${sc}</span></button>`;
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-powhome]'); if (!b) return; ensureAudio(); sfx.click(); setTab('stats'); setStView('power'); renderPower(); });
@@ -11980,7 +12000,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.09d', NEWS_NUM = '5.3';
+  const NEWS_VER = '2026.12.09i', NEWS_NUM = '5.3';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -12026,6 +12046,7 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
+    ['chart', '<b>👑 The Chosen One:</b> only the #1 golfer on the Power Rankings has 1000 Power: no ties, even the smallest edge takes it. Reach it for the <b>Chosen One</b> achievement and badge (yours to keep), and wear the <b>🥇 #1</b> badge for as long as you hold the top spot.'],
     ['flag', '<b>New shot types: Punch and Flop.</b> Tap <b>SHOT</b> before you swing. <b>Punch</b> keeps it low under the branches and runs out (great for getting out from under a tree). <b>Flop</b> pops it up high and soft to stop it quickly. It goes back to Normal after each shot.'],
     ['user', '<b>🔒 New: the Locker</b> (Golfer tab): save up to 6 outfits and 6 golf bags and switch between them in one tap. The shop outfits are gone; outfits you earn stay, and if you bought one you keep all its colours and patterns.'],
     ['shield', '<b>No more stalling in matches:</b> if it\'s your turn and you don\'t play for 2 minutes, you\'re timed out and it counts as a forfeit (the other golfer wins the pot, and in Ranked you lose RP). You get a warning first.'],
