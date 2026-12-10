@@ -1200,6 +1200,8 @@
   .gbadge small{font:800 9px Inter;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
   /* Play tab: head to head, daily challenge and today's aces sit in a slim column on the left, courses on the right */
   #tab-play:not(.hidden){display:grid;grid-template-columns:1fr;gap:4px 16px}
+  .playSide,.playMain{min-width:0}
+  @media (max-width:759px){#tab-play:not(.hidden){grid-template-columns:minmax(0,1fr)}}
   @media (min-width:760px){#tab-play:not(.hidden){grid-template-columns:270px minmax(0,1fr) 340px;align-items:start}
     .playSide{position:sticky;top:0;grid-column:1}.playMain{grid-column:3}.playMain .sect:first-child{margin-top:8px}}
   .wrap.full{max-width:none}
@@ -1266,6 +1268,19 @@
     .miniBtn{height:44px;padding:0 14px;font-size:13px;gap:6px;right:6px}
     .miniBtn span{font-size:18px} .miniBtn span .ico{width:18px;height:18px}
     .gstage{height:240px}
+    /* (Dec 9 2026) phone clean-up: header stays on one row, pass headers stack, best rounds one column, golfer tabs fit */
+    .hhead{flex-wrap:nowrap}
+    .hhead .brand{flex:1 1 0;min-width:0} .hhead .brand .crest{flex:none}
+    .hhead .bname,.hhead .tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .hhead #hBadges,.hhead #acctBtn,.hhead #adminBtn,.hhead #lowBat{order:1}
+    .hhead .lvchip,.hhead .coins{order:2}
+    .hbadges .bmed{width:34px;height:34px;font-size:17px}
+    .hhead{column-gap:6px} .hhead .brand{gap:8px} .hhead .crest{width:34px;height:34px}
+    .hhead .bname{font-size:17px;letter-spacing:.02em} .hhead .tag{font-size:7.5px;letter-spacing:.1em}
+    .hhead .lvchip{padding-left:7px;padding-right:7px;margin-right:0;margin-left:0} .hhead .lvchip i{width:40px} .hhead #hBadges{margin-left:auto} .hhead .coins{padding:5px 9px;font-size:15px;margin-left:0}
+    .passHead{flex-wrap:wrap}.passHead .passAll{order:3;width:100%}
+    .bestGrid{grid-template-columns:minmax(0,1fr)}
+    .gtabs button{font-size:13px;letter-spacing:.03em;padding:9px 4px;white-space:nowrap}
   }
   .pname{cursor:pointer;text-decoration:underline dotted rgba(242,193,78,.7);text-underline-offset:3px}
   .pstat{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:6px 0 8px}
@@ -7455,7 +7470,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09j';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
