@@ -1979,7 +1979,7 @@
   const LOOK_NAME = { polo: 'Polo', quarter: 'Quarter-zip', vest: 'Vest', sweater: 'Sweater' };
   const partLabel = (k, look) => k === 'jacket' ? (LOOK_NAME[look.style] || 'Top')
     : k === 'shirt' ? (look.style === 'vest' ? 'Polo underneath' : look.style === 'sweater' ? 'Shirt collar' : look.style === 'quarter' ? 'Inner collar' : 'Collar')
-    : k === 'tie' ? (look.style === 'quarter' ? 'Zip & cuffs' : look.style === 'vest' ? 'Vest trim' : 'Placket & sleeve rims')
+    : k === 'tie' ? (look.style === 'quarter' ? 'Zip & cuffs' : look.style === 'vest' ? 'Vest trim' : 'Placket')
     : k === 'pants' && look.legs === 'shorts' ? 'Shorts' : (LOOK_PARTS.find(x => x[0] === k) || [k, k])[1];
   // Unlockable gear: name, how to earn it
   const MASTERS_REL = 0, MASTERS_CID = 'clblack';   // par or better on the hardest course
@@ -1991,7 +1991,7 @@
     xmas26: { name: 'Christmas Sweater', how: 'Christmas Pass tier 6 (Christmas event, Dec 7 to Christmas Day 2026).' } };
   const chamiManDone = () => COURSES.every(c => save.stats.bestBy[c.id] != null && save.stats.bestBy[c.id] < 0);
   const unlocked = id => !!(save.unlocks && save.unlocks[id]);
-  const partShown = (k, look) => (k !== 'trim' || look.style === 'sweater') && (k !== 'tie' || look.style !== 'sweater') && (k !== 'hatc' || look.hat !== 'none');
+  const partShown = (k, look) => k !== 'trim' && (k !== 'tie' || look.style !== 'sweater') && (k !== 'hatc' || look.hat !== 'none');
   const sweaterOK = () => unlocked('senior') || unlocked('xmas26');
   const ownsPat = id => TEST || !id || id === 'fair' && unlocked('xmas26') || !!(save.ownedLook && save.ownedLook['pat:' + id]) || (PATTERNS.find(x => x[0] === id) || [0, 0, 1])[2] === 0 && id !== 'fair';
 
@@ -3803,13 +3803,10 @@
       pivot.add(T(limb(a, HANDS, 0.058, 0.045, m.jacket), ST('quarter', 'sweater')));
       pivot.add(T(limb(a, at(0.44), 0.066, 0.06, m.jacket), ST('polo')));
       pivot.add(T(limb(a, at(0.44), 0.064, 0.058, m.shirt), ST('vest')));
-      pivot.add(T(limb(at(0.4), at(0.45), rr(0.4) + 0.008, rr(0.45) + 0.006, m.tie), ST('polo')));        // sleeve rim
       pivot.add(T(limb(at(0.42), HANDS, 0.047, 0.04, m.skin), ST('polo', 'vest')));                        // forearm
       pivot.add(T(limb(at(0.88), at(0.96), rr(0.88) + 0.002, rr(0.96) + 0.002, m.tie), ST('quarter')));      // cuff
       pivot.add(T(limb(at(0.86), at(0.96), rr(0.86), rr(0.96), m.lapel), ST('sweater')));
-      [[0.5, 0.545, m.stripe], [0.555, 0.61, m.trim], [0.62, 0.665, m.stripe]].forEach(([t0, t1, mt]) => {
-        pivot.add(T(limb(at(t0), at(t1), rr(t0), rr(t1), mt), ST('sweater')));
-      });
+      // (Dec 9 2026) no more sleeve stripes on sweaters
     }
     const gl = part(new THREE.SphereGeometry(0.055, 16, 12), m.glove, HANDS.x, HANDS.y, HANDS.z, pivot); gl.scale.set(0.9, 1.15, 0.9);
     const hinge = new THREE.Group(); hinge.position.copy(HANDS); pivot.add(hinge);      // wrist cock
@@ -7475,7 +7472,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09l';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09m';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
