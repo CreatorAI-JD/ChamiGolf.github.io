@@ -81,6 +81,9 @@
         background:var(--red-dd);color:var(--gold);font:800 12px Inter,sans-serif;letter-spacing:.08em;cursor:pointer}
   #viewBtn{right:10px} #exitBtn{left:10px}
   #spinBtn{left:10px;top:calc(env(safe-area-inset-top) + 183px);z-index:4}
+  /* (Dec 9 2026) shot type: normal, punch (low, under the branches) or flop (high and soft) */
+  #shotBtn{left:10px;top:calc(env(safe-area-inset-top) + 225px);z-index:4}
+  #shotBtn.on{background:linear-gradient(180deg,#bfe9ff,#6fb3e0);color:#0d2a40}
   #spinBtn.on{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));color:var(--red-dd)}
   #spinPad{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 230px);z-index:6;width:190px;padding:10px;border-radius:16px;background:rgba(45,4,10,.94);border:2px solid var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.5);color:#fff;text-align:center;touch-action:none}
   #spinPad .spH{font:800 10px Inter;letter-spacing:.16em;color:var(--gold-l);margin-bottom:6px}
@@ -186,6 +189,7 @@
     #viewBtn{right:8px} #exitBtn{left:8px}
     #aerBtn{left:8px;top:calc(env(safe-area-inset-top) + 98px)}
     #spinBtn{left:8px;top:calc(env(safe-area-inset-top) + 134px)}
+    #shotBtn{left:8px;top:calc(env(safe-area-inset-top) + 172px)}
     #pinBox{top:calc(env(safe-area-inset-top) + 62px);padding:4px 10px;font-size:13px}
     #moBox{top:calc(env(safe-area-inset-top) + 94px)}
     body #mpBar{top:calc(env(safe-area-inset-top) + 98px)}
@@ -210,6 +214,7 @@
     .pill,#pinBox{top:calc(env(safe-area-inset-top) + 44px)}
     #aerBtn,#side,body #mpBar{top:calc(env(safe-area-inset-top) + 80px)}
     #spinBtn{top:calc(env(safe-area-inset-top) + 116px)}
+    #shotBtn{top:calc(env(safe-area-inset-top) + 154px)}
     #moBox{top:calc(env(safe-area-inset-top) + 76px)}
     #rating{top:calc(env(safe-area-inset-top) + 84px)}
     #side{transform:scale(.55)}
@@ -1301,6 +1306,7 @@
 <button class="pill" id="viewBtn">MAP</button>
 <button class="pill" id="aerBtn">AERIAL</button>
 <button class="pill" id="spinBtn" style="display:none">SPIN · OFF</button>
+<button class="pill" id="shotBtn" style="display:none">SHOT · NORMAL</button>
 <div id="spinPad" class="hidden"><div class="spH">STRIKE POINT</div><div id="spBall"><i class="spX"></i><i class="spY"></i><b id="spDot"></b></div>
   <div id="spTxt">No spin (centre strike)</div><div id="spSkill"></div><div class="spL"><span>▲ top = runs out</span><span>▼ bottom = backspin</span></div>
   <div class="spB"><button id="spReset">Centre</button><button id="spDone">Done</button></div></div>
@@ -5460,6 +5466,15 @@
   if (save.ui.wheelMin) { $('bar').classList.add('min'); $('cMin').textContent = '+'; }
   $('viewBtn').addEventListener('click', () => { if (state !== 'ready') return; viewMode = viewMode === 'overview' ? 'normal' : 'overview'; sfx.click(); });
   // the spin pad: drag the red dot on the ball (or tap a spot); the middle is no spin
+  // (Dec 9 2026) Shot types, for getting out from under trees and around greens:
+  //  · PUNCH: knocked down low (it stays under the branches, about 2 yds high), 70% of the carry, and it runs out a lot more.
+  //           The wind hardly touches it. Tree trunks still get in the way.
+  //  · FLOP:  popped up very high and soft (over a tree or a bunker), 60% of the carry, and it stops quickly. Harder to hit straight.
+  // It goes back to NORMAL after every shot.
+  let shotType = 'normal';
+  const SHOT_TYPES = ['normal', 'punch', 'flop'];
+  $('shotBtn').addEventListener('click', e => { e.stopPropagation(); if (state !== 'ready' || CLUBS[clubIdx].putter) return; shotType = SHOT_TYPES[(SHOT_TYPES.indexOf(shotType) + 1) % 3]; sfx.click();
+    showRating(shotType === 'punch' ? 'PUNCH: LOW UNDER THE BRANCHES' : shotType === 'flop' ? 'FLOP: HIGH AND SOFT' : 'NORMAL SHOT', '#bfe9ff'); });
   $('spinBtn').addEventListener('click', e => { e.stopPropagation(); if (state !== 'ready' || !spinOK(CLUBS[clubIdx])) return; $('spinPad').classList.toggle('hidden'); drawSpinPad(); sfx.click(); });
   function drawSpinPad() {
     const d = $('spDot'); if (!d) return; d.style.left = (50 + spinV.x * 40) + '%'; d.style.top = (50 - spinV.y * 40) + '%';
@@ -5614,14 +5629,15 @@
       state = 'rolling'; sfx.putt();
       return;
     }
-    let carry = Math.max(3, full * power * (1 - 0.07 * aoe + gauss() * 0.015));
+    const st = shotType; shotType = 'normal';   // (Dec 9 2026) punch / flop for this shot only
+    let carry = Math.max(3, full * power * (1 - 0.07 * aoe + gauss() * 0.015) * (st === 'punch' ? 0.7 : st === 'flop' ? 0.6 : 1));
     if (hole.elev) { const a0 = aimAng, lx = ball.x + Math.cos(a0) * carry, ly = ball.y + Math.sin(a0) * carry; carry = Math.max(3, carry + playsLikeAdj(hole, ball.x, ball.y, lx, ly)); }   // downhill carries further
     const mm = missMult(c);
-    const ang = aimAng + ((ks < 0 ? ks * 4 : ks * 1.5) * hs * (c.spread / 3.2) * lieErr * mm + gauss() * 0.35) * DEG;
+    const ang = aimAng + ((ks < 0 ? ks * 4 : ks * 1.5) * hs * (c.spread / 3.2) * lieErr * mm * (st === 'flop' ? 1.35 : 1) + gauss() * 0.35) * DEG;
     const dir = { x: Math.cos(ang), y: Math.sin(ang) }, right = { x: -dir.y, y: dir.x };
     // Wind pushes the ball in the air. High shots ride it more; a headwind hurts more than a tailwind helps.
     // Little chips and bump-and-runs barely leave the ground, so the wind hardly touches them (and never a putt).
-    const wm = windMult() * clamp((carry - 10) / 60, 0, 1), wx = hole.wind.x * wm, wy = hole.wind.y * wm;
+    const wm = windMult() * clamp((carry - 10) / 60, 0, 1) * (st === 'punch' ? 0.3 : st === 'flop' ? 1.3 : 1), wx = hole.wind.x * wm, wy = hole.wind.y * wm;
     const along = wx * dir.x + wy * dir.y, across = wx * right.x + wy * right.y;
     const hf = clamp(c.loft / 30, 0.75, 1.35) * clamp(Math.sqrt(power), 0.5, 1);
     const carryW = Math.max(3, carry * (1 + (along >= 0 ? 0.006 : 0.009) * along * hf));
@@ -5639,12 +5655,12 @@
     const ex = ball.x + D.x + Q.x, ey = ball.y + D.y + Q.y;
     const tx = D.x + 2 * Q.x, ty = D.y + 2 * Q.y, tl = Math.hypot(tx, ty) || 1;
     const ignore = new Set(hole.allTrees.filter(t => Math.hypot(t.x - ball.x, t.y - ball.y) < t.r + 2));
-    const hMax = apexOf(c, power, carryW);
+    const hMax = st === 'punch' ? Math.min(2.2, apexOf(c, power, carryW)) : st === 'flop' ? apexOf(c, power, carryW) * 1.9 + 4 : apexOf(c, power, carryW);
     // Roll: tailwind, a pure strike and a hook run a little further; a slice and a mishit run less.
     const shapeRoll = oe === 0 ? 1 : (ks < 0 ? 1.08 : 0.9);
     const rollMul = Math.min(1.25, clamp(1 + along * 0.008, 0.75, 1.18) * (oe === 0 ? 1.05 : 1 - 0.25 * aoe) * shapeRoll);
-    flight = { sx: ball.x, sy: ball.y, ex, ey, qx: Q.x, qy: Q.y, t: 0, T: 0.9 + carryW / 100, h: hMax, hgt: 0, carry: carryW, club: c, ignore,
-      dirEnd: { x: tx / tl, y: ty / tl }, rollMul, power, q: oe === 0 ? 1 : clamp(1 - aoe, 0.2, 1) };
+    flight = { sx: ball.x, sy: ball.y, ex, ey, qx: Q.x, qy: Q.y, t: 0, T: (0.9 + carryW / 100) * (st === 'flop' ? 1.35 : st === 'punch' ? 0.8 : 1), h: hMax, hgt: 0, carry: carryW, club: c, ignore,
+      dirEnd: { x: tx / tl, y: ty / tl }, rollMul: rollMul * (st === 'punch' ? 1.7 : st === 'flop' ? 0.35 : 1), power, st, q: oe === 0 ? 1 : clamp(1 - aoe, 0.2, 1) };
     state = 'flying'; sfx.swing();
   }
 
@@ -5791,7 +5807,7 @@
     ball.vx = f.dirEnd.x * vh; ball.vy = f.dirEnd.y * vh;
     ball.z = 0; ball.vz = -vin * Math.sin(theta); ball.rollT = 0; ball.full = true;
     // how far this shot is allowed to run out after it lands (a backstop so a lucky bounce can never roll forever)
-    ball.rollD = 0; ball.rollCap = (f.carry * (0.06 + (c.slot === 0 ? Math.min(0.05, c.roll != null ? c.roll : 0.04) : (c.roll != null ? c.roll : 0.04))) + 6) * (sMode < 0 ? 1 + 1.4 * -bk : 1);
+    ball.rollD = 0; ball.rollCap = (f.st === 'punch' ? 2.2 : f.st === 'flop' ? 0.4 : 1) * (f.carry * (0.06 + (c.slot === 0 ? Math.min(0.05, c.roll != null ? c.roll : 0.04) : (c.roll != null ? c.roll : 0.04))) + 6) * (sMode < 0 ? 1 + 1.4 * -bk : 1);
     state = 'rolling';
     if (!hole.range && Math.hypot(hole.pin.x - ball.x, hole.pin.y - ball.y) < CUP_R) { enterCup(ball.vz); ball.vz = 0; return; }   // dunked it
     touchdown(t);
@@ -7250,7 +7266,7 @@
   function updateHud() {
     const playing = hole && state !== 'title' && state !== 'finished';
     ['hud', 'bar', 'viewBtn', 'exitBtn', 'pinBox'].forEach(id => $(id).style.display = playing ? '' : 'none');
-    if (!playing) { $('teeMove').style.display = 'none'; $('nudge').style.display = 'none'; $('moBox').style.display = 'none'; $('aerBtn').style.display = 'none'; $('spinBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; }
+    if (!playing) { $('teeMove').style.display = 'none'; $('nudge').style.display = 'none'; $('moBox').style.display = 'none'; $('aerBtn').style.display = 'none'; $('spinBtn').style.display = 'none'; $('shotBtn').style.display = 'none'; $('pinBtn').style.display = 'none'; }
     $('mpBar').style.display = playing && MP && MP.started && state !== 'mpCard' ? '' : 'none';
     if (!playing) { $('side').style.display = 'none'; $('pinMark').style.display = 'none'; hideHosts(); return; }
     if (hostShown && strokes > 0) hideHosts();   // the coach leaves once you've hit your tee shot
@@ -7303,6 +7319,9 @@
     setText('viewBtn', viewMode === 'overview' ? 'BACK' : 'MAP');
     { const showA = !!hole && !hole.mini && !course.ctp && !CLUBS[clubIdx].putter && viewMode !== 'overview';
       $('aerBtn').style.display = showA ? '' : 'none'; $('aerBtn').classList.toggle('disabled', !ready || introT > 0);
+      { const tb = $('shotBtn'), show = ready && introT <= 0 && viewMode === 'normal' && !hole.mini && !hole.range && !course.ctp && !CLUBS[clubIdx].putter;
+        if (!show && CLUBS[clubIdx].putter) shotType = 'normal';
+        tb.style.display = show ? '' : 'none'; const k = 'SHOT · ' + shotType.toUpperCase(); if (tb.textContent !== k) { tb.textContent = k; tb.classList.toggle('on', shotType !== 'normal'); } }
       { const sb = $('spinBtn'), show = ready && introT <= 0 && viewMode === 'normal' && !hole.mini && spinOK(CLUBS[clubIdx]);
         if (!spinOK(CLUBS[clubIdx])) spinV = { x: 0, y: 0 };
         sb.style.display = show ? '' : 'none'; if (!show) $('spinPad').classList.add('hidden');
@@ -7435,7 +7454,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11961,7 +11980,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.09c', NEWS_NUM = '5.3';
+  const NEWS_VER = '2026.12.09d', NEWS_NUM = '5.3';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -12007,6 +12026,7 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
+    ['flag', '<b>New shot types: Punch and Flop.</b> Tap <b>SHOT</b> before you swing. <b>Punch</b> keeps it low under the branches and runs out (great for getting out from under a tree). <b>Flop</b> pops it up high and soft to stop it quickly. It goes back to Normal after each shot.'],
     ['user', '<b>🔒 New: the Locker</b> (Golfer tab): save up to 6 outfits and 6 golf bags and switch between them in one tap. The shop outfits are gone; outfits you earn stay, and if you bought one you keep all its colours and patterns.'],
     ['shield', '<b>No more stalling in matches:</b> if it\'s your turn and you don\'t play for 2 minutes, you\'re timed out and it counts as a forfeit (the other golfer wins the pot, and in Ranked you lose RP). You get a warning first.'],
     ['chart', '<b>⚡ Power Rankings are easier to find:</b> your Power score and rank are now on the Play tab. Tap it to see the top 10.'],
