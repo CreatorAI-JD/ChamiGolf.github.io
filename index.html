@@ -7475,7 +7475,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09k';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09l';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9983,7 +9983,7 @@
       const rec = !open ? `${ico('lock')} ${UNLOCK_BAR[c.id] != null ? `Shoot ${fmtRel(UNLOCK_BAR[c.id])} at ${courseById(c.unlock).name}` : `Beat ${courseById(c.unlock).name}`}` : best == null ? 'Not played yet' : `Best ${c.par + best}(${fmtRel(best)}) · ${played} played`;
       return `<div class="course mini-c${c.id === course.id ? ' sel' : ''}${open ? '' : ' locked'}" data-pick="${c.id}">
         <div class="thumb" style="background-image:url('${courseThumb(c)}');${open ? '' : 'filter:grayscale(.8) brightness(.6)'}"></div>
-        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta}</div></div>
+        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta}${open ? '' : ` · <span class="rec">${rec}</span>`}</div></div>
         <div class="go">${open ? '›' : ico('lock')}</div></div>`;
     }).join('');
   }
