@@ -384,6 +384,7 @@
   .lkSlot .mini{width:64px;height:64px;border-radius:10px;overflow:hidden}
   .lkSlot b{font:800 13px Inter,sans-serif;color:#fff}
   .lkSlot.empty{justify-content:center;border-style:dashed;min-height:150px}.lkEmpty{color:rgba(255,255,255,.45);font-size:12px}
+  .lkBag{position:relative;display:block;width:40px!important;border-radius:12px 12px 8px 8px!important;border:2px solid rgba(0,0,0,.3)}.lkBag i{position:absolute;left:20%;right:20%;top:-6px;height:8px;border-radius:4px}
   .lkSw{display:flex;gap:4px}.lkSw i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.35)}.lkSw i.ball{border-radius:50%}
   .lkBtns{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.lkBtns .sm{padding:6px 9px;min-width:0}
   .snowflake{position:fixed;z-index:60;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(255,255,255,.9);animation:snowfall var(--t,2.4s) linear forwards}
@@ -2229,7 +2230,9 @@
     ['underpar50', '📊', 'Red Zone', 'Finish 50 rounds under par', s => [s.underPar, 50], 12000],
     ['ott', '🌾', 'Field Day', 'Finish Ott Fields under par', s => [s.bestBy.ott != null && s.bestBy.ott < 0 ? 1 : 0, 1], 1000],
     ['tgiv', '🦃', 'Thanksgiving Tee Time', 'Finish a round on Thanksgiving Day', s => [s.tgivRounds | 0, 1], 1500],
-  ].map(([id, icon, name, how, prog, pay]) => ({ id, icon, name, how, prog, pay }));
+    // (Dec 9 2026) SECRET: hit an ornament on one of the Christmas trees. Hidden from the list until you earn it, and no pop-up.
+    ['ornament', '🎄', 'Tinsel Tapper', 'Hit an ornament on a Christmas tree', s => [s.ornHit | 0, 1], 1000, 1],
+  ].map(([id, icon, name, how, prog, pay, secret]) => ({ id, icon, name, how, prog, pay, secret: !!secret }));
   // (Dec 5 2026) the easy achievements paid too much: these pay less now (the hard ones are unchanged)
   const PAY_FIX = { round1: 50, rounds25: 300, holes500: 500, par100: 300, birdie1: 50, birdie25: 250, eagle1: 200, chip1: 150, putt10: 150, drive250: 100,
     perfect100: 200, underpar1: 300, mini1: 100, miniace: 75, miniunder: 300, homeroom: 50, cup1: 150, club1: 100, backpin: 200, frontpin: 200, pinout: 300,
@@ -4985,26 +4988,43 @@
       holeGroup.add(trunk, leaf);
       if (pine && i < h.trees.length) t.xb = ty + lift - 1;   // (for the Christmas decorations below)
     });
-    // (Dec 8 2026) Christmas: the pine trees by the course (not the far-off scenery) are dressed as Christmas trees,
-    // with red, gold and blue baubles and a gold star on top
+    // (Dec 8 2026) Christmas: some of the pine trees by the course (not the far-off scenery) are dressed as Christmas trees.
+    // (Dec 9 2026) only about a quarter of them, each with a spiral of twinkly lights, baubles and a gold star on top
+    h.xmasOrn = [];
     let xmasNow = false; try { xmasNow = isXmas(); } catch (e) {}
     if (pine && xmasNow && !h.mini && h.trees.length) {
-      const cols = [0xd81f3a, 0xF2C14E, 0x3a7bd5, 0xffffff], per = 9, trees = h.trees.filter(t => t.xb != null);
-      const oGeo = new THREE.SphereGeometry(1, 10, 8), sGeo = new THREE.OctahedronGeometry(1, 0); disposables.push(oGeo, sGeo);
-      const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
       const rr = makeRng(h.yds * 3 + 17);
-      cols.forEach((c, ci) => {
-        const mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: ci === 3 ? 0.5 : 0.35, roughness: 0.3, metalness: 0.4 }); disposables.push(mat);
-        const inst = new THREE.InstancedMesh(oGeo, mat, trees.length * per); let n = 0;
-        trees.forEach((t, ti) => { const R = t.r * 0.85, H = t.r * 2.2;
-          for (let k = 0; k < per; k++) { if ((k + ti + ci) % cols.length) continue; const f = 0.12 + rr() * 0.72, a = rr() * Math.PI * 2, rad = R * (1 - f) + 0.15, sz = Math.max(0.22, t.r * 0.055);
-            V.set(t.x + Math.cos(a) * rad, t.xb + f * H, t.y + Math.sin(a) * rad); S.set(sz, sz, sz); M4.compose(V, Q, S); inst.setMatrixAt(n++, M4); } });
-        inst.count = n; inst.instanceMatrix.needsUpdate = true; if (n) holeGroup.add(inst);
-      });
-      const starMat = new THREE.MeshStandardMaterial({ color: 0xFFE08A, emissive: 0xF2C14E, emissiveIntensity: 0.8, metalness: 0.6, roughness: 0.25 }); disposables.push(starMat);
-      const stars = new THREE.InstancedMesh(sGeo, starMat, trees.length);
-      trees.forEach((t, i) => { const sz = Math.max(0.35, t.r * 0.12); V.set(t.x, t.xb + t.r * 2.2 + sz * 0.5, t.y); S.set(sz * 0.8, sz * 1.2, sz * 0.8); M4.compose(V, Q, S); stars.setMatrixAt(i, M4); });
-      stars.instanceMatrix.needsUpdate = true; holeGroup.add(stars);
+      const trees = h.trees.filter(t => t.xb != null && rr() < 0.25);
+      if (trees.length) {
+        const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
+        const oGeo = new THREE.SphereGeometry(1, 10, 8), lGeo = new THREE.SphereGeometry(1, 6, 5), sGeo = new THREE.OctahedronGeometry(1, 0); disposables.push(oGeo, lGeo, sGeo);
+        // baubles
+        const cols = [0xd81f3a, 0xF2C14E, 0x3a7bd5, 0xe8e8f0], per = 10;
+        cols.forEach((c, ci) => {
+          const mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.25, roughness: 0.25, metalness: 0.55 }); disposables.push(mat);
+          const inst = new THREE.InstancedMesh(oGeo, mat, trees.length * per); let n = 0;
+          trees.forEach((t, ti) => { const R = t.r * 0.85, H = t.r * 2.2, gy = terrainH(h, t.x, t.y);
+            for (let k = 0; k < per; k++) { if ((k + ti + ci) % cols.length) continue; const f = 0.12 + rr() * 0.7, a = rr() * Math.PI * 2, rad = R * (1 - f) + 0.12, sz = Math.max(0.24, t.r * 0.06);
+              V.set(t.x + Math.cos(a) * rad, t.xb + f * H, t.y + Math.sin(a) * rad); S.set(sz, sz, sz); M4.compose(V, Q, S); inst.setMatrixAt(n++, M4);
+              h.xmasOrn.push({ x: V.x, y: V.z, z: V.y - gy, r: sz }); } });
+          inst.count = n; inst.instanceMatrix.needsUpdate = true; if (n) holeGroup.add(inst);
+        });
+        // fairy lights: a spiral of small glowing bulbs (warm white, red, green, gold), gently twinkling
+        const lcols = [0xfff1c4, 0xff5a6e, 0x7dff8c, 0xffd25a], lmats = [];
+        lcols.forEach((c, ci) => {
+          const mat = new THREE.MeshBasicMaterial({ color: c }); mat.userData.base = new THREE.Color(c); disposables.push(mat); lmats.push(mat);
+          const inst = new THREE.InstancedMesh(lGeo, mat, trees.length * 40); let n = 0;
+          trees.forEach(t => { const R = t.r * 0.85, H = t.r * 2.2, turns = 3.2, N = 36;
+            for (let k = 0; k < N; k++) { if (k % lcols.length !== ci) continue; const f = 0.06 + k / N * 0.84, a = f * turns * Math.PI * 2 + t.x, rad = R * (1 - f) + 0.08, sz = Math.max(0.09, t.r * 0.022);
+              V.set(t.x + Math.cos(a) * rad, t.xb + f * H, t.y + Math.sin(a) * rad); S.set(sz, sz, sz); M4.compose(V, Q, S); inst.setMatrixAt(n++, M4); } });
+          inst.count = n; inst.instanceMatrix.needsUpdate = true; if (n) holeGroup.add(inst);
+        });
+        h.xmasLights = lmats;
+        const starMat = new THREE.MeshStandardMaterial({ color: 0xFFE08A, emissive: 0xF2C14E, emissiveIntensity: 0.9, metalness: 0.6, roughness: 0.25 }); disposables.push(starMat);
+        const stars = new THREE.InstancedMesh(sGeo, starMat, trees.length);
+        trees.forEach((t, i) => { const sz = Math.max(0.35, t.r * 0.12); V.set(t.x, t.xb + t.r * 2.2 + sz * 0.5, t.y); S.set(sz * 0.8, sz * 1.2, sz * 0.8); M4.compose(V, Q, S); stars.setMatrixAt(i, M4); });
+        stars.instanceMatrix.needsUpdate = true; holeGroup.add(stars);
+      }
     }
 
     if (h.mini) buildMiniProps(h);
@@ -5675,6 +5695,10 @@
     }
     // Trees: only the trunk (the wood) is a hard bounce. Flying into the leaves: 30% of the time the ball catches a branch and
     // drops, 70% of the time it carries on through, but slowed so the rest of the shot only goes about half as far.
+    // (Dec 9 2026) secret: clip one of the Christmas ornaments
+    if (hole.xmasOrn && hole.xmasOrn.length && !save.awards.ornament) for (const o of hole.xmasOrn) {
+      if (Math.abs(f.hgt - o.z) < o.r + 0.5 && segNear(ox, oy, ball.x, ball.y, o.x, o.y, o.r + 0.5)) { save.stats.ornHit = (save.stats.ornHit | 0) + 1; checkAwards(); sfx.click && sfx.click(); break; }
+    }
     for (const t of hole.allTrees) {
       if (f.ignore.has(t) || f.hgt > t.top) continue;
       const g = treeShape(t), dx = ball.x - t.x, dy = ball.y - t.y, d = Math.hypot(dx, dy);
@@ -6095,7 +6119,7 @@
       save.awards[a.id] = Date.now(); changed = true;
       if (a.pay) { save.coins += a.pay; save.stats.earnedTotal += a.pay; }
       const bag = BAG_PRESETS.find(p => p.award === a.id);
-      toastQ.push({ a, bag });
+      if (!a.secret) toastQ.push({ a, bag });   // secret achievements arrive quietly
     }
     if (changed) { persist(); nextToast(); }
     try { checkLimited(); } catch (e) {}   // (Dec 5 2026) limited-time badges
@@ -6809,6 +6833,7 @@
   function startGlide(dur, orbit) { if (SAVER) { glide = null; camSnap = true; return; } glide = { t: 0, d: dur, p: camPos.clone(), l: camLook.clone(), orbit: !!orbit }; }
   const ballRollP = { x: null, y: null }, ballRollAx = new THREE.Vector3(1, 0, 0), MINI_PACE = 1.3;
   function syncScene(time, dt) {
+    if (hole && hole.xmasLights) hole.xmasLights.forEach((m, i) => { const k = 0.45 + 0.55 * Math.max(0, Math.sin(time * 2.4 + i * 1.7)); m.color.copy(m.userData.base).multiplyScalar(k); });   // (Dec 9 2026) twinkle
     if (viewMode === 'aerial' && state !== 'ready' && state !== 'swinging' && state !== 'striking') viewMode = 'normal';
     const moving = s => s === 'flying' || s === 'rolling' || s === 'sinking' || s === 'penalty' || s === 'rangeWait' || s === 'holeDone' || s === 'wait' || s === 'settle';
     if (state === 'ready' && moving(camPrevState)) startGlide(1.5, true);   // (Nov 4 2026) a smooth swing round the ball to the next shot
@@ -7410,7 +7435,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9395,35 +9420,38 @@
       ${legs}<rect x="12.5" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/><rect x="21" y="37" width="6.5" height="2.2" rx="1" fill="${k.shoes}"/>
       ${arms}<rect x="11" y="13" width="18" height="14" rx="3" fill="${fillTop}"/>${k.style === 'vest' && !k.pat ? '' : ''}${neck}<rect x="18.4" y="10" width="3.2" height="3.5" fill="${sk}"/><circle cx="20" cy="8" r="4.6" fill="${sk}"/>${hat}</svg>${extra || ''}</span>`;
   }
-  // ================= (Dec 9 2026) The Locker: save up to 6 full looks (outfit, golf bag, ball and club colours) and swap in one tap =================
+  // ================= (Dec 9 2026) The Locker: separate presets for outfits and for golf bags (6 of each), worn in one tap =================
   const LOCKER_N = 6;
-  const lockerSnap = () => ({ look: Object.assign({}, save.look), gbag: Object.assign({}, save.gbag), ball: Object.assign({}, save.ballLook), clubs: Object.assign({}, save.clubCol), at: Date.now() });
+  function lockerLists() {
+    if (save.locker && !save.lockO) {   // the first version kept outfit + bag together: split them
+      save.lockO = save.locker.map(p => p && { look: p.look, name: p.name }); save.lockB = save.locker.map(p => p && { gbag: p.gbag, name: p.name }); delete save.locker;
+    }
+    return { O: save.lockO || (save.lockO = []), B: save.lockB || (save.lockB = []) };
+  }
   const sameJSON = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function lockerPanel() {
-    const L = save.locker || (save.locker = []);
-    const cur = lockerSnap();
-    const slots = Array.from({ length: LOCKER_N }, (_, i) => {
-      const p = L[i];
-      if (!p) return `<div class="lkSlot empty"><div class="lkEmpty">Empty</div><b>Slot ${i + 1}</b><button class="main sm" data-lksave="${i}">Save what I'm wearing</button></div>`;
-      const on = sameJSON(p.look, cur.look) && sameJSON(p.gbag, cur.gbag) && sameJSON(p.ball, cur.ball);
-      return `<div class="lkSlot${on ? ' on' : ''}">${outfitIcon(p.look, '')}
-        <div class="lkSw"><i style="background:${p.gbag.body}" title="Bag"></i><i style="background:${p.gbag.trim}"></i><i class="ball" style="background:${(p.ball && p.ball.color) || '#f7f7f2'}" title="Ball"></i></div>
-        <b>${esc(p.name || 'Look ' + (i + 1))}</b>
-        <div class="lkBtns">${on ? '<button class="ghost sm" disabled>Wearing</button>' : `<button class="main sm" data-lkwear="${i}">Wear</button>`}
-          <button class="ghost sm" data-lksave="${i}" title="Replace with what you're wearing">Save</button><button class="ghost sm" data-lkname="${i}" title="Rename">✎</button><button class="ghost sm" data-lkdel="${i}" title="Empty this slot">✕</button></div></div>`;
-    }).join('');
-    return `<div class="gnote" style="margin:0 0 10px">Save up to ${LOCKER_N} looks: your outfit, golf bag, ball and club colours together. Tap <b>Wear</b> to switch in one go.</div><div class="lkGrid">${slots}</div>`;
+    const { O, B } = lockerLists();
+    const slot = (k, i, p) => {
+      const item = p && (k === 'o' ? p.look : p.gbag);
+      if (!item) return `<div class="lkSlot empty"><div class="lkEmpty">Empty</div><b>Slot ${i + 1}</b><button class="main sm" data-lksave="${k}${i}">Save ${k === 'o' ? 'my outfit' : 'my bag'}</button></div>`;
+      const on = k === 'o' ? sameJSON(Object.assign({}, LOOK_DEF, item), Object.assign({}, LOOK_DEF, save.look)) : sameJSON(item, save.gbag);
+      const pic = k === 'o' ? outfitIcon(item, '') : `<span class="mini lkBag" style="background:linear-gradient(180deg,${item.trim} 0 22%,${item.body} 22% 78%,${item.trim} 78%)"><i style="background:${item.covers || item.trim}"></i></span>`;
+      return `<div class="lkSlot${on ? ' on' : ''}">${pic}<b>${esc(p.name || (k === 'o' ? 'Outfit ' : 'Bag ') + (i + 1))}</b>
+        <div class="lkBtns">${on ? '<button class="ghost sm" disabled>Wearing</button>' : `<button class="main sm" data-lkwear="${k}${i}">Wear</button>`}
+          <button class="ghost sm" data-lksave="${k}${i}" title="Replace with what you have on">Save</button><button class="ghost sm" data-lkname="${k}${i}" title="Rename">✎</button><button class="ghost sm" data-lkdel="${k}${i}" title="Empty this slot">✕</button></div></div>`;
+    };
+    const grid = (k, L) => `<div class="lkGrid">${Array.from({ length: LOCKER_N }, (_, i) => slot(k, i, L[i])).join('')}</div>`;
+    return `<div class="gnote" style="margin:0 0 10px">Save up to ${LOCKER_N} outfits and ${LOCKER_N} golf bags, then switch with one tap.</div>
+      <div class="sect">OUTFITS</div>${grid('o', O)}<div class="sect" style="margin-top:14px">GOLF BAGS</div>${grid('b', B)}`;
   }
   function lockerAct(d) {
-    const L = save.locker || (save.locker = []);
-    if (d.lksave != null) { const i = +d.lksave, old = L[i]; L[i] = Object.assign(lockerSnap(), { name: old && old.name || `Look ${i + 1}` }); persist(); setTimeout(cloudSaveSoon, 0); showRating('SAVED TO YOUR LOCKER', '#7be08a'); return true; }
-    if (d.lkwear != null) { const p = L[+d.lkwear]; if (!p) return true;
-      setLook(Object.assign({}, LOOK_DEF, p.look)); setBag(Object.assign({}, p.gbag));
-      if (p.ball) { save.ballLook = Object.assign({}, save.ballLook, p.ball); applyBallLook(); }
-      if (p.clubs) save.clubCol = Object.assign({}, p.clubs);
-      persist(); setTimeout(cloudSaveSoon, 0); try { golfer.paintFor = ''; } catch (e) {} return true; }
-    if (d.lkname != null) { const p = L[+d.lkname]; if (!p) return true; const n = prompt('Name this look', p.name || ''); if (n != null) { p.name = String(n).trim().slice(0, 16) || p.name; persist(); } return true; }
-    if (d.lkdel != null) { L[+d.lkdel] = null; persist(); return true; }
+    const { O, B } = lockerLists(), key = d.lksave || d.lkwear || d.lkname || d.lkdel; if (!key) return false;
+    const k = key[0], i = +key.slice(1), L = k === 'o' ? O : B, p = L[i];
+    if (d.lksave) { L[i] = k === 'o' ? { look: Object.assign({}, save.look), name: p && p.name || `Outfit ${i + 1}` } : { gbag: Object.assign({}, save.gbag), name: p && p.name || `Bag ${i + 1}` };
+      persist(); setTimeout(cloudSaveSoon, 0); showRating(k === 'o' ? 'OUTFIT SAVED TO YOUR LOCKER' : 'BAG SAVED TO YOUR LOCKER', '#7be08a'); return true; }
+    if (d.lkwear) { if (!p) return true; if (k === 'o') setLook(Object.assign({}, LOOK_DEF, p.look)); else setBag(Object.assign({}, p.gbag)); persist(); setTimeout(cloudSaveSoon, 0); return true; }
+    if (d.lkname) { if (!p) return true; const n = prompt('Name this ' + (k === 'o' ? 'outfit' : 'bag'), p.name || ''); if (n != null) { p.name = String(n).trim().slice(0, 16) || p.name; persist(); } return true; }
+    if (d.lkdel) { L[i] = null; persist(); return true; }
     return false;
   }
   function outfitPanel() {
@@ -9711,7 +9739,7 @@
     if (d.tut) { save.tut = { off: false, seen: {} }; persist(); renderGolfer(); return; }
     if (d.baghr) { save.bagHr = d.baghr === '1'; persist(); setTimeout(cloudSaveSoon, 0); applyBag(playerBagMats, save.gbag); applyBag(previewBagMats, save.gbag); renderGolfer(); return; }
     if (d.gtab) gTab = d.gtab;
-    else if ((d.lksave != null || d.lkwear != null || d.lkname != null || d.lkdel != null) && lockerAct(d)) { renderGolfer(); return; }
+    else if ((d.lksave || d.lkwear || d.lkname || d.lkdel) && lockerAct(d)) { renderGolfer(); return; }
     else if (d.preset != null) {
       const pr = LOOK_PRESETS[+d.preset];
       if (pr.lock && !unlocked(pr.lock)) { gLockMsg = pr.lock; tryLook = pr.look; }
@@ -10093,7 +10121,7 @@
   ];
   const awOpen = {};
   function renderAwards() {
-    const got = AWARDS.filter(a => hasAward(a.id)).length;
+    const vis = AWARDS.filter(a => !a.secret || hasAward(a.id)), got = vis.filter(a => hasAward(a.id)).length;
     const card = a => {
       const [h, n] = a.prog(st$()), done = hasAward(a.id), bag = BAG_PRESETS.find(p => p.award === a.id);
       const pct = Math.min(100, Math.round(Math.min(h, n) / n * 100));
@@ -10104,12 +10132,12 @@
     };
     const listed = new Set(AWARD_GROUPS.flatMap(g => g[3])), groups = AWARD_GROUPS.concat([['other', 'star', 'More', AWARDS.filter(a => !listed.has(a.id)).map(a => a.id)]]);
     const secs = groups.map(([k, ic, name, ids]) => {
-      const list = ids.map(id => AWARDS.find(a => a.id === id)).filter(Boolean); if (!list.length) return '';
+      const list = ids.map(id => AWARDS.find(a => a.id === id)).filter(a => a && (!a.secret || hasAward(a.id))); if (!list.length) return '';
       const have = list.filter(a => hasAward(a.id)).length;
       return `<details class="awgrp" data-awg="${k}"${awOpen[k] ? ' open' : ''}><summary>${ico(ic)}<b>${name}</b><span>${have} / ${list.length}</span></summary><div class="awlist">${list.map(card).join('')}</div></details>`;
     }).join('');
-    $('awardsBody').innerHTML = xpassHtml() + (isXmas() ? '<div style="height:12px"></div>' : '') + passHtml('awards') + limitedHtml() + masteryHtml() + `<div class="sect" style="display:flex;justify-content:space-between;margin-top:16px">ACHIEVEMENTS<span>${got} / ${AWARDS.length}</span></div>
-      <div class="awbar"><b style="width:${Math.round(got / AWARDS.length * 100)}%"></b></div>${secs}`;
+    $('awardsBody').innerHTML = xpassHtml() + (isXmas() ? '<div style="height:12px"></div>' : '') + passHtml('awards') + limitedHtml() + masteryHtml() + `<div class="sect" style="display:flex;justify-content:space-between;margin-top:16px">ACHIEVEMENTS<span>${got} / ${vis.length}</span></div>
+      <div class="awbar"><b style="width:${Math.round(got / vis.length * 100)}%"></b></div>${secs}`;
     $('awardsBody').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { awOpen[d.dataset.awg] = d.open; }));
     requestAnimationFrame(() => scrollPass($('awardsBody')));
   }
@@ -11933,7 +11961,7 @@
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
   // To announce a new update: change NEWS_VER and replace NEWS.
-  const NEWS_VER = '2026.12.09b', NEWS_NUM = '5.3';
+  const NEWS_VER = '2026.12.09c', NEWS_NUM = '5.3';
   const NEWS_20 = [
     ['🏆', '<b>New leaderboard season!</b> Season 4 starts now: every leaderboard, Daily Tournament and Closest to the Pin board has been reset, so everyone starts fresh.'],
     ['🏌️', '<b>The Driving Range is open.</b> Grab a bucket of 30 balls and hit eight target greens from 50 to 270 yards. Drop one in a <b>bucket</b> for big money, and keep a 🔥 streak going for a bonus.'],
@@ -11979,7 +12007,7 @@
   // (Dec 5 2026) Update 5.0: everything from Dec 4-5 2026 in one update
   // What's New order (Dec 7 2026): always the most important and interesting news for players first, small touches last
   const NEWS = [
-    ['user', '<b>🔒 New: the Locker</b> (Golfer tab): save up to 6 looks, each with your outfit, golf bag, ball and club colours, and switch between them in one tap. The shop outfits are gone; outfits you earn stay, and if you bought one you keep all its colours and patterns.'],
+    ['user', '<b>🔒 New: the Locker</b> (Golfer tab): save up to 6 outfits and 6 golf bags and switch between them in one tap. The shop outfits are gone; outfits you earn stay, and if you bought one you keep all its colours and patterns.'],
     ['shield', '<b>No more stalling in matches:</b> if it\'s your turn and you don\'t play for 2 minutes, you\'re timed out and it counts as a forfeit (the other golfer wins the pot, and in Ranked you lose RP). You get a warning first.'],
     ['chart', '<b>⚡ Power Rankings are easier to find:</b> your Power score and rank are now on the Play tab. Tap it to see the top 10.'],
   ];
