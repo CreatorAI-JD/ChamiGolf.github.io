@@ -1078,6 +1078,11 @@
   .upd .uh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.upd .uh b{font:700 18px Oswald,sans-serif;letter-spacing:.04em;color:#FFE08A}
   .upd .uh span{font:600 12px Inter;color:#c9a98a}.upd ul{margin:6px 0 0;padding-left:20px;font:500 13.5px/1.45 Inter,sans-serif;color:#f3e6d0}.upd li{margin:3px 0}
   .upd.cur{background:rgba(242,193,78,.06);border-radius:10px;padding:10px}
+  .upd summary{list-style:none;cursor:pointer;position:relative;padding-right:26px}.upd summary::-webkit-details-marker{display:none}
+  .upd summary::after{content:'▾';position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:16px;transition:transform .2s}
+  .upd[open] summary::after{transform:translateY(-50%) rotate(180deg)}
+  .upd .uhl{font:600 13.5px/1.35 Inter,sans-serif;color:#f3e6d0;margin-top:3px}
+  .upd[open] .uhl{display:none}
   .hostCard{position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:6;display:flex;align-items:flex-end;gap:2px;
     pointer-events:none;opacity:0;transform:translateX(-120%) rotate(-6deg);transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .35s;max-width:min(78vw,420px)}
   .hostCard.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
@@ -7470,7 +7475,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09j';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.09k';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -9978,7 +9983,7 @@
       const rec = !open ? `${ico('lock')} ${UNLOCK_BAR[c.id] != null ? `Shoot ${fmtRel(UNLOCK_BAR[c.id])} at ${courseById(c.unlock).name}` : `Beat ${courseById(c.unlock).name}`}` : best == null ? 'Not played yet' : `Best ${c.par + best}(${fmtRel(best)}) · ${played} played`;
       return `<div class="course mini-c${c.id === course.id ? ' sel' : ''}${open ? '' : ' locked'}" data-pick="${c.id}">
         <div class="thumb" style="background-image:url('${courseThumb(c)}');${open ? '' : 'filter:grayscale(.8) brightness(.6)'}"></div>
-        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta} · <span class="rec">${rec}</span></div></div>
+        <div class="ci"><div class="cn">${c.name}</div><div class="cm">${meta}</div></div>
         <div class="go">${open ? '›' : ico('lock')}</div></div>`;
     }).join('');
   }
@@ -12293,8 +12298,11 @@
   new MutationObserver(() => { if (updReady && !$('home').classList.contains('hidden') && !updReady.seen) { updReady.seen = true; setTimeout(showUpdateReady, 800); } }).observe($('home'), { attributes: true, attributeFilter: ['class'] });
   setTimeout(checkForUpdate, 20000);
   function showUpdates() {
-    $('updList').innerHTML = UPDATES.map(([v, d, items], k) => `<div class="upd${k === 0 ? ' cur' : ''}"><div class="uh"><b>Update ${v}</b><span>${d}${k === 0 ? ' · latest' : ''}</span></div>
-      <ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('');
+    // (Dec 9 2026) each update is a dropdown with one headline (its top news item); tap to see everything in it
+    const headline = t => { const m = /^<b>(.*?)<\/b>/.exec(t), h = (m ? m[1] : t).replace(/<[^>]+>/g, '').replace(/[:.\s]+$/, ''); return h.length > 70 ? h.slice(0, 68).replace(/\s+\S*$/, '') + '…' : h; };
+    $('updList').innerHTML = UPDATES.map(([v, d, items], k) => `<details class="upd${k === 0 ? ' cur' : ''}"><summary><div class="uh"><b>Update ${v}</b><span>${d}${k === 0 ? ' · latest' : ''}</span></div>
+      <div class="uhl">${headline(items[0] || '')}</div></summary>
+      <ul>${items.map(t => `<li>${t}</li>`).join('')}</ul></details>`).join('');
     $('updPop').classList.remove('hidden');
   }
   $('updClose').addEventListener('click', () => { ensureAudio(); sfx.click(); $('updPop').classList.add('hidden'); setTimeout(firstName, 300); });
