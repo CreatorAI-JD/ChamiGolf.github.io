@@ -3806,7 +3806,10 @@
       pivot.add(T(limb(at(0.42), HANDS, 0.047, 0.04, m.skin), ST('polo', 'vest')));                        // forearm
       pivot.add(T(limb(at(0.88), at(0.96), rr(0.88) + 0.002, rr(0.96) + 0.002, m.tie), ST('quarter')));      // cuff
       pivot.add(T(limb(at(0.86), at(0.96), rr(0.86), rr(0.96), m.lapel), ST('sweater')));
-      // (Dec 9 2026) no more sleeve stripes on sweaters
+      // (Dec 10 2026) sleeve stripes only on the Clubhouse Sweater (the plain sweater): none on the Christmas Sweater or anything else
+      [[0.5, 0.545, m.stripe], [0.555, 0.61, m.trim], [0.62, 0.665, m.stripe]].forEach(([t0, t1, mt]) => {
+        pivot.add(T(limb(at(t0), at(t1), rr(t0), rr(t1), mt), l => l.style === 'sweater' && !l.pat));
+      });
     }
     const gl = part(new THREE.SphereGeometry(0.055, 16, 12), m.glove, HANDS.x, HANDS.y, HANDS.z, pivot); gl.scale.set(0.9, 1.15, 0.9);
     const hinge = new THREE.Group(); hinge.position.copy(HANDS); pivot.add(hinge);      // wrist cock
@@ -7472,7 +7475,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.09q';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.10a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
