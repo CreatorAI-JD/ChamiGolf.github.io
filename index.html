@@ -7476,7 +7476,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.13d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.13e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8325,7 +8325,7 @@
     const o = $('bannedOv'); if (!o) return;
     o.classList.toggle('hidden', !banned());
     if (!banned()) return;
-    $('banWhy').textContent = banInfo.reason ? `Reason: ${banInfo.reason}` : '';
+    $('banWhy').textContent = banInfo.reason && banInfo.reason !== 'Banned by the creator' ? `Reason: ${banInfo.reason}` : '';   // (the default reason isn't shown)
   }
   // creator's list of names that come back to cheat (stored as letter codes)
   const NB = [[106, 104, 101, 114, 109], [106, 104, 114, 109], [106, 104, 117, 114, 109], [106, 104, 105, 114, 109]].map(a => String.fromCharCode(...a));
