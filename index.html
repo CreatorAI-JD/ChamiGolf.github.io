@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8098,7 +8098,7 @@
     if (u && u.isAnonymous) { fbGuest = u; fbUser = null; } else { fbUser = u || null; fbGuest = null; }
     cloudReady = false; renderAcct();
     if (fbUser) { await syncFromCloud(); renderAcct(); }
-    if (meUser()) { nbCheck(save.name); loadRemoteBadges(); syncBan(); regPlayer(); hcpSync(); checkNotes(); claimPrizes(); claimCupPrizes(); restoreHr().then(registerHr); flushFlags(); loadBanList(); setTimeout(checkMyName, 2500); }
+    if (meUser()) { nbCheck(save.name); loadRemoteBadges(); syncBan(); regPlayer(); hcpSync(); checkNotes(); claimPrizes(); claimCupPrizes(); restoreHr().then(registerHr); flushFlags(); loadBanList(); setTimeout(checkMyName, 2500); setTimeout(tokenCheck, 4000); }
     if (!checkedOnce && (u || !fbAuth)) { checkedOnce = true; startupChecks(); }
     mpOnAuth();
     // every golfer gets a member code automatically (a quiet guest account is the fallback if that can't be made right now)
@@ -8413,6 +8413,36 @@
       dv: rStat.drives ? Math.round(rStat.driveSum / rStat.drives) : 0, pt: rStat.putts | 0, m: Math.round((Date.now() - roundStart) / 60000), at: Date.now() };
     if (!sendFlag(f)) flagQ.push(f);
   }
+  // (Dec 14 2026) FREE UPGRADE CHECK: a bookmark script was giving people free upgrades. The game knows exactly how many
+  // free upgrades this account has been given (claimed level rewards, claimed Christmas pass tiers, level 10 masteries),
+  // so holding (or having used) more than that means the save was edited: the account is banned on the spot.
+  const tokN = r => r.ic === 'up' ? (parseInt(String(r.name), 10) || 1) : 0;
+  function tokensGiven() {
+    let n = 0;
+    LV_REWARDS.forEach(r => { if (save.lvClaimed && save.lvClaimed[r.lv]) n += tokN(r); });
+    XPASS.forEach(r => { if (save.xmas && save.xmas.got && save.xmas.got[r.t]) n += tokN(r); });
+    SKILLS.forEach(k => { if (mastLv(save.mast && save.mast[k.id]) >= 10) n++; });
+    return n;
+  }
+  function tokenCheck() {
+    if (TEST || isCreator() || banned()) return;
+    const u = meUser(); if (!u || !fbDb || (fbUser && !cloudReady)) return;
+    const have = (save.upTokens | 0) + (save.upUsed | 0), given = tokensGiven();
+    // the upgrades already on the clubs, at shop price: can't be more than everything ever earned plus the real free ones
+    // (with room to spare, so price changes or rounding never catch a real golfer)
+    let upSpent = 0;
+    Object.entries(save.up || {}).forEach(([id, u]) => { const m = modelById(id); if (!m || !u) return;
+      ['p', 'a', 'c'].forEach(k => { for (let L = 0; L < Math.min(MAX_LV, u[k] | 0); L++) upSpent += upCost(m, k, L); }); });
+    const allowed = (save.stats.earnedTotal || 0) + given * upCost(MODELS[0], 'p', MAX_LV - 1);
+    const tooMany = have > given, tooMuch = upSpent > allowed * 1.15 + 5000;
+    if (!tooMany && !tooMuch) return;
+    const reason = 'Free upgrades added with a cheat';
+    banInfo = { reason, at: Date.now(), uid: u.uid, byCreator: true, dev: true }; storeBan();
+    fbDb.collection('bans').doc(u.uid).set({ reason, at: Date.now(), by: 'n' }).catch(() => {});
+    try { reportRound([tooMany ? `had ${have} free upgrades but the game only gave out ${given}` : `had $${upSpent} of upgrades but only earned $${save.stats.earnedTotal || 0} (+${given} free upgrades)`], 0, 0, true); } catch (e) {}
+    showBanned();
+  }
+  setInterval(() => { if (!document.hidden) tokenCheck(); }, 60000);
   function startupChecks() { showBanned(); if (tamperedSave) reportRound(['the save on this device was edited outside the game'], 0, 0, true); }
   // ---- Anti-cheat (update 2.4) ----
   // Every finished round is checked on the device before it goes online. It NEVER bans anyone, and nothing here looks at your
@@ -10157,7 +10187,7 @@
       const m = modelById(b.dataset.up), k = b.dataset.k, u = upOf(m);
       if (!m || !'pac'.includes(k) || !canUpTrack(m, k)) return;
       const cost = upCost(m, k, u[k]);
-      if (b.dataset.tok && (save.upTokens | 0) > 0) save.upTokens--;   // (Nov 20 2026) a free upgrade from levelling up
+      if (b.dataset.tok && (save.upTokens | 0) > 0) { save.upTokens--; save.upUsed = (save.upUsed | 0) + 1; }   // (Nov 20 2026) a free upgrade from levelling up
       else { if (save.coins < cost) return; save.coins -= cost; }
       u[k]++; save.up[m.id] = u;
     } else if (b.dataset.buy) {
