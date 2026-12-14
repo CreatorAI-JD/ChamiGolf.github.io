@@ -7475,7 +7475,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.13a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.13b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11714,6 +11714,7 @@
       + (got.length ? got.map(g => cardBlock(g.k, g.title)).join('') : '<div class="empty">No scorecards for this golfer yet. (Cards are kept from Oct 20 2026 on: they come up with a ban, with ace and score flags, and in members\' cloud saves.)</div>')
       + (flagTxt.length ? `<div class="sect" style="margin-top:12px">FLAGS</div><div class="mplist">${flagTxt.join('')}</div>` : '');
   }
+  let admIdQ = '', admIdHit = null;   // (Dec 13 2026) Bans tab: find a player by ID
   let admQ = '', admFound = null, admGifted = {}, admMoneyOnly = 'check', admMenu = null;
   // Find a member: the whole player directory is loaded once (one read per golfer, remembered for 6 hours on this device)
   // and searched right here, so any part of a name matches ("coll" finds "John Collins").
@@ -11811,8 +11812,14 @@
       } else if (admView === 'bans') {
         const list = await admSyncBans(true);
         // (Dec 13 2026) ban anyone by their player ID (e.g. from the suggestions sheet), even if they aren't on a board
-        v.innerHTML = `<div class="tnote" style="text-align:left"><b>Ban by player ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet).</div>
-          <div class="mpli"><input id="admBanId" placeholder="Player ID" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="main sm" data-adm-banid="1">Ban</button></div>
+        const h = admIdHit; if (h && h.uid && bannedSet.has(h.uid)) h.banned = true;
+        const hitCard = !h ? '' : h.err ? `<div class="empty">${esc(h.err)}</div>`
+          : `<div class="mpli" style="flex-wrap:wrap"><div class="nm" style="flex:1 1 60%"><b>${esc(h.name || 'No name yet')}</b>${h.banned ? ' <span class="pill2 r">banned</span>' : ''}${h.found ? '' : ' <span class="pill2">no game data found</span>'}
+              <small>ID ${esc(h.uid)}${h.seen ? ` · last seen ${ago(h.seen)}` : ''}${h.rounds != null ? ` · ${h.rounds} rounds` : ''}${h.sc != null ? ` · avg ${fmtRel(Math.round(h.sc))}` : ''}${h.idx != null ? ` · hcp ${h.idx}` : ''}${h.coins != null ? ` · 🪙 ${h.coins}` : ''}</small></div>
+            <button class="ghost sm" data-adm-cards="${esc(h.uid)}" data-n="${esc(h.name || '')}">📋 Scorecards</button>${h.banned ? '' : `<button class="main sm" data-adm-ban="${esc(h.uid)}" data-n="${esc(h.name || '')}">Ban${h.found ? '' : ' anyway'}</button>`}</div>`;
+        v.innerHTML = `<div class="tnote" style="text-align:left"><b>Find a player by ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet) and search.</div>
+          <div class="mprow"><input class="mpin" id="admBanId" placeholder="Player ID" value="${esc(admIdQ)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main sm" data-adm-idfind="1">Search</button></div>
+          ${hitCard}
           <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}</small></div>
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
@@ -11937,17 +11944,19 @@
       else if (d.admRefresh) { await admLoadDir(true); if (admQ) await admSearch(admQ); }
       else if (d.admMode) admMode = d.admMode;
       else if (d.admBan) await admBan(d.admBan, d.n);
-      else if (d.admBanid) {
-        const id = String(($('admBanId') || {}).value || '').trim();
-        if (!/^[A-Za-z0-9]{20,40}$/.test(id)) { alert("That doesn't look like a player ID (20-40 letters and numbers)."); return; }
-        if (id === meUid()) { alert("That's your own ID."); return; }
-        if (bannedSet.has(id)) { alert('That golfer is already banned.'); return; }
-        let nm = '';
-        try { const p = await fbDb.collection('power').doc(id).get(); if (p.exists) nm = p.data().name || ''; } catch (e) {}
-        if (!nm) try { const h = await fbDb.collection('hcp').doc(id).get(); if (h.exists) nm = h.data().name || ''; } catch (e) {}
-        const reason = prompt(`Ban ${nm || 'player ' + id}? Type a reason (they'll see it):`, 'Breaking the rules');
-        if (reason == null) return;
-        await admBanNow(id, nm, reason);
+      else if (d.admIdfind) {
+        const id = admIdQ = String(($('admBanId') || {}).value || '').trim();
+        admIdHit = null;
+        if (!/^[A-Za-z0-9]{20,40}$/.test(id)) admIdHit = { err: "That doesn't look like a player ID (20-40 letters and numbers)." };
+        else if (id === meUid()) admIdHit = { err: "That's your own ID." };
+        else {
+          const get = col => fbDb.collection(col).doc(id).get().then(x => x.exists ? x.data() : null).catch(() => null);
+          const [pl, us, pw, hc, bn] = await Promise.all(['players', 'users', 'power', 'hcp', 'bans'].map(get));
+          admIdHit = { uid: id, found: !!(pl || us || pw || hc), banned: bannedSet.has(id) || !!(bn && !isAutoBan(bn)),
+            name: (pl && pl.name) || (pw && pw.name) || (hc && hc.name) || (us && us.name) || (bn && bn.name) || '',
+            seen: (pl && pl.at) || (us && typeof us.updated === 'number' ? us.updated : null) || null,
+            rounds: pw ? pw.r : null, sc: pw ? pw.sc : null, idx: hc ? hc.idx : null, coins: us ? Math.round(us.coins) : null };
+        }
       }
       else if (d.admMsg) { admCompose = d.admMsg; admMenu = null; }
       else if (d.admCompose) { admCompose = admCompose === d.admCompose ? null : d.admCompose; }
@@ -12030,7 +12039,8 @@
     if (k === 'ban') { $('admCardsOv').classList.add('hidden'); try { await admBan(uid, n); boardCache.clear(); } catch (er) { alert('That didn\'t work: ' + (er.code || er.message)); } }
   });
   $('admCardsOv').addEventListener('click', e => { if (e.target.id === 'admCardsOv') $('admCardsOv').classList.add('hidden'); });
-  $('adminBody').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'admQ') { const b = document.querySelector('[data-adm-search]'); if (b) b.click(); } });
+  $('adminBody').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.id === 'admQ') { const b = document.querySelector('[data-adm-search]'); if (b) b.click(); }
+    if (e.key === 'Enter' && e.target.id === 'admBanId') { const b = document.querySelector('[data-adm-idfind]'); if (b) b.click(); } });
 
   // ---- Pop-ups: the first-time welcome, "What's new" after an update, and one-time tips ----
   // What's new only lists things players can see in the game (nothing about anti-cheat, analytics or creator tools).
