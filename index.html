@@ -3346,6 +3346,18 @@
     if (BAD_WORD.some(b => words.includes(b) || singles.includes(b) || squash === b || single === b)) return 'That name isn\'t allowed';
     return '';
   }
+  // (Dec 13 2026) Suggestion / feedback / bug boxes: block slurs and hate words (normal swearing-free words like "kill the wind" are fine)
+  const SLUR_ANY = ['nigg', 'nigga', 'niga', 'nigr', 'nlgg', 'faggot', 'fagot', 'kkk', 'swastika', 'heilhitler', 'siegheil', 'killyourself'];
+  const SLUR_WORD = ['niger', 'nigers', 'negro', 'negroes', 'chink', 'chinks', 'kike', 'kikes', 'spic', 'spics', 'wetback', 'beaner', 'gook', 'coon', 'coons', 'tranny', 'fag', 'fags',
+    'dyke', 'retard', 'retards', 'raghead', 'towelhead', 'kys', 'nazi', 'hitler', 'cunt'];
+  function msgProblem(raw) {
+    const n = String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map(ch => LEET[ch] || ch).join('');
+    const squash = n.replace(/[^a-z]/g, ''), single = squash.replace(/(.)\1+/g, '$1');
+    const words = n.split(/[^a-z]+/).filter(Boolean), singles = words.map(w => w.replace(/(.)\1+/g, '$1'));
+    const bad = SLUR_ANY.some(w => squash.includes(w) || (w.replace(/(.)\1+/g, '$1').length >= 4 && single.includes(w.replace(/(.)\1+/g, '$1'))))
+      || SLUR_WORD.some(w => words.includes(w) || singles.includes(w));
+    return bad ? 'Slurs and hate speech aren\'t allowed. Your message wasn\'t sent.' : '';
+  }
   const safeName = (n, fallback = 'Golfer') => (n && !nameProblem(n) ? String(n).trim().slice(0, 14) : fallback);
   if (save.name && nameProblem(save.name)) save.name = 'Member';
   const DEG = Math.PI / 180;
@@ -7476,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.13e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.13f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8022,6 +8034,7 @@
     if (t.dataset.fbt) { fbType = t.dataset.fbt; document.querySelectorAll('[data-fbt]').forEach(b => b.classList.toggle('on', b.dataset.fbt === fbType)); return; }
     const msg = ($('fbMsg').value || '').trim(), note = $('fbNote');
     if (msg.length < 3) { note.textContent = 'Write a little more first.'; return; }
+    { const bad = msgProblem(msg + ' ' + ($('fbName').value || '')); if (bad) { note.textContent = bad; return; } }
     if (fbSending) return; fbSending = true; note.textContent = 'Sending…';
     const body = new URLSearchParams({ [FB_ENTRY.type]: fbType, [FB_ENTRY.name]: ($('fbName').value || '').trim().slice(0, 20), [FB_ENTRY.msg]: msg.slice(0, 1500),
       [FB_ENTRY.uid]: (meUser() && meUser().uid) || save.pid || '' });
@@ -8042,6 +8055,7 @@
   $('bugSend').addEventListener('click', async () => {
     ensureAudio(); const msg = ($('bugMsg').value || '').trim(), note = $('bugNote');
     if (msg.length < 3) { note.textContent = 'Tell us a little about the bug first.'; return; }
+    { const bad = msgProblem(msg); if (bad) { note.textContent = bad; return; } }
     if (bugSending) return; bugSending = true; note.textContent = 'Sending…';
     const body = new URLSearchParams({ [FB_ENTRY.type]: 'Bug', [FB_ENTRY.name]: (hasRealName(boardName()) ? boardName() : '').slice(0, 20),
       [FB_ENTRY.msg]: `[${bugWhere()}] ${msg}`.slice(0, 1500), [FB_ENTRY.uid]: (meUser() && meUser().uid) || save.pid || '' });
