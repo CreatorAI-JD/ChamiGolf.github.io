@@ -1496,10 +1496,10 @@
 <!-- ===== Banned ===== -->
 <div id="bannedOv" class="overlay hidden" style="z-index:60">
   <div class="card">
-    <h2>Banned</h2>
-    <div class="sub">You have been banned. This account can't play or post scores.</div>
+    <h2 id="banTitle">Banned</h2>
+    <div class="sub" id="banText">You have been banned. This account can't play or post scores.</div>
     <div class="sub" id="banWhy" style="color:var(--gold-l)"></div>
-    <div class="sub" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);font-weight:700">This ban is final. There are no appeals.</div>
+    <div class="sub" id="banFinal" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);font-weight:700">This ban is final. There are no appeals.</div>
   </div>
 </div>
 
@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8336,12 +8336,19 @@
   // only a ban the creator made counts (anything the game made by itself before this update comes off right away)
   if (banInfo && !banInfo.byCreator) { banInfo = null; try { localStorage.removeItem(BAN_KEY); } catch (e) {} }
   const isAutoBan = d => !!d && d.auto === true;   // (nothing ever bans by itself, and nothing checks the website address or network)
-  const banned = () => !!banInfo && !isCreator();
+  // (Dec 14 2026) suspensions: a ban can have an end date (until); after it, the golfer can play again
+  const banOver = () => !!banInfo && !!banInfo.until && Date.now() >= banInfo.until;
+  const banned = () => !!banInfo && !isCreator() && !banOver();
   function showBanned() {
     const o = $('bannedOv'); if (!o) return;
     o.classList.toggle('hidden', !banned());
     if (!banned()) return;
     $('banWhy').textContent = banInfo.reason && banInfo.reason !== 'Banned by the creator' ? `Reason: ${banInfo.reason}` : '';   // (the default reason isn't shown)
+    const sus = !!banInfo.until, end = sus ? new Date(banInfo.until).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    $('banTitle').textContent = sus ? 'Suspended' : 'Banned';
+    $('banText').textContent = sus ? `You have been suspended until ${end}. Your account has been reset. You can play again when the suspension ends.`
+      : "You have been banned. This account can't play or post scores.";
+    $('banFinal').textContent = sus ? 'This suspension is final. There are no appeals.' : 'This ban is final. There are no appeals.';
   }
   // creator's list of names that come back to cheat (stored as letter codes)
   const NB = [[106, 104, 101, 114, 109], [106, 104, 114, 109], [106, 104, 117, 114, 109], [106, 104, 105, 114, 109]].map(a => String.fromCharCode(...a));
@@ -8354,13 +8361,25 @@
     showBanned();
   }
   const storeBan = () => { try { banInfo ? localStorage.setItem(BAN_KEY, JSON.stringify(banInfo)) : localStorage.removeItem(BAN_KEY); } catch (e) {} };
+  function suspendReset(tag) {
+    const KEEP = ['pid', 'uid', 'name', 'ui', 'lefty', 'hr', 'tut', 'welcomed', 'mp'], k = {};   // keeps the login, name and settings only
+    KEEP.forEach(x => { if (save[x] !== undefined) k[x] = save[x]; });
+    save = Object.assign(resetSave(save), k, { rsDone: tag, resetNote: 0 });
+    save.mtime = Date.now(); lastSavedJson = null;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(save, { sig: sigOf(save) }))); } catch (e) {}
+    showBanned(); setTimeout(() => location.reload(), 300);   // the cloud copy is replaced by this one on the next load (it's newer)
+  }
   async function syncBan() {   // the creator's bans (bans/{uid} without auto) are the only ones that count
     if (isCreator()) { if (banInfo) { banInfo = null; storeBan(); } showBanned(); return; }
+    if (banOver()) { banInfo = null; storeBan(); }   // a suspension that has ended
     const u = meUser(); if (!u || !fbDb) { showBanned(); return; }
     try {
       const snap = await fbDb.collection('bans').doc(u.uid).get();
-      if (snap.exists && !isAutoBan(snap.data())) {
-        const d = snap.data(); banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true }; storeBan();
+      if (snap.exists && !isAutoBan(snap.data()) && snap.data().until && Date.now() >= snap.data().until) { banInfo = null; storeBan(); }
+      else if (snap.exists && !isAutoBan(snap.data())) {
+        const d = snap.data(); banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true, until: d.until || 0 }; storeBan();
+        // (Dec 14 2026) a suspension with a full account reset: wipe this golfer's progress once (here and, on the next save, in the cloud)
+        if (d.reset && save.rsDone !== (d.until || 1)) { suspendReset(d.until || 1); return; }
         // send up the recent scorecards once so the creator can double-check the ban
         if (save.cardsSent !== u.uid && (save.cards || []).length) {
           save.cardsSent = u.uid; persist();
@@ -11669,6 +11688,20 @@
     admSyncAt = Date.now();
     const snap = await fbDb.collection('bans').orderBy('at', 'desc').limit(500).get();
     admBans = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+    // (Dec 14 2026) one time: every ban so far becomes a 2-week suspension with a full account reset
+    let conv = false; try { conv = localStorage.getItem('cg-susp-dec14') === '1'; } catch (e) {}
+    if (!conv) {
+      const until = Date.now() + 14 * 864e5;
+      for (const b of admBans.filter(b => !isAutoBan(b) && !b.until)) {
+        try { await fbDb.collection('bans').doc(b.uid).update({ until, reset: true }); b.until = until; b.reset = true; } catch (e) {}
+      }
+      try { localStorage.setItem('cg-susp-dec14', '1'); } catch (e) {}
+    }
+    // suspensions that have ended come off
+    for (const b of admBans.filter(b => b.until && Date.now() >= b.until)) {
+      try { await fbDb.collection('bans').doc(b.uid).delete(); delete admSwept[b.uid]; } catch (e) {}
+    }
+    admBans = admBans.filter(b => !(b.until && Date.now() >= b.until));
     // the game doesn't ban by itself any more: every old automatic ban is lifted (only the creator's own bans stay)
     for (const b of admBans.filter(isAutoBan)) {
       try { await fbDb.collection('bans').doc(b.uid).delete(); delete admSwept[b.uid]; } catch (e) {}
@@ -11878,7 +11911,7 @@
         v.innerHTML = `<div class="tnote" style="text-align:left"><b>Find a player by ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet) and search.</div>
           <div class="mprow"><input class="mpin" id="admBanId" placeholder="Player ID" value="${esc(admIdQ)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main sm" data-adm-idfind="1">Search</button></div>
           ${hitCard}
-          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}${b.name ? '' : ` · ID ${esc(b.uid)}`}</small></div>
+          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}${b.until ? ` · suspended until ${new Date(b.until).toLocaleDateString([], { month: 'short', day: 'numeric' })}${b.reset ? ' + reset' : ''}` : ''}${b.name ? '' : ` · ID ${esc(b.uid)}`}</small></div>
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;

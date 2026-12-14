@@ -8,8 +8,10 @@ service cloud.firestore {
     // The creator (admin tools: bans, analytics, gifts, removing scores): the creator's player-code account, by its uid.
     function isAdmin() { return request.auth != null && request.auth.uid == 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2'; }
     // Only the creator's bans count: old automatic bans (auto == true) are ignored, so nobody stays locked out by them.
+    // (Dec 14 2026) a ban with an end date (until, in ms) is a suspension: it stops counting once that time has passed
     function notBanned() { return request.auth != null && (!exists(/databases/$(database)/documents/bans/$(request.auth.uid))
-      || get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.get('auto', false) == true); }
+      || get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.get('auto', false) == true
+      || get(/databases/$(database)/documents/bans/$(request.auth.uid)).data.get('until', 0) < request.time.toMillis()); }
     // Names: 1-14 characters, and none of the worst words (the game also runs a much bigger filter before posting).
     function okName(n) { return n is string && n.size() > 0 && n.size() <= 14
       && !n.lower().matches('.*(fuck|shit|bitch|cunt|nigg|faggot|retard|whore|slut|penis|vagina|porn|nazi|hitler|dildo|pussy|rapist|molest|pedo|asshole|kkk).*'); }
