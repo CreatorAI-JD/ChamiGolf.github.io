@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8470,13 +8470,21 @@
     let upSpent = 0;
     Object.entries(save.up || {}).forEach(([id, u]) => { const m = modelById(id); if (!m || !u) return;
       ['p', 'a', 'c'].forEach(k => { for (let L = 0; L < Math.min(MAX_LV, u[k] | 0); L++) upSpent += upCost(m, k, L); }); });
-    const allowed = (save.stats.earnedTotal || 0) + given * upCost(MODELS[0], 'p', MAX_LV - 1);
-    const tooMany = have > given, tooMuch = upSpent > allowed * 1.15 + 5000;
-    if (!tooMany && !tooMuch) return;
-    const reason = 'Free upgrades added with a cheat';
+    // (Dec 14 2026) MONEY CHECK: every dollar the game pays out also goes into "total earned", so the bank plus what was
+    // spent in the shop (upgrades, clubs bought, ball levels) can never be more than that. Free level-reward clubs don't count.
+    const FREE_CLUBS = ['spinw', 'tour8', 'tour6', 'tour3w', 'thunder', 'tourdr'];
+    let clubSpent = 0, ballSpent = 0;
+    (save.owned || []).forEach(id => { const m = modelById(id); if (m && m.price > 0 && !FREE_CLUBS.includes(id) && !STARTER_BAG.includes(id)) clubSpent += m.price; });
+    for (let L = 0; L < Math.min(BALL_MAX, save.ball | 0); L++) ballSpent += BALL_COSTS[L];
+    const earned = save.stats.earnedTotal || 0, coins = Math.max(0, save.coins || 0);
+    const allowed = earned + given * upCost(MODELS[0], 'p', MAX_LV - 1);
+    const total = coins + upSpent + clubSpent + ballSpent, room = v => v * 1.15 + 5000;
+    const tooMany = have > given, tooMuch = upSpent > room(allowed), tooRich = coins > room(earned) || total > room(allowed);
+    if (!tooMany && !tooMuch && !tooRich) return;
+    const reason = tooMany || tooMuch ? 'Free upgrades added with a cheat' : 'Money added with a cheat';
     banInfo = { reason, at: Date.now(), uid: u.uid, byCreator: true, dev: true }; storeBan();
     fbDb.collection('bans').doc(u.uid).set({ reason, at: Date.now(), by: 'n' }).catch(() => {});
-    try { reportRound([tooMany ? `had ${have} free upgrades but the game only gave out ${given}` : `had $${upSpent} of upgrades but only earned $${save.stats.earnedTotal || 0} (+${given} free upgrades)`], 0, 0, true); } catch (e) {}
+    try { reportRound([tooMany ? `had ${have} free upgrades but the game only gave out ${given}` : tooMuch ? `had $${upSpent} of upgrades but only earned $${earned} (+${given} free upgrades)` : `had $${coins} in the bank + $${upSpent + clubSpent + ballSpent} spent but only earned $${earned}`], 0, 0, true); } catch (e) {}
     showBanned();
   }
   setInterval(() => { if (!document.hidden) tokenCheck(); }, 60000);
