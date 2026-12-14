@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14d';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14e';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8361,8 +8361,16 @@
     showBanned();
   }
   const storeBan = () => { try { banInfo ? localStorage.setItem(BAN_KEY, JSON.stringify(banInfo)) : localStorage.removeItem(BAN_KEY); } catch (e) {} };
+  function showWarning(reason) {
+    const o = document.createElement('div'); o.className = 'overlay'; o.style.zIndex = 61;
+    o.innerHTML = `<div class="card"><h2>Warning</h2><div class="sub">Your account broke the rules, so it has been fully reset.</div>
+      ${reason && reason !== 'Banned by the creator' ? `<div class="sub" style="color:var(--gold-l)">Reason: ${esc(reason)}</div>` : ''}
+      <div class="sub" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);font-weight:700">This is your only warning. Next time, the ban is permanent. There are no appeals.</div>
+      <button class="main" style="margin-top:12px">I understand</button></div>`;
+    o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
+  }
   function suspendReset(tag) {
-    const KEEP = ['pid', 'uid', 'name', 'ui', 'lefty', 'hr', 'tut', 'welcomed', 'mp'], k = {};   // keeps the login, name and settings only
+    const KEEP = ['pid', 'uid', 'ui', 'lefty', 'hr', 'tut', 'welcomed', 'mp'], k = {};   // keeps the login and settings only (they pick a new name)
     KEEP.forEach(x => { if (save[x] !== undefined) k[x] = save[x]; });
     save = Object.assign(resetSave(save), k, { rsDone: tag, resetNote: 0 });
     save.mtime = Date.now(); lastSavedJson = null;
@@ -8375,6 +8383,16 @@
     const u = meUser(); if (!u || !fbDb) { showBanned(); return; }
     try {
       const snap = await fbDb.collection('bans').doc(u.uid).get();
+      // (Dec 14 2026) WARNING: the creator turned this golfer's ban into a one-time warning. The account is reset once,
+      // they see the warning once, and they can play. Anything after the warning is a permanent ban.
+      const w = snap.exists && snap.data().warn ? snap.data() : null;
+      if (w) {
+        if (banInfo && (banInfo.at || 0) <= (w.at || 0)) { banInfo = null; storeBan(); }   // the old ban is replaced by the warning
+        if (w.reset && save.rsDone !== w.at) { suspendReset(w.at); return; }
+        if (save.warnSeen !== w.at) { save.warnSeen = w.at; persist(); showWarning(w.reason); }
+        if (banInfo && banInfo.dev) fbDb.collection('bans').doc(u.uid).set({ reason: banInfo.reason || 'Banned by the creator', at: banInfo.at || Date.now(), by: 'n' }).catch(() => {});   // caught again: permanent
+        showBanned(); return;
+      }
       if (snap.exists && !isAutoBan(snap.data()) && snap.data().until && Date.now() >= snap.data().until) { banInfo = null; storeBan(); }
       else if (snap.exists && !isAutoBan(snap.data())) {
         const d = snap.data(); banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true, until: d.until || 0 }; storeBan();
@@ -11688,14 +11706,14 @@
     admSyncAt = Date.now();
     const snap = await fbDb.collection('bans').orderBy('at', 'desc').limit(500).get();
     admBans = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
-    // (Dec 14 2026) one time: every ban so far becomes a 2-week suspension with a full account reset
-    let conv = false; try { conv = localStorage.getItem('cg-susp-dec14') === '1'; } catch (e) {}
+    // (Dec 14 2026) one time: every ban so far becomes a warning with a full account reset (the next ban is permanent)
+    let conv = false; try { conv = localStorage.getItem('cg-warn-dec14') === '1'; } catch (e) {}
     if (!conv) {
-      const until = Date.now() + 14 * 864e5;
-      for (const b of admBans.filter(b => !isAutoBan(b) && !b.until)) {
-        try { await fbDb.collection('bans').doc(b.uid).update({ until, reset: true }); b.until = until; b.reset = true; } catch (e) {}
+      for (const b of admBans.filter(b => !isAutoBan(b) && !b.warn)) {
+        const w = { auto: true, warn: true, reset: true, reason: b.reason || '', name: b.name || '', at: Date.now() };
+        try { await fbDb.collection('bans').doc(b.uid).set(w); Object.assign(b, w); delete b.until; } catch (e) {}
       }
-      try { localStorage.setItem('cg-susp-dec14', '1'); } catch (e) {}
+      try { localStorage.setItem('cg-warn-dec14', '1'); } catch (e) {}
     }
     // suspensions that have ended come off
     for (const b of admBans.filter(b => b.until && Date.now() >= b.until)) {
@@ -11703,7 +11721,7 @@
     }
     admBans = admBans.filter(b => !(b.until && Date.now() >= b.until));
     // the game doesn't ban by itself any more: every old automatic ban is lifted (only the creator's own bans stay)
-    for (const b of admBans.filter(isAutoBan)) {
+    for (const b of admBans.filter(b => isAutoBan(b) && !b.warn)) {
       try { await fbDb.collection('bans').doc(b.uid).delete(); delete admSwept[b.uid]; } catch (e) {}
     }
     try { localStorage.setItem(SWEPT_KEY, JSON.stringify(admSwept)); } catch (e) {}
