@@ -2038,7 +2038,7 @@
   // (Nov 9 2026) TEST ACCOUNT: logging in with the code TEST-TEST switches this device to a separate test save with
   // everything unlocked. It never goes online (no leaderboards, cup, cloud save or stats), has no username, and
   // "Exit test" puts the device straight back on the real save.
-  const MAX_LV_T = 5, TEST_FLAG = 'cg-testmode', TEST = (() => { try { return localStorage.getItem(TEST_FLAG) === '1'; } catch (e) { return false; } })();
+  const MAX_LV_T = 5, TEST_FLAG = 'cg-testmode', TEST = (() => { try { const f = localStorage.getItem(TEST_FLAG); if (f && f !== '2') { localStorage.removeItem(TEST_FLAG); return false; } return f === '2'; } catch (e) { return false; } })();   // (Dec 14 2026) old test flags from before the creator-only lock are cleared
   const SAVE_KEY = TEST ? 'fairwayclub-save-test' : 'fairwayclub-save';
   // FULL RESET (Oct 14 2026): bumping this wipes every member's progress (money, gear, stats, unlocks, awards) on every
   // device and in the cloud the next time they open the game. Names, sign-ins, friends and settings are kept.
@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.13f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -7936,9 +7936,11 @@
   async function useCode(raw) {
     const c = cleanPCode(raw);
     if (c === 'TESTTEST') {   // the test account: save the real progress first, then switch this device over
+      // (Dec 14 2026) creator only: the code got passed around, so everyone else just gets "not a valid code"
+      if (!isCreator()) { codeMsg("That code doesn't work."); return; }
       codeMsg('Opening the test account…', true);
       try { if (fbUser && cloudReady) { cloudDirty = true; await flushCloud(); } } catch (e) {}
-      try { localStorage.setItem(TEST_FLAG, '1'); } catch (e) {}
+      try { localStorage.setItem(TEST_FLAG, '2'); } catch (e) {}
       location.reload(); return;
     }
     if (!codeOk(c)) { codeMsg('A member code is 8 letters and numbers, like ABCD-2345.'); return; }
