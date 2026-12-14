@@ -7475,7 +7475,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.10a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.13a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11810,7 +11810,10 @@
             <div style="flex:1 1 100%">${cardBlock({ c: r.cid, s: r.s, d: r.at, m: r.m }, 'full scorecard')}</div></div>`).join('') || '<div class="empty">No low rounds to review. 🎉</div>');
       } else if (admView === 'bans') {
         const list = await admSyncBans(true);
-        v.innerHTML = `<div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}</small></div>
+        // (Dec 13 2026) ban anyone by their player ID (e.g. from the suggestions sheet), even if they aren't on a board
+        v.innerHTML = `<div class="tnote" style="text-align:left"><b>Ban by player ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet).</div>
+          <div class="mpli"><input id="admBanId" placeholder="Player ID" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button class="main sm" data-adm-banid="1">Ban</button></div>
+          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}</small></div>
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;
@@ -11934,6 +11937,18 @@
       else if (d.admRefresh) { await admLoadDir(true); if (admQ) await admSearch(admQ); }
       else if (d.admMode) admMode = d.admMode;
       else if (d.admBan) await admBan(d.admBan, d.n);
+      else if (d.admBanid) {
+        const id = String(($('admBanId') || {}).value || '').trim();
+        if (!/^[A-Za-z0-9]{20,40}$/.test(id)) { alert("That doesn't look like a player ID (20-40 letters and numbers)."); return; }
+        if (id === meUid()) { alert("That's your own ID."); return; }
+        if (bannedSet.has(id)) { alert('That golfer is already banned.'); return; }
+        let nm = '';
+        try { const p = await fbDb.collection('power').doc(id).get(); if (p.exists) nm = p.data().name || ''; } catch (e) {}
+        if (!nm) try { const h = await fbDb.collection('hcp').doc(id).get(); if (h.exists) nm = h.data().name || ''; } catch (e) {}
+        const reason = prompt(`Ban ${nm || 'player ' + id}? Type a reason (they'll see it):`, 'Breaking the rules');
+        if (reason == null) return;
+        await admBanNow(id, nm, reason);
+      }
       else if (d.admMsg) { admCompose = d.admMsg; admMenu = null; }
       else if (d.admCompose) { admCompose = admCompose === d.admCompose ? null : d.admCompose; }
       else if (d.admSend) { await admSend(d.admSend, d.n); return; }
