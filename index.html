@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14b';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14c';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11858,6 +11858,17 @@
             <div style="flex:1 1 100%">${cardBlock({ c: r.cid, s: r.s, d: r.at, m: r.m }, 'full scorecard')}</div></div>`).join('') || '<div class="empty">No low rounds to review. 🎉</div>');
       } else if (admView === 'bans') {
         const list = await admSyncBans(true);
+        // (Dec 14 2026) bans the game makes itself (cheat checks) have no name saved, so look each one up
+        const noName = list.filter(b => !b.name);
+        if (noName.length) {
+          let dir = null; try { dir = await admLoadDir(); } catch (e) {}
+          await Promise.all(noName.map(async b => {
+            const row = dir && dir.rows.find(r => r.uid === b.uid); if (row && (row.name || row.n)) { b.name = row.name || row.n; return; }
+            for (const col of ['players', 'power', 'hcp', 'users']) {
+              try { const x = await fbDb.collection(col).doc(b.uid).get(); if (x.exists && x.data().name) { b.name = x.data().name; return; } } catch (e) {}
+            }
+          }));
+        }
         // (Dec 13 2026) ban anyone by their player ID (e.g. from the suggestions sheet), even if they aren't on a board
         const h = admIdHit; if (h && h.uid && bannedSet.has(h.uid)) h.banned = true;
         const hitCard = !h ? '' : h.err ? `<div class="empty">${esc(h.err)}</div>`
@@ -11867,7 +11878,7 @@
         v.innerHTML = `<div class="tnote" style="text-align:left"><b>Find a player by ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet) and search.</div>
           <div class="mprow"><input class="mpin" id="admBanId" placeholder="Player ID" value="${esc(admIdQ)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main sm" data-adm-idfind="1">Search</button></div>
           ${hitCard}
-          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}</small></div>
+          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}${b.name ? '' : ` · ID ${esc(b.uid)}`}</small></div>
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;
