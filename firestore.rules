@@ -51,10 +51,15 @@ service cloud.firestore {
     // Firebase from the page, so the server has to limit it: a new save starts at $50,000 or less, and after that total
     // earned can grow by at most $50,000 at once plus $20 for every second since the last cloud save ($72,000 an hour).
     // Real golfers never get near that; a rejected save just tries again later, by which time the allowance has grown.
+    // (Dec 15 2026) Dr K's account was deleted by mistake: the golfer who owns the name Dr K gets room for his
+    // $350,000 restore + $30,000 birthday gift in one save
+    function ownsName(k) { return exists(/databases/$(database)/documents/names/$(k))
+      && get(/databases/$(database)/documents/names/$(k)).data.uid == request.auth.uid; }
+    function drkExtra() { return (ownsName('dr k') || ownsName('drk') || ownsName('dr.k') || ownsName('dr. k')) ? 400000 : 0; }
     function earnOk() {
       let n = request.resource.data;
-      return n.updated == request.time && (resource == null ? n.earned <= 50000
-        : n.earned <= resource.data.earned + 50000
+      return n.updated == request.time && (resource == null ? n.earned <= 50000 + drkExtra()
+        : n.earned <= resource.data.earned + 50000 + drkExtra()
             + (resource.data.get('updated', null) is timestamp ? (request.time.toMillis() - resource.data.updated.toMillis()) / 50 : 0));
     }
 

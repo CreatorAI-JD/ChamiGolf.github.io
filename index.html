@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.15a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8496,6 +8496,10 @@
     const u = meUser(); if (!u || (fbUser && !cloudReady)) return;
     const key = String(save.name || '').trim().toLowerCase(); if (key.replace(/[^a-z0-9]/g, '') !== 'drk') return;
     try { const d = await fbDb.collection('names').doc(key).get(); if (!d.exists || d.data().uid !== u.uid) return; } catch (e) { return; }
+    if (!save.drkCash) {   // (Dec 15 2026) $350,000 to make up for the deleted account, once
+      save.drkCash = 1; save.coins += 350000; save.stats.earnedTotal = (save.stats.earnedTotal || 0) + 350000;
+      persist(); setTimeout(cloudSaveSoon, 0); if ($('homeCoins')) $('homeCoins').textContent = money(save.coins);
+    }
     if (!save.drk26) drkApology(); else drkBday();
   }
   function drkOverlay(html) {
@@ -8505,7 +8509,9 @@
   function drkApology() {
     const inp = (id, ph, type) => `<input class="mpin" id="${id}" ${type ? `type="${type}" inputmode="numeric"` : ''} placeholder="${ph}" autocomplete="off" style="width:100%;margin:4px 0 10px">`;
     const o = drkOverlay(`<h2 style="text-align:center">We're sorry, Dr K</h2>
-      <div class="sub">Your account was deleted by mistake, and that should never have happened. Tell us what you had and we'll put it back.</div>
+      <div class="sub">Your account was deleted by mistake, and that should never have happened. To start making it right, we've put <b>${money(350000)}</b> in your bank.</div>
+      <div style="text-align:center;font-size:30px;font-weight:800;color:var(--gold-l);margin:10px 0">+${money(350000)}</div>
+      <div class="sub">Tell us what else you had and we'll put it back.</div>
       <div class="sub" style="margin-top:10px"><b>Money</b></div>${inp('drkMoney', 'About how much money you had', 'number')}
       <div class="sub"><b>Club levels</b></div>${inp('drkClubs', 'Which clubs you had and their upgrade levels')}
       <div class="sub"><b>Daily tournament wins</b></div>${inp('drkWins', 'How many daily tournaments you won', 'number')}
