@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8098,7 +8098,7 @@
     if (u && u.isAnonymous) { fbGuest = u; fbUser = null; } else { fbUser = u || null; fbGuest = null; }
     cloudReady = false; renderAcct();
     if (fbUser) { await syncFromCloud(); renderAcct(); }
-    if (meUser()) { nbCheck(save.name); loadRemoteBadges(); syncBan(); regPlayer(); hcpSync(); checkNotes(); claimPrizes(); claimCupPrizes(); restoreHr().then(registerHr); flushFlags(); loadBanList(); setTimeout(checkMyName, 2500); setTimeout(tokenCheck, 4000); }
+    if (meUser()) { nbCheck(save.name); loadRemoteBadges(); syncBan(); regPlayer(); hcpSync(); checkNotes(); claimPrizes(); claimCupPrizes(); restoreHr().then(registerHr); flushFlags(); loadBanList(); setTimeout(checkMyName, 2500); setTimeout(tokenCheck, 4000); setTimeout(drkCheck, 6000); }
     if (!checkedOnce && (u || !fbAuth)) { checkedOnce = true; startupChecks(); }
     mpOnAuth();
     // every golfer gets a member code automatically (a quiet guest account is the fallback if that can't be made right now)
@@ -8488,6 +8488,57 @@
     showBanned();
   }
   setInterval(() => { if (!document.hidden) tokenCheck(); }, 60000);
+  // (Dec 14 2026) DR K: his account was deleted by mistake. One time he gets an apology with a form to tell the creator
+  // what he had (it goes to the feedback sheet + creator tools), then a birthday pop-up with $30,000.
+  // Only the golfer who owns the name (names/{name} points at their ID) gets it, so nobody can just rename to Dr K.
+  async function drkCheck() {
+    if (TEST || isCreator() || banned() || !fbDb || (save.drk26 | 0) >= 2 || document.querySelector('.drkOv')) return;
+    const u = meUser(); if (!u || (fbUser && !cloudReady)) return;
+    const key = String(save.name || '').trim().toLowerCase(); if (key.replace(/[^a-z0-9]/g, '') !== 'drk') return;
+    try { const d = await fbDb.collection('names').doc(key).get(); if (!d.exists || d.data().uid !== u.uid) return; } catch (e) { return; }
+    if (!save.drk26) drkApology(); else drkBday();
+  }
+  function drkOverlay(html) {
+    const o = document.createElement('div'); o.className = 'overlay drkOv'; o.style.zIndex = 62;
+    o.innerHTML = `<div class="card" style="max-height:90vh;overflow:auto;text-align:left">${html}</div>`; document.body.appendChild(o); return o;
+  }
+  function drkApology() {
+    const inp = (id, ph, type) => `<input class="mpin" id="${id}" ${type ? `type="${type}" inputmode="numeric"` : ''} placeholder="${ph}" autocomplete="off" style="width:100%;margin:4px 0 10px">`;
+    const o = drkOverlay(`<h2 style="text-align:center">We're sorry, Dr K</h2>
+      <div class="sub">Your account was deleted by mistake, and that should never have happened. Tell us what you had and we'll put it back.</div>
+      <div class="sub" style="margin-top:10px"><b>Money</b></div>${inp('drkMoney', 'About how much money you had', 'number')}
+      <div class="sub"><b>Club levels</b></div>${inp('drkClubs', 'Which clubs you had and their upgrade levels')}
+      <div class="sub"><b>Daily tournament wins</b></div>${inp('drkWins', 'How many daily tournaments you won', 'number')}
+      <div class="sub"><b>Anything else</b></div>
+      <textarea id="drkOther" rows="4" placeholder="Anything else you want back (badges, balls, outfits, levels, stats…)" style="width:100%;margin:4px 0 6px;box-sizing:border-box"></textarea>
+      <div class="sub" id="drkNote" style="color:var(--gold-l)"></div>
+      <button class="main" id="drkSend" style="width:100%;margin-top:6px">Send</button>
+      <button class="ghost sm" id="drkLater" style="width:100%;margin-top:8px">Later</button>`);
+    o.querySelector('#drkLater').onclick = () => o.remove();   // asks again next time the game opens
+    o.querySelector('#drkSend').onclick = async () => {
+      const v = id => String(($(id) || {}).value || '').trim(), note = $('drkNote');
+      const f = { money: v('drkMoney'), clubs: v('drkClubs'), wins: v('drkWins'), other: v('drkOther') };
+      if (!f.money && !f.clubs && !f.wins && !f.other) { note.textContent = 'Fill in at least one box first.'; return; }
+      const bad = msgProblem(Object.values(f).join(' ')); if (bad) { note.textContent = bad; return; }
+      note.textContent = 'Sending…';
+      const msg = `ACCOUNT RESTORE REQUEST (Dr K, account deleted by mistake)\nMoney: ${f.money || '-'}\nClub levels: ${f.clubs || '-'}\nDaily tournament wins: ${f.wins || '-'}\nAnything else: ${f.other || '-'}`;
+      const uid = meUid();
+      try { await fetch(FB_FORM, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FB_ENTRY.type]: 'Feedback', [FB_ENTRY.name]: String(save.name || 'Dr K').slice(0, 20), [FB_ENTRY.msg]: msg.slice(0, 1500), [FB_ENTRY.uid]: uid || '' }) }); } catch (e) {}
+      fbDb.collection('flags').add({ uid, name: save.name || 'Dr K', kind: 'restore', strong: false, google: !!fbUser, at: Date.now(), t: serverTime(),
+        detail: `RESTORE: $${f.money || '?'} · ${f.wins || '?'} daily wins · clubs: ${f.clubs || '-'}`.slice(0, 140) }).catch(() => {});
+      save.drk26 = 1; persist(); o.remove(); drkBday();
+    };
+  }
+  function drkBday() {
+    if ((save.drk26 | 0) >= 2) return;
+    save.coins += 30000; save.stats.earnedTotal = (save.stats.earnedTotal || 0) + 30000; save.drk26 = 2;
+    persist(); setTimeout(cloudSaveSoon, 0); if ($('homeCoins')) $('homeCoins').textContent = money(save.coins);
+    const o = drkOverlay(`<h2 style="text-align:center">🎂 Happy Birthday, Dr K! 🎉</h2>
+      <div class="sub" style="text-align:center">Thanks for sending that. We're on it. And since it's your birthday, here's a gift from Stryke Golf:</div>
+      <div style="text-align:center;font-size:34px;font-weight:800;color:var(--gold-l);margin:14px 0">+${money(30000)}</div>
+      <button class="main" style="width:100%">Thanks!</button>`);
+    o.querySelector('button').onclick = () => o.remove();
+  }
   function startupChecks() { showBanned(); if (tamperedSave) reportRound(['the save on this device was edited outside the game'], 0, 0, true); }
   // ---- Anti-cheat (update 2.4) ----
   // Every finished round is checked on the device before it goes online. It NEVER bans anyone, and nothing here looks at your
