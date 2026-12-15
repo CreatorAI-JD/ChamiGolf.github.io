@@ -44,7 +44,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['data', 'name', 'coins', 'earned', 'updated'])
         && request.resource.data.data is string && request.resource.data.data.size() < 500000
         && request.resource.data.coins is number && request.resource.data.earned is number
-        && request.resource.data.coins >= 0 && request.resource.data.coins <= request.resource.data.earned + 5000;
+        && request.resource.data.coins >= 0 && request.resource.data.coins <= request.resource.data.earned + 5000
+        && earnOk();
+    }
+    // (Dec 14 2026) ANTI-CHEAT: "total earned" can't jump. The game writes this doc through Firebase, and anyone can call
+    // Firebase from the page, so the server has to limit it: a new save starts at $50,000 or less, and after that total
+    // earned can grow by at most $50,000 at once plus $20 for every second since the last cloud save ($72,000 an hour).
+    // Real golfers never get near that; a rejected save just tries again later, by which time the allowance has grown.
+    function earnOk() {
+      let n = request.resource.data;
+      return n.updated == request.time && (resource == null ? n.earned <= 50000
+        : n.earned <= resource.data.earned + 50000
+            + (resource.data.get('updated', null) is timestamp ? (request.time.toMillis() - resource.data.updated.toMillis()) / 50 : 0));
     }
 
     // Course leaderboards: one row per golfer (their best), all-time and per day.
@@ -367,7 +378,11 @@ service cloud.firestore {
       allow read: if true;
       allow create: if okRank(uid) && request.resource.data.rp <= 45 && request.resource.data.w + request.resource.data.l <= 1;
       allow update: if okRank(uid) && request.resource.data.rp - resource.data.rp <= 45 && resource.data.rp - request.resource.data.rp <= 45
-        && request.resource.data.w + request.resource.data.l - resource.data.w - resource.data.l <= 1;
+        && request.resource.data.w + request.resource.data.l - resource.data.w - resource.data.l <= 1
+        // (Dec 14 2026) ANTI-CHEAT: the time on a rank has to be now, and RP can only go up once every 2 minutes
+        // (a 6-hole match takes longer than that), so nobody can spam +45 RP writes from the browser
+        && request.resource.data.at > request.time.toMillis() - 300000 && request.resource.data.at < request.time.toMillis() + 60000
+        && (request.resource.data.rp <= resource.data.rp || request.resource.data.at - resource.data.at >= 120000);
       allow delete: if isAdmin();
     }
     match /matches/{id} {

@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.14g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.14h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -11698,7 +11698,9 @@
       const now = cupWeek(), weeks = (now.phase === 'final' ? [now] : []).concat([cupWeek(now.start - 3 * 864e5)]);
       for (const w of weeks) {
         if (save.cupPaid[w.id] != null || Date.now() < w.announce + 5000 || w.lock < SEASON_START) continue;
-        const rows = await cupFinalRows(w), uid = meUid(), me = rows.find(r => r.uid === uid);
+        // (Dec 14 2026) ANTI-CHEAT: prizes come from the real scores, not the saved summary (any game can write that summary,
+        // so a faked one could have paid the wrong club house)
+        await loadBanList(); const rows = cupRows((await cupRef(w.id).get()).docs, w), uid = meUid(), me = rows.find(r => r.uid === uid);
         let pay = 0; const why = [];
         if (me) {
           const res = cupCalcNow(rows, w.id), t = res.teams.find(x => x.hr === me.hr);
