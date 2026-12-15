@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.15h';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.15i';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8339,65 +8339,55 @@
   // (Dec 14 2026) suspensions: a ban can have an end date (until); after it, the golfer can play again
   const banOver = () => !!banInfo && !!banInfo.until && Date.now() >= banInfo.until;
   const banned = () => !!banInfo && !isCreator() && !banOver();
+  // (Dec 15 2026) STRIKES: nobody's account gets reset any more. Each offense is a longer ban:
+  // 1st = 1 week, 2nd = 1 month, 3rd and after = 2 months. bans/{uid} keeps n (the strike count) and until (the end);
+  // a ban that has ended stays saved (not banned any more) so the next one counts as the next strike.
+  const BAN_MS = n => (n <= 1 ? 7 : n === 2 ? 30 : 60) * 864e5;
+  const banLen = n => n <= 1 ? '1 week' : n === 2 ? '1 month' : '2 months';
+  // how many strikes a bans/{uid} doc already holds (the old one-time warnings count as a first strike)
+  const strikesIn = d => !d ? 0 : d.auto && !d.warn ? 0 : Math.max(1, d.n | 0);
+  const banActive = d => !!d && !(d.auto && !d.warn) && !d.warn && (!d.until || Date.now() < d.until);
   function showBanned() {
     const o = $('bannedOv'); if (!o) return;
     o.classList.toggle('hidden', !banned());
     if (!banned()) return;
     $('banWhy').textContent = banInfo.reason && banInfo.reason !== 'Banned by the creator' ? `Reason: ${banInfo.reason}` : '';   // (the default reason isn't shown)
     const sus = !!banInfo.until, end = sus ? new Date(banInfo.until).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-    $('banTitle').textContent = sus ? 'Suspended' : 'Banned';
-    $('banText').textContent = sus ? `You have been suspended until ${end}. Your account has been reset. You can play again when the suspension ends.`
+    $('banTitle').textContent = 'Banned';
+    $('banText').textContent = sus ? `You have been banned until ${end}${banInfo.n ? ` (strike ${banInfo.n})` : ''}. You can play again when the ban ends.`
       : "You have been banned. This account can't play or post scores.";
-    $('banFinal').textContent = sus ? 'This suspension is final. There are no appeals.' : 'This ban is final. There are no appeals.';
+    $('banFinal').textContent = sus ? `Next time, the ban is ${banLen((banInfo.n | 0) + 1)}. There are no appeals.` : 'This ban is final. There are no appeals.';
   }
   // creator's list of names that come back to cheat (stored as letter codes)
   const NB = [[106, 104, 101, 114, 109], [106, 104, 114, 109], [106, 104, 117, 114, 109], [106, 104, 105, 114, 109]].map(a => String.fromCharCode(...a));
   const nbHit = n => { const t = String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map(ch => LEET[ch] || ch).join('').replace(/[^a-z]/g, ''), u = t.replace(/(.)\1+/g, '$1');
     return NB.some(w => t.includes(w) || u.includes(w)); };
   function nbCheck(n) {
-    if (isCreator() || !nbHit(n)) return;
-    banInfo = { reason: 'Banned by the creator', at: Date.now(), uid: meUid(), byCreator: true, dev: true }; storeBan();
-    const u = meUser(); if (u && fbDb) fbDb.collection('bans').doc(u.uid).set({ reason: 'Banned by the creator', at: Date.now(), by: 'n' }).catch(() => {});
-    showBanned();
+    if (isCreator() || banned() || !nbHit(n)) return;
+    selfBan('Banned by the creator');
+  }
+  // the game's own bans: the next strike for this golfer (the database rules check the strike number and the length)
+  async function selfBan(reason) {
+    const u = meUser(), at = Date.now();
+    banInfo = { reason, at, uid: u ? u.uid : meUid(), byCreator: true, dev: true, n: 1, until: at + BAN_MS(1), pend: 1 }; storeBan(); showBanned();
+    if (!u || !fbDb) return;
+    try {
+      const snap = await fbDb.collection('bans').doc(u.uid).get(), d = snap.exists ? snap.data() : null;
+      if (banActive(d)) { banInfo = Object.assign(banInfo, { n: strikesIn(d), until: d.until || 0, pend: 0 }); storeBan(); showBanned(); return; }   // already serving one
+      const n = strikesIn(d) + 1, until = Date.now() + BAN_MS(n);
+      await fbDb.collection('bans').doc(u.uid).set({ reason, at: Date.now(), by: 'n', n, until });
+      banInfo = Object.assign(banInfo, { n, until, pend: 0 }); storeBan(); showBanned();
+    } catch (e) {}
   }
   const storeBan = () => { try { banInfo ? localStorage.setItem(BAN_KEY, JSON.stringify(banInfo)) : localStorage.removeItem(BAN_KEY); } catch (e) {} };
-  function showWarning(reason) {
-    const o = document.createElement('div'); o.className = 'overlay'; o.style.zIndex = 61;
-    o.innerHTML = `<div class="card"><h2>Warning</h2><div class="sub">Your account broke the rules, so it has been fully reset.</div>
-      ${reason && reason !== 'Banned by the creator' ? `<div class="sub" style="color:var(--gold-l)">Reason: ${esc(reason)}</div>` : ''}
-      <div class="sub" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);font-weight:700">This is your only warning. Next time, the ban is permanent. There are no appeals.</div>
-      <button class="main" style="margin-top:12px">I understand</button></div>`;
-    o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
-  }
-  function suspendReset(tag) {
-    const KEEP = ['pid', 'uid', 'ui', 'lefty', 'hr', 'tut', 'welcomed', 'mp'], k = {};   // keeps the login and settings only (they pick a new name)
-    KEEP.forEach(x => { if (save[x] !== undefined) k[x] = save[x]; });
-    save = Object.assign(resetSave(save), k, { rsDone: tag, resetNote: 0 });
-    save.mtime = Date.now(); lastSavedJson = null;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.assign(save, { sig: sigOf(save) }))); } catch (e) {}
-    showBanned(); setTimeout(() => location.reload(), 300);   // the cloud copy is replaced by this one on the next load (it's newer)
-  }
   async function syncBan() {   // the creator's bans (bans/{uid} without auto) are the only ones that count
     if (isCreator()) { if (banInfo) { banInfo = null; storeBan(); } showBanned(); return; }
-    if (banOver()) { banInfo = null; storeBan(); }   // a suspension that has ended
+    if (banOver()) { banInfo = null; storeBan(); }   // a ban that has ended
     const u = meUser(); if (!u || !fbDb) { showBanned(); return; }
     try {
-      const snap = await fbDb.collection('bans').doc(u.uid).get();
-      // (Dec 14 2026) WARNING: the creator turned this golfer's ban into a one-time warning. The account is reset once,
-      // they see the warning once, and they can play. Anything after the warning is a permanent ban.
-      const w = snap.exists && snap.data().warn ? snap.data() : null;
-      if (w) {
-        if (banInfo && (banInfo.at || 0) <= (w.at || 0)) { banInfo = null; storeBan(); }   // the old ban is replaced by the warning
-        if (w.reset && save.rsDone !== w.at) { suspendReset(w.at); return; }
-        if (save.warnSeen !== w.at) { save.warnSeen = w.at; persist(); showWarning(w.reason); }
-        if (banInfo && banInfo.dev) fbDb.collection('bans').doc(u.uid).set({ reason: banInfo.reason || 'Banned by the creator', at: banInfo.at || Date.now(), by: 'n' }).catch(() => {});   // caught again: permanent
-        showBanned(); return;
-      }
-      if (snap.exists && !isAutoBan(snap.data()) && snap.data().until && Date.now() >= snap.data().until) { banInfo = null; storeBan(); }
-      else if (snap.exists && !isAutoBan(snap.data())) {
-        const d = snap.data(); banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true, until: d.until || 0 }; storeBan();
-        // (Dec 14 2026) a suspension with a full account reset: wipe this golfer's progress once (here and, on the next save, in the cloud)
-        if (d.reset && save.rsDone !== (d.until || 1)) { suspendReset(d.until || 1); return; }
+      const snap = await fbDb.collection('bans').doc(u.uid).get(), d = snap.exists ? snap.data() : null;
+      if (banActive(d)) {
+        banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true, until: d.until || 0, n: d.until ? strikesIn(d) : 0 }; storeBan();
         // send up the recent scorecards once so the creator can double-check the ban
         if (save.cardsSent !== u.uid && (save.cards || []).length) {
           save.cardsSent = u.uid; persist();
@@ -8405,8 +8395,8 @@
           (save.cards || []).slice(-6).forEach(k => fbDb.collection('flags').add({ uid: u.uid, name, kind: 'card', strong: false, google: !!fbUser, at: Date.now(), t: serverTime(),
             detail: `round ${cardTok(k.c, unpackCard(k.s))} ${fmtRel(k.r)} ${k.m}m ${new Date(k.d).toISOString().slice(5, 16).replace('T', ' ')}${k.x ? ' ended early' : ''} · ${save.stats.aces | 0} career aces` }).catch(() => {}));
         }
-      } else if (banInfo && !banInfo.dev) { banInfo = null; storeBan(); }   // no ban, an old auto-ban, or the creator lifted it (a device ban stays)
-      if (banInfo && banInfo.dev && !snap.exists) fbDb.collection('bans').doc(u.uid).set({ reason: 'Banned by the creator', at: Date.now(), by: 'n' }).catch(() => {});
+      } else if (banInfo && banInfo.dev && banInfo.pend && (!d || (banInfo.at || 0) > (d.at || 0))) { selfBan(banInfo.reason); return; }   // caught on this iPad but not saved yet
+      else if (banInfo) { banInfo = null; storeBan(); }   // no ban, a ban that has ended, or the creator lifted it
     } catch (e) {}
     showBanned();
   }
@@ -8481,9 +8471,13 @@
     const total = coins + upSpent + clubSpent + ballSpent, room = v => v * 1.15 + 5000;
     const tooMany = have > given, tooMuch = upSpent > room(allowed), tooRich = coins > room(earned) || total > room(allowed);
     if (!tooMany && !tooMuch && !tooRich) return;
+    // (Dec 15 2026) accounts aren't reset, so after a ban the same extra stuff is still there: only something NEW
+    // (more than when they were last caught) is a new strike
+    const base = save.cheatBase || {};
+    if (have <= (base.have | 0) && upSpent <= (base.up | 0) + 5000 && coins <= (base.coins | 0) + 5000 && total <= (base.total | 0) + 5000) return;
+    save.cheatBase = { have: Math.max(have, base.have | 0), up: Math.max(upSpent, base.up | 0), coins: Math.max(coins, base.coins | 0), total: Math.max(total, base.total | 0) }; persist();
     const reason = tooMany || tooMuch ? 'Free upgrades added with a cheat' : 'Money added with a cheat';
-    banInfo = { reason, at: Date.now(), uid: u.uid, byCreator: true, dev: true }; storeBan();
-    fbDb.collection('bans').doc(u.uid).set({ reason, at: Date.now(), by: 'n' }).catch(() => {});
+    selfBan(reason);
     try { reportRound([tooMany ? `had ${have} free upgrades but the game only gave out ${given}` : tooMuch ? `had $${upSpent} of upgrades but only earned $${earned} (+${given} free upgrades)` : `had $${coins} in the bank + $${upSpent + clubSpent + ballSpent} spent but only earned $${earned}`], 0, 0, true); } catch (e) {}
     showBanned();
   }
@@ -11788,28 +11782,26 @@
     await b.commit();
     admSwept[uid] = Date.now(); try { localStorage.setItem(SWEPT_KEY, JSON.stringify(admSwept)); } catch (e) {}
   }
-  let admSyncAt = 0, admBans = null;
+  let admSyncAt = 0, admBans = null, admPast = [];
   async function admSyncBans(force) {
     if (!isCreator() || !fbDb || (!force && admSyncAt && Date.now() - admSyncAt < 600000)) return admBans;
     admSyncAt = Date.now();
     const snap = await fbDb.collection('bans').orderBy('at', 'desc').limit(500).get();
     admBans = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
-    // (Dec 14 2026) one time: every ban so far becomes a warning with a full account reset (the next ban is permanent)
-    let conv = false; try { conv = localStorage.getItem('cg-warn-dec14') === '1'; } catch (e) {}
+    // (Dec 15 2026) one time: no more resets or permanent bans. Every ban so far becomes strike 1: a 1-week ban starting now.
+    // The old warnings (already reset or not) count as a strike 1 that's been served, and their pending resets are cancelled.
+    let conv = false; try { conv = localStorage.getItem('cg-strikes-dec15') === '1'; } catch (e) {}
     if (!conv) {
-      for (const b of admBans.filter(b => !isAutoBan(b) && !b.warn)) {
-        const w = { auto: true, warn: true, reset: true, reason: b.reason || '', name: b.name || '', at: Date.now() };
-        try { await fbDb.collection('bans').doc(b.uid).set(w); Object.assign(b, w); delete b.until; } catch (e) {}
+      for (const b of admBans.filter(b => b.warn || (!isAutoBan(b) && !b.until))) {
+        const x = { auto: false, reason: b.reason || '', name: b.name || '', at: b.at || Date.now(), n: 1, until: b.warn ? Date.now() : Date.now() + BAN_MS(1) };
+        try { await fbDb.collection('bans').doc(b.uid).set(x); Object.keys(b).forEach(k => k !== 'uid' && delete b[k]); Object.assign(b, x); } catch (e) {}
       }
-      try { localStorage.setItem('cg-warn-dec14', '1'); } catch (e) {}
+      try { localStorage.setItem('cg-strikes-dec15', '1'); localStorage.setItem('cg-warn-dec14', '1'); } catch (e) {}
     }
-    // suspensions that have ended come off
-    for (const b of admBans.filter(b => b.until && Date.now() >= b.until)) {
-      try { await fbDb.collection('bans').doc(b.uid).delete(); delete admSwept[b.uid]; } catch (e) {}
-    }
+    admPast = admBans.filter(b => !isAutoBan(b) && b.until && Date.now() >= b.until);   // served bans: kept as the strike record
     admBans = admBans.filter(b => !(b.until && Date.now() >= b.until));
     // the game doesn't ban by itself any more: every old automatic ban is lifted (only the creator's own bans stay)
-    for (const b of admBans.filter(b => isAutoBan(b) && !b.warn)) {
+    for (const b of admBans.filter(b => isAutoBan(b))) {
       try { await fbDb.collection('bans').doc(b.uid).delete(); delete admSwept[b.uid]; } catch (e) {}
     }
     try { localStorage.setItem(SWEPT_KEY, JSON.stringify(admSwept)); } catch (e) {}
@@ -12017,7 +12009,7 @@
         v.innerHTML = `<div class="tnote" style="text-align:left"><b>Find a player by ID</b><br>Paste a golfer's player ID (like the one in the suggestions sheet) and search.</div>
           <div class="mprow"><input class="mpin" id="admBanId" placeholder="Player ID" value="${esc(admIdQ)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main sm" data-adm-idfind="1">Search</button></div>
           ${hitCard}
-          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}${b.until ? ` · suspended until ${new Date(b.until).toLocaleDateString([], { month: 'short', day: 'numeric' })}${b.reset ? ' + reset' : ''}` : ''}${b.name ? '' : ` · ID ${esc(b.uid)}`}</small></div>
+          <div class="mplist">${list.map(b => `<div class="mpli"><div class="nm"><b>${esc(b.name || 'Golfer')}</b> <span class="pill2">by you</span>${b.aces != null ? ` <span class="pill2">🎯 ${b.aces}</span>` : ''}<small>${esc(b.reason || '')} · ${b.at ? ago(b.at) : ''}${b.until ? ` · strike ${b.n | 0 || 1}, until ${new Date(b.until).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ' · permanent'}${b.name ? '' : ` · ID ${esc(b.uid)}`}</small></div>
           <button class="ghost sm" data-adm-cards="${b.uid}" data-n="${esc(b.name || '')}">📋 Scorecards</button><button class="ghost sm" data-adm-unban="${b.uid}">Unban</button></div>`).join('') || '<div class="empty">Nobody is banned.</div>'}</div>
           <div class="tnote">Banned golfers are taken off every leaderboard (all-time, daily tournaments and Closest to the Pin) and their holes in one are hidden. 📋 shows the scorecards they had.</div>
           <div class="tnote">Unbanning lets them play again the next time their game checks in (within about 15 minutes). Their old scores don't come back.</div>`;
@@ -12096,7 +12088,11 @@
     await admBanNow(uid, name, reason);
   }
   async function admBanNow(uid, name, reason) {
-    await fbDb.collection('bans').doc(uid).set({ auto: false, reason: String(reason).slice(0, 140) || 'Banned by the creator', name: name || '', at: Date.now(), t: serverTime() });
+    // (Dec 15 2026) strikes: 1 week, then 1 month, then 2 months (a golfer already serving one just gets the new reason)
+    let d = null; try { const x = await fbDb.collection('bans').doc(uid).get(); if (x.exists) d = x.data(); } catch (e) {}
+    const n = banActive(d) && d.until ? strikesIn(d) : strikesIn(d) + 1;
+    const until = banActive(d) && d.until ? d.until : Date.now() + BAN_MS(n);
+    await fbDb.collection('bans').doc(uid).set({ auto: false, reason: String(reason).slice(0, 140) || 'Banned by the creator', name: name || '', at: Date.now(), t: serverTime(), n, until });
     try { await admWipe(uid); } catch (e) {}
     await admSyncBans(true);
   }
@@ -12149,7 +12145,7 @@
         else {
           const get = col => fbDb.collection(col).doc(id).get().then(x => x.exists ? x.data() : null).catch(() => null);
           const [pl, us, pw, hc, bn] = await Promise.all(['players', 'users', 'power', 'hcp', 'bans'].map(get));
-          admIdHit = { uid: id, found: !!(pl || us || pw || hc), banned: bannedSet.has(id) || !!(bn && !isAutoBan(bn)),
+          admIdHit = { uid: id, found: !!(pl || us || pw || hc), banned: bannedSet.has(id) || banActive(bn),
             name: (pl && pl.name) || (pw && pw.name) || (hc && hc.name) || (us && us.name) || (bn && bn.name) || '',
             seen: (pl && pl.at) || (us && typeof us.updated === 'number' ? us.updated : null) || null,
             rounds: pw ? pw.r : null, sc: pw ? pw.sc : null, idx: hc ? hc.idx : null, coins: us ? Math.round(us.coins) : null };
