@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.15f';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.15g';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8513,6 +8513,15 @@
       save.xp = Math.max(save.xp | 0, need);
       persist(); setTimeout(cloudSaveSoon, 0);
     }
+    if (!save.drkStats) {   // (Dec 15 2026) his stats back: handicap 8.7, -6.8 avg vs par, 14 eagles, 550 birdies, 650 pars,
+      // 3,500 perfect swings, 32 ft longest putt, 190 yd longest chip-in (85 rounds / 1,216 holes so the averages add up)
+      save.drkStats = 1; const st = save.stats, keep = (k, v) => { st[k] = Math.max(st[k] || 0, v); };
+      keep('eagles', 14); keep('birdies', 550); keep('pars', 650); keep('perfects', 3500); keep('longestPutt', 32); keep('longestChip', 190);
+      st.rounds = Math.max(st.rounds | 0, 85); st.holes = Math.max(st.holes | 0, 1216); st.shots = Math.max(st.shots | 0, 4286);
+      st.parTotal = 4864 * st.rounds / 85; st.strokesTotal = st.parTotal - Math.round(6.8 * st.rounds);
+      save.hcp = { d: Array.from({ length: 20 }, (_, i) => ({ v: 8.7, t: Date.now() - (20 - i) * 864e5 })) };
+      persist(); setTimeout(cloudSaveSoon, 0);
+    }
     if (!save.drk26) drkApology(); else if (save.drk26 === 1) { save.drk26 = 2; persist(); }   // (no birthday gift)
   }
   function drkOverlay(html) {
@@ -8524,7 +8533,7 @@
     const o = drkOverlay(`<h2 style="text-align:center">We're sorry, Dr K</h2>
       <div class="sub">Your account was deleted by mistake, and that should never have happened. To start making it right, we've put <b>${money(350000)}</b> in your bank.</div>
       <div style="text-align:center;font-size:30px;font-weight:800;color:var(--gold-l);margin:10px 0">+${money(350000)}</div>
-      <div class="sub">Your <b>47 daily tournament wins</b> 🏆, the Daily Champion badge, <b>2 hole-in-ones</b>, <b>level 35</b> and <b>2,000 candy canes</b> 🍬 are back too (claim your level and Christmas Pass rewards in the Awards tab). Tell us what else you had and we'll put it back.</div>
+      <div class="sub">Your <b>47 daily tournament wins</b> 🏆, the Daily Champion badge, <b>2 hole-in-ones</b>, <b>level 35</b>, <b>2,000 candy canes</b> 🍬 and your stats (8.7 handicap, -6.8 avg, 14 eagles, 550 birdies, 650 pars and more) are back too (claim your level and Christmas Pass rewards in the Awards tab). Tell us what else you had and we'll put it back.</div>
       <div class="sub" style="margin-top:10px"><b>Money</b></div>${inp('drkMoney', 'About how much money you had', 'number')}
       <div class="sub"><b>Club levels</b></div>${inp('drkClubs', 'Which clubs you had and their upgrade levels')}
       <div class="sub"><b>Daily tournament wins</b></div>${inp('drkWins', 'How many daily tournaments you won', 'number')}
