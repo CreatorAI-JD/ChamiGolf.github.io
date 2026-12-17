@@ -1,0 +1,36 @@
+name: Ban list sync
+
+on:
+  workflow_run:
+    workflows: ["Deploy to Firebase"]
+    types: [completed]
+  schedule:
+    - cron: '23 * * * *'   # every hour
+  workflow_dispatch:
+
+concurrency:
+  group: ban-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Write service account key
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CHAMIGOLF1 }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Install firebase-admin
+        run: npm install --no-save --prefix "$RUNNER_TEMP/n" firebase-admin@12
+      - name: Lift bans once + rebuild the banned list
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          NODE_PATH: ${{ runner.temp }}/n/node_modules
+        run: node .github/scripts/ban-sync.js
+      - name: Clean up key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

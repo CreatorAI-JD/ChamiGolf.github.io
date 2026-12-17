@@ -7488,7 +7488,7 @@
     appId: '1:934222144340:web:b7f2209350da831f4e5ec1',
     measurementId: 'G-4D02FQ9XMJ'
   };
-  const GAME_VER = '2026.12.15j';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
+  const GAME_VER = '2026.12.16a';   // bump on EVERY release: open games compare it to the live site and pop up "Update ready"
   // The creator: gets the 👑 Creator badge and the admin tools (bans, analytics). It's a player-code account; the rules check this uid too.
   const CREATOR_UID = 'ehmuzxkmLXSu8oDLLcTBF0l1m2y2';
   // In-game money paid to the top 3 of each Daily Tournament, collected the next time they open the game.
@@ -8386,6 +8386,12 @@
     const u = meUser(); if (!u || !fbDb) { showBanned(); return; }
     try {
       const snap = await fbDb.collection('bans').doc(u.uid).get(), d = snap.exists ? snap.data() : null;
+      // (Dec 16 2026) AMNESTY + RESET: the creator lifted every ban and reset those accounts. The lifted ban doc carries
+      // reset: <id>; this golfer's progress starts over once (name, code and club house stay), then they can play.
+      if (d && typeof d.reset === 'string' && save.resetId !== d.reset && !(d.until && Date.now() < d.until)) {
+        if (fbUser && !cloudReady) { setTimeout(syncBan, 8000); return; }   // wait for the cloud copy first, so it can't load back over the reset
+        if (!inRound()) { applyReset(d.reset); return; }
+      }
       if (banActive(d)) {
         banInfo = { reason: d.reason || 'Banned by the creator', at: d.at || Date.now(), uid: u.uid, byCreator: true, until: d.until || 0, n: d.until ? strikesIn(d) : 0 }; storeBan();
         // send up the recent scorecards once so the creator can double-check the ban
@@ -8399,6 +8405,16 @@
       else if (banInfo) { banInfo = null; storeBan(); }   // no ban, a ban that has ended, or the creator lifted it
     } catch (e) {}
     showBanned();
+  }
+  function applyReset(id) {
+    const keep = { name: save.name, uid: save.uid, ui: save.ui, lbSeason: save.lbSeason, noteVer: save.noteVer };
+    const n = Object.assign(resetSave(save), keep, { resetId: id });
+    delete n.resetNote;
+    Object.keys(save).forEach(k => delete save[k]); Object.assign(save, n);
+    banInfo = null; storeBan();
+    persist(); save.mtime = Date.now(); persist();   // newest copy, so it replaces the cloud one
+    cloudDirty = true;
+    Promise.resolve(flushCloud()).catch(() => {}).then(() => setTimeout(() => location.reload(), 300));
   }
   setInterval(() => { if (!document.hidden && meUser()) syncBan(); }, 900000);   // every 15 minutes
   // Hole-in-one logs and low-round scorecards made before the game is online wait in a queue instead of getting lost.
@@ -8511,8 +8527,16 @@
       save.drkStats = 1; const st = save.stats, keep = (k, v) => { st[k] = Math.max(st[k] || 0, v); };
       keep('eagles', 14); keep('birdies', 550); keep('pars', 650); keep('perfects', 3500); keep('longestPutt', 32); keep('longestChip', 190);
       st.holes = Math.max(st.holes | 0, 1530); st.shots = Math.max(st.shots | 0, 4286);
-      save.hcp = { d: Array.from({ length: 20 }, (_, i) => ({ v: 8.7, t: Date.now() - (20 - i) * 864e5 })) };
+      save.hcp = { d: Array.from({ length: 20 }, (_, i) => ({ v: -8.7, t: Date.now() - (20 - i) * 864e5 })) };
       persist(); setTimeout(cloudSaveSoon, 0);
+    }
+    if (!save.drkFix) {   // (Dec 16 2026) his handicap was +8.7 (a plus handicap, better than scratch), and his skills:
+      // Driving, Approach and Short Game all at level 10, Putting at level 9
+      save.drkFix = 1;
+      save.hcp = { d: Array.from({ length: 20 }, (_, i) => ({ v: -8.7, t: Date.now() - (20 - i) * 864e5 })) };
+      save.mast = save.mast || {};
+      [['drive', 10], ['appr', 10], ['short', 10], ['putt', 9]].forEach(([k, L]) => { save.mast[k] = Math.max(save.mast[k] | 0, MAST_T[L]); });
+      persist(); setTimeout(cloudSaveSoon, 0); setTimeout(hcpSync, 1500);
     }
     if (!save.drkR170) {   // 170 rounds at -6.8 a round (also fixes the 85 from the first version)
       save.drkR170 = 1; const st = save.stats;
